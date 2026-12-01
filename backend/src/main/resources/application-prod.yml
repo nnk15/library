@@ -1,4 +1,5 @@
 server:
+  forward-headers-strategy: native
   servlet:
     session:
       cookie:
@@ -12,3 +13,8 @@ spring:
       minimum-idle: 1
   flyway:
     enabled: false
+
+app:
+  security:
+    # Bắt buộc cấp RATE_LIMIT_SECRET riêng trên môi trường Prod (không fallback key local)
+    rate-limit-secret: ${RATE_LIMIT_SECRET}

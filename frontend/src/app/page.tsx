@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import copy from '@/content/pages-and-copy.json';
+import { HeaderAuthBar } from '@/components/HeaderAuthBar';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function HomePage() {
@@ -10,7 +11,8 @@ export default function HomePage() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 'var(--space-4)',
+          gap: 'var(--space-3)',
+          flexWrap: 'wrap',
           paddingBottom: 'var(--space-4)',
           marginBottom: 'var(--space-6)',
           borderBottom: '1px solid var(--color-border-subtle)',
@@ -27,7 +29,11 @@ export default function HomePage() {
         >
           LIBRARY
         </Link>
-        <ThemeToggle />
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+          <HeaderAuthBar />
+          <ThemeToggle />
+        </div>
       </header>
 
       <section
@@ -45,7 +51,7 @@ export default function HomePage() {
           {copy.seo_templates.home.description}
         </p>
         <p style={{ fontSize: 'var(--text-small)', color: 'var(--color-muted)', margin: 0 }}>
-          Foundation Slice 01.5 — Design Tokens v1.2, Be Vietnam Pro + Lora (WOFF2), Light/Dark Mode đồng bộ.
+          Slice 02 — Auth &amp; RBAC hoàn thiện (Spring Session JDBC, CSRF, Rate Limit, Đăng nhập / Đăng ký / Cổng Quản trị).
         </p>
       </section>
     </main>

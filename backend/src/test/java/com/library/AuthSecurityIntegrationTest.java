@@ -1,0 +1,395 @@
+package com.library;
+
+import com.library.security.SessionRevocationService;
+import com.library.security.SessionValidationFilter;
+import com.library.user.User;
+import com.library.user.UserRepository;
+import com.library.user.UserRole;
+import com.library.user.UserStatus;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.session.FindByIndexNameSessionRepository;
+import org.springframework.session.Session;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Full end-to-end integration tests for Slice 02 Auth, RBAC, Spring Session JDBC,
+ * CSRF, Origin validation, auth_revision revocation, absolute 7-day timeout, and Rate Limiting
+ * running against a real embedded Tomcat + Testcontainers PostgreSQL 16.
+ */
+@Import(TestcontainersConfiguration.class)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+class AuthSecurityIntegrationTest {
+
+    @LocalServerPort
+    private int port;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private SessionRevocationService sessionRevocationService;
+
+    @Autowired
+    private FindByIndexNameSessionRepository<? extends Session> sessionRepository;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    private HttpClient http;
+
+    @BeforeEach
+    void setUp() {
+        http = HttpClient.newBuilder()
+            .followRedirects(HttpClient.Redirect.NEVER)
+            .build();
+        jdbcTemplate.execute("DELETE FROM rate_limits");
+    }
+
+    @Test
+    void csrfAndOriginChecksProtectUnsafeRequests() throws Exception {
+        // 1. POST without CSRF token -> 403 CSRF_INVALID
+        HttpResponse<String> noCsrf = sendPost("/api/v1/auth/login",
+            Map.of("email", "nobody@example.com", "password", "StrongPass!99"),
+            null, null, "http://localhost:3000");
+        assertThat(noCsrf.statusCode()).isEqualTo(403);
+        assertThat(json(noCsrf).path("error").path("code").asString()).isEqualTo("CSRF_INVALID");
+
+        // 2. Fetch CSRF token + session cookie
+        CsrfSession csrf = fetchCsrf(null);
+        assertThat(csrf.token()).isNotBlank();
+        assertThat(csrf.cookieValue()).isNotBlank();
+        assertThat(csrf.rawSetCookie()).contains("library_session=");
+        assertThat(csrf.rawSetCookie()).containsIgnoringCase("HttpOnly");
+        assertThat(csrf.rawSetCookie()).containsIgnoringCase("SameSite=Lax");
+
+        // 3. POST with valid CSRF but evil Origin -> 403 CSRF_INVALID
+        HttpResponse<String> evilOrigin = sendPost("/api/v1/auth/login",
+            Map.of("email", "nobody@example.com", "password", "StrongPass!99"),
+            csrf.cookieHeader(), csrf.token(), "https://evil.example.com");
+        assertThat(evilOrigin.statusCode()).isEqualTo(403);
+        assertThat(json(evilOrigin).path("error").path("code").asString()).isEqualTo("CSRF_INVALID");
+    }
+
+    @Test
+    void registerValidatesPasswordPolicyAndDuplicateEmail() throws Exception {
+        CsrfSession csrf = fetchCsrf(null);
+        String uniqueEmail = "reader-" + UUID.randomUUID() + "@example.com";
+
+        // Weak password (common blocklist) -> 422 VALIDATION_ERROR
+        HttpResponse<String> weakRes = sendPost("/api/v1/auth/register",
+            Map.of("displayName", "Độc giả A", "email", uniqueEmail, "password", "12345678"),
+            csrf.cookieHeader(), csrf.token(), "http://localhost:3000");
+        assertThat(weakRes.statusCode()).isEqualTo(422);
+        assertThat(json(weakRes).path("error").path("code").asString()).isEqualTo("VALIDATION_ERROR");
+        assertThat(json(weakRes).path("error").path("fields").has("password")).isTrue();
+
+        // Short password (< 8 chars) -> 422
+        HttpResponse<String> shortRes = sendPost("/api/v1/auth/register",
+            Map.of("displayName", "Độc giả A", "email", uniqueEmail, "password", "Short1!"),
+            csrf.cookieHeader(), csrf.token(), "http://localhost:3000");
+        assertThat(shortRes.statusCode()).isEqualTo(422);
+
+        // Valid registration -> 201 with role=reader
+        HttpResponse<String> okRes = sendPost("/api/v1/auth/register",
+            Map.of("displayName", "  Nguyễn Văn A  ", "email", uniqueEmail.toUpperCase(), "password", "VanHocVietNam!2026"),
+            csrf.cookieHeader(), csrf.token(), "http://localhost:3000");
+        assertThat(okRes.statusCode()).isEqualTo(201);
+        JsonNode created = json(okRes).path("data");
+        assertThat(created.path("email").asString()).isEqualTo(uniqueEmail.toLowerCase());
+        assertThat(created.path("displayName").asString()).isEqualTo("Nguyễn Văn A");
+        assertThat(created.path("role").asString()).isEqualTo("reader");
+        assertThat(created.path("status").asString()).isEqualTo("active");
+
+        // Duplicate email (case-insensitive) -> 409 REGISTRATION_CONFLICT
+        HttpResponse<String> dupRes = sendPost("/api/v1/auth/register",
+            Map.of("displayName", "Another", "email", uniqueEmail, "password", "AnotherStrong!2026"),
+            csrf.cookieHeader(), csrf.token(), "http://localhost:3000");
+        assertThat(dupRes.statusCode()).isEqualTo(409);
+        assertThat(json(dupRes).path("error").path("code").asString()).isEqualTo("REGISTRATION_CONFLICT");
+    }
+
+    @Test
+    void loginRotatesSessionAndCsrfEnforcesRbacAndLogoutInvalidatesSession() throws Exception {
+        String readerEmail = "rbac-reader-" + UUID.randomUUID() + "@example.com";
+        String adminEmail = "rbac-admin-" + UUID.randomUUID() + "@example.com";
+        User reader = createUser(readerEmail, "ReaderStrong!2026", "Độc giả Test", UserRole.READER, UserStatus.ACTIVE);
+        User admin = createUser(adminEmail, "AdminStrong!2026", "Quản trị Test", UserRole.ADMIN, UserStatus.ACTIVE);
+
+        // Guest accessing protected routes -> 401 UNAUTHENTICATED
+        assertThat(sendGet("/api/v1/auth/me", null).statusCode()).isEqualTo(401);
+        assertThat(sendGet("/api/v1/account/profile", null).statusCode()).isEqualTo(401);
+        assertThat(sendGet("/api/v1/admin/profile", null).statusCode()).isEqualTo(401);
+
+        // Reader cannot log in through /auth/admin/login -> 403 FORBIDDEN without creating authenticated session
+        CsrfSession preAdminTry = fetchCsrf(null);
+        HttpResponse<String> readerAtAdminPortal = sendPost("/api/v1/auth/admin/login",
+            Map.of("email", readerEmail, "password", "ReaderStrong!2026"),
+            preAdminTry.cookieHeader(), preAdminTry.token(), "http://localhost:3000");
+        assertThat(readerAtAdminPortal.statusCode()).isEqualTo(403);
+        assertThat(json(readerAtAdminPortal).path("error").path("code").asString()).isEqualTo("FORBIDDEN");
+        assertThat(sendGet("/api/v1/auth/me", preAdminTry.cookieHeader()).statusCode()).isEqualTo(401);
+
+        // Reader logs in via /auth/login -> session ID rotates + stored in SPRING_SESSION with PRINCIPAL_NAME = userId
+        CsrfSession preLogin = fetchCsrf(null);
+        HttpResponse<String> loginRes = sendPost("/api/v1/auth/login",
+            Map.of("email", readerEmail, "password", "ReaderStrong!2026"),
+            preLogin.cookieHeader(), preLogin.token(), "http://localhost:3000");
+        assertThat(loginRes.statusCode()).isEqualTo(200);
+        assertThat(loginRes.headers().firstValue("Cache-Control").orElse("")).contains("no-store");
+        String rotatedCookie = extractSessionCookie(loginRes);
+        assertThat(rotatedCookie).isNotBlank().isNotEqualTo(preLogin.cookieValue());
+
+        // Verify SPRING_SESSION has PRINCIPAL_NAME = reader UUID
+        Integer sessionCount = jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) FROM SPRING_SESSION WHERE PRINCIPAL_NAME = ?",
+            Integer.class,
+            reader.getId().toString()
+        );
+        assertThat(sessionCount).isGreaterThanOrEqualTo(1);
+
+        // Old CSRF token must be rejected after login rotation
+        String readerCookieHeader = "library_session=" + rotatedCookie;
+        HttpResponse<String> staleCsrfLogout = sendPost("/api/v1/auth/logout",
+            Map.of(), readerCookieHeader, preLogin.token(), "http://localhost:3000");
+        assertThat(staleCsrfLogout.statusCode()).isEqualTo(403);
+        assertThat(json(staleCsrfLogout).path("error").path("code").asString()).isEqualTo("CSRF_INVALID");
+
+        // Reader can access /auth/me & /account/profile (200), blocked from /admin/profile (403)
+        HttpResponse<String> meRes = sendGet("/api/v1/auth/me", readerCookieHeader);
+        assertThat(meRes.statusCode()).isEqualTo(200);
+        assertThat(json(meRes).path("data").path("id").asString()).isEqualTo(reader.getId().toString());
+        assertThat(sendGet("/api/v1/account/profile", readerCookieHeader).statusCode()).isEqualTo(200);
+        assertThat(sendGet("/api/v1/admin/profile", readerCookieHeader).statusCode()).isEqualTo(403);
+
+        // Fetch fresh CSRF token and logout -> 204; old cookie becomes 401
+        CsrfSession postLoginCsrf = fetchCsrf(readerCookieHeader);
+        HttpResponse<String> logoutRes = sendPost("/api/v1/auth/logout",
+            Map.of(), readerCookieHeader, postLoginCsrf.token(), "http://localhost:3000");
+        assertThat(logoutRes.statusCode()).isEqualTo(204);
+        assertThat(sendGet("/api/v1/auth/me", readerCookieHeader).statusCode()).isEqualTo(401);
+
+        // Admin logs in via /auth/admin/login -> can access /admin/profile (200), blocked from /account/profile (403)
+        CsrfSession adminPre = fetchCsrf(null);
+        HttpResponse<String> adminLogin = sendPost("/api/v1/auth/admin/login",
+            Map.of("email", adminEmail, "password", "AdminStrong!2026"),
+            adminPre.cookieHeader(), adminPre.token(), "http://localhost:3000");
+        assertThat(adminLogin.statusCode()).isEqualTo(200);
+        assertThat(json(adminLogin).path("data").path("role").asString()).isEqualTo("admin");
+        String adminCookieHeader = "library_session=" + extractSessionCookie(adminLogin);
+        assertThat(sendGet("/api/v1/admin/profile", adminCookieHeader).statusCode()).isEqualTo(200);
+        assertThat(sendGet("/api/v1/account/profile", adminCookieHeader).statusCode()).isEqualTo(403);
+        assertThat(json(sendGet("/api/v1/auth/me", adminCookieHeader)).path("data").path("id").asString())
+            .isEqualTo(admin.getId().toString());
+    }
+
+    @Test
+    void lockedAccountPreventsEnumerationAndImmediateSessionRevocationWorks() throws Exception {
+        // 1. Pre-locked account: wrong password -> 401 INVALID_CREDENTIALS; right password -> 403 ACCOUNT_LOCKED
+        String lockedEmail = "locked-" + UUID.randomUUID() + "@example.com";
+        createUser(lockedEmail, "LockedRight!2026", "Locked User", UserRole.READER, UserStatus.LOCKED);
+
+        CsrfSession csrf = fetchCsrf(null);
+        HttpResponse<String> wrongPw = sendPost("/api/v1/auth/login",
+            Map.of("email", lockedEmail, "password", "CompletelyWrong!99"),
+            csrf.cookieHeader(), csrf.token(), "http://localhost:3000");
+        assertThat(wrongPw.statusCode()).isEqualTo(401);
+        assertThat(json(wrongPw).path("error").path("code").asString()).isEqualTo("INVALID_CREDENTIALS");
+
+        HttpResponse<String> rightPw = sendPost("/api/v1/auth/login",
+            Map.of("email", lockedEmail, "password", "LockedRight!2026"),
+            csrf.cookieHeader(), csrf.token(), "http://localhost:3000");
+        assertThat(rightPw.statusCode()).isEqualTo(403);
+        assertThat(json(rightPw).path("error").path("code").asString()).isEqualTo("ACCOUNT_LOCKED");
+
+        // 2. Active user logs in, then account is locked in DB (without even deleting session yet) ->
+        //    protected endpoint returns 403 ACCOUNT_LOCKED, public endpoint still returns 200 (BR-14)
+        String liveEmail = "live-lock-" + UUID.randomUUID() + "@example.com";
+        User liveUser = createUser(liveEmail, "LiveStrong!2026", "Live User", UserRole.READER, UserStatus.ACTIVE);
+        String liveCookie = loginAndGetCookie(liveEmail, "LiveStrong!2026");
+        assertThat(sendGet("/api/v1/auth/me", liveCookie).statusCode()).isEqualTo(200);
+
+        liveUser.setStatus(UserStatus.LOCKED);
+        userRepository.saveAndFlush(liveUser);
+
+        // Public endpoint still works for locked user with stale cookie
+        assertThat(sendGet("/api/v1/system/ping", liveCookie).statusCode()).isEqualTo(200);
+
+        // Login a second user to verify protected endpoint returns 403 ACCOUNT_LOCKED before session invalidated
+        String liveEmail2 = "live-lock2-" + UUID.randomUUID() + "@example.com";
+        User liveUser2 = createUser(liveEmail2, "LiveStrong!2026", "Live User 2", UserRole.READER, UserStatus.ACTIVE);
+        String liveCookie2 = loginAndGetCookie(liveEmail2, "LiveStrong!2026");
+        liveUser2.setStatus(UserStatus.LOCKED);
+        userRepository.saveAndFlush(liveUser2);
+        HttpResponse<String> lockedMe = sendGet("/api/v1/auth/me", liveCookie2);
+        assertThat(lockedMe.statusCode()).isEqualTo(403);
+        assertThat(json(lockedMe).path("error").path("code").asString()).isEqualTo("ACCOUNT_LOCKED");
+
+        // 3. auth_revision bump via SessionRevocationService immediately deletes SPRING_SESSION & rejects old cookie
+        String revEmail = "rev-" + UUID.randomUUID() + "@example.com";
+        User revUser = createUser(revEmail, "RevStrong!2026", "Rev User", UserRole.READER, UserStatus.ACTIVE);
+        String revCookie = loginAndGetCookie(revEmail, "RevStrong!2026");
+        assertThat(sendGet("/api/v1/auth/me", revCookie).statusCode()).isEqualTo(200);
+
+        sessionRevocationService.incrementRevisionAndRevokeAll(revUser.getId());
+
+        Integer remainingSessions = jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) FROM SPRING_SESSION WHERE PRINCIPAL_NAME = ?",
+            Integer.class,
+            revUser.getId().toString()
+        );
+        assertThat(remainingSessions).isZero();
+        assertThat(sendGet("/api/v1/auth/me", revCookie).statusCode()).isEqualTo(401);
+    }
+
+    @Test
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    void absoluteSevenDayTimeoutRejectsExpiredSession() throws Exception {
+        String email = "timeout-" + UUID.randomUUID() + "@example.com";
+        User user = createUser(email, "TimeoutStrong!2026", "Timeout User", UserRole.READER, UserStatus.ACTIVE);
+        String cookie = loginAndGetCookie(email, "TimeoutStrong!2026");
+        assertThat(sendGet("/api/v1/auth/me", cookie).statusCode()).isEqualTo(200);
+
+        // Backdate ATTR_AUTH_CREATED_AT to 8 days ago in Spring Session store
+        Map<String, ? extends Session> sessions = sessionRepository.findByPrincipalName(user.getId().toString());
+        assertThat(sessions).isNotEmpty();
+        FindByIndexNameSessionRepository rawRepo = sessionRepository;
+        for (Session s : sessions.values()) {
+            s.setAttribute(SessionValidationFilter.ATTR_AUTH_CREATED_AT,
+                Instant.now().minus(Duration.ofDays(8)).toEpochMilli());
+            rawRepo.save(s);
+        }
+
+        HttpResponse<String> expiredRes = sendGet("/api/v1/auth/me", cookie);
+        assertThat(expiredRes.statusCode()).isEqualTo(401);
+        assertThat(json(expiredRes).path("error").path("code").asString()).isEqualTo("SESSION_EXPIRED");
+    }
+
+    @Test
+    void loginRateLimitBlocksAfterFiveFailedAttemptsWithRetryAfterAndHashedKeys() throws Exception {
+        String email = "ratelimit-" + UUID.randomUUID() + "@example.com";
+        createUser(email, "CorrectPass!2026", "Rate User", UserRole.READER, UserStatus.ACTIVE);
+
+        CsrfSession csrf = fetchCsrf(null);
+        for (int i = 1; i <= 5; i++) {
+            HttpResponse<String> fail = sendPost("/api/v1/auth/login",
+                Map.of("email", email, "password", "WrongPass!" + i),
+                csrf.cookieHeader(), csrf.token(), "http://localhost:3000");
+            assertThat(fail.statusCode()).as("Attempt %d should return 401", i).isEqualTo(401);
+        }
+
+        // 6th attempt -> 429 RATE_LIMIT_EXCEEDED + Retry-After header
+        HttpResponse<String> blocked = sendPost("/api/v1/auth/login",
+            Map.of("email", email, "password", "CorrectPass!2026"),
+            csrf.cookieHeader(), csrf.token(), "http://localhost:3000");
+        assertThat(blocked.statusCode()).isEqualTo(429);
+        assertThat(json(blocked).path("error").path("code").asString()).isEqualTo("RATE_LIMIT_EXCEEDED");
+        assertThat(blocked.headers().firstValue("Retry-After")).isPresent();
+
+        // Verify raw email is NEVER stored in plaintext inside rate_limits.key
+        List<String> keys = jdbcTemplate.queryForList("SELECT key FROM rate_limits", String.class);
+        assertThat(keys).isNotEmpty();
+        assertThat(keys).noneMatch(k -> k.contains(email));
+    }
+
+    private User createUser(String email, String rawPassword, String displayName, UserRole role, UserStatus status) {
+        User user = new User(null, email, passwordEncoder.encode(rawPassword), displayName, role);
+        user.setStatus(status);
+        return userRepository.saveAndFlush(user);
+    }
+
+    private String loginAndGetCookie(String email, String password) throws Exception {
+        CsrfSession csrf = fetchCsrf(null);
+        HttpResponse<String> res = sendPost("/api/v1/auth/login",
+            Map.of("email", email, "password", password),
+            csrf.cookieHeader(), csrf.token(), "http://localhost:3000");
+        assertThat(res.statusCode()).isEqualTo(200);
+        return "library_session=" + extractSessionCookie(res);
+    }
+
+    private CsrfSession fetchCsrf(String existingCookieHeader) throws Exception {
+        HttpResponse<String> res = sendGet("/api/v1/auth/csrf", existingCookieHeader);
+        assertThat(res.statusCode()).isEqualTo(200);
+        assertThat(res.headers().firstValue("Cache-Control").orElse("")).contains("no-store");
+        String token = json(res).path("data").path("token").asString();
+        String rawSetCookie = res.headers().allValues("Set-Cookie").stream()
+            .filter(c -> c.startsWith("library_session="))
+            .findFirst()
+            .orElse("");
+        String cookieVal = extractSessionCookie(res);
+        String header = !cookieVal.isBlank() ? "library_session=" + cookieVal : existingCookieHeader;
+        return new CsrfSession(token, cookieVal, header, rawSetCookie);
+    }
+
+    private HttpResponse<String> sendGet(String path, String cookieHeader) throws Exception {
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
+            .uri(URI.create("http://localhost:" + port + path))
+            .GET();
+        if (cookieHeader != null && !cookieHeader.isBlank()) {
+            builder.header("Cookie", cookieHeader);
+        }
+        return http.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private HttpResponse<String> sendPost(
+        String path,
+        Object body,
+        String cookieHeader,
+        String csrfToken,
+        String origin
+    ) throws Exception {
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
+            .uri(URI.create("http://localhost:" + port + path))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body)));
+        if (cookieHeader != null && !cookieHeader.isBlank()) {
+            builder.header("Cookie", cookieHeader);
+        }
+        if (csrfToken != null && !csrfToken.isBlank()) {
+            builder.header("X-CSRF-TOKEN", csrfToken);
+        }
+        if (origin != null && !origin.isBlank()) {
+            builder.header("Origin", origin);
+        }
+        return http.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private String extractSessionCookie(HttpResponse<?> res) {
+        return res.headers().allValues("Set-Cookie").stream()
+            .filter(c -> c.startsWith("library_session="))
+            .map(c -> c.substring("library_session=".length()).split(";", 2)[0])
+            .findFirst()
+            .orElse("");
+    }
+
+    private JsonNode json(HttpResponse<String> res) {
+        return objectMapper.readTree(res.body());
+    }
+
+    private record CsrfSession(String token, String cookieValue, String cookieHeader, String rawSetCookie) {
+    }
+}

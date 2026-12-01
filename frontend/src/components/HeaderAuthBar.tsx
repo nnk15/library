@@ -1,0 +1,150 @@
+'use client';
+
+import { AlertCircle, LogIn, LogOut, ShieldCheck, User, UserPlus } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { getSessionState, logoutUser, type UserDto } from '@/lib/auth-client';
+
+export function HeaderAuthBar() {
+  const router = useRouter();
+  const [user, setUser] = useState<UserDto | null>(null);
+  const [lockedNotice, setLockedNotice] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getSessionState()
+      .then((state) => {
+        if (!active) return;
+        setUser(state.user);
+        setLockedNotice(state.lockedNotice);
+        setLoaded(true);
+      })
+      .catch(() => {
+        if (active) setLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await logoutUser();
+      setUser(null);
+      router.refresh();
+    } catch {
+      // Keep current state so we do not falsely report success (UF-06)
+    } finally {
+      setLoggingOut(false);
+    }
+  }
+
+  const buttonStyle: React.CSSProperties = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '6px',
+    minHeight: 'var(--touch-target)',
+    padding: '8px 14px',
+    borderRadius: 'var(--radius-md)',
+    border: '1px solid var(--color-border)',
+    background: 'var(--color-surface)',
+    color: 'var(--color-text)',
+    fontSize: 'var(--text-button)',
+    fontWeight: 500,
+    cursor: 'pointer',
+    textDecoration: 'none',
+  };
+
+  const primaryLinkStyle: React.CSSProperties = {
+    ...buttonStyle,
+    border: '1px solid var(--color-primary)',
+    background: 'var(--color-primary)',
+    color: 'var(--color-on-primary)',
+    fontWeight: 600,
+  };
+
+  return (
+    <>
+      <nav aria-label="Tài khoản" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+        {!loaded ? null : user ? (
+          <>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '6px 12px',
+                borderRadius: 'var(--radius-pill)',
+                background: 'var(--color-surface-alt)',
+                color: 'var(--color-text)',
+                fontSize: 'var(--text-small)',
+                fontWeight: 500,
+              }}
+            >
+              {user.role === 'admin' ? (
+                <ShieldCheck size={16} aria-hidden="true" />
+              ) : (
+                <User size={16} aria-hidden="true" />
+              )}
+              <span>{user.displayName}</span>
+            </span>
+
+            {user.role === 'admin' && (
+              <Link href="/admin" style={primaryLinkStyle}>
+                <ShieldCheck size={16} aria-hidden="true" />
+                <span>Trang quản trị</span>
+              </Link>
+            )}
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              style={buttonStyle}
+            >
+              <LogOut size={16} aria-hidden="true" />
+              <span>{loggingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}</span>
+            </button>
+          </>
+        ) : (
+          <>
+            <Link href="/login" style={buttonStyle}>
+              <LogIn size={16} aria-hidden="true" />
+              <span>Đăng nhập</span>
+            </Link>
+            <Link href="/register" style={primaryLinkStyle}>
+              <UserPlus size={16} aria-hidden="true" />
+              <span>Đăng ký</span>
+            </Link>
+          </>
+        )}
+      </nav>
+
+      {lockedNotice && (
+        <div
+          role="alert"
+          style={{
+            width: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '10px 14px',
+            borderRadius: 'var(--radius-md)',
+            background: 'var(--color-danger-bg)',
+            color: 'var(--color-danger)',
+            border: '1px solid var(--color-danger)',
+            fontSize: 'var(--text-small)',
+            marginTop: 'var(--space-2)',
+          }}
+        >
+          <AlertCircle size={16} aria-hidden="true" />
+          <span>{lockedNotice}</span>
+        </div>
+      )}
+    </>
+  );
+}

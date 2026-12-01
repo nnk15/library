@@ -1,5 +1,6 @@
 package com.library.common.api;
 
+import com.library.security.RateLimitExceededException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -11,6 +12,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -29,8 +32,32 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ApiErrorResponse> handleApiException(ApiException ex) {
-        return ResponseEntity.status(ex.getStatus())
-            .body(ApiErrorResponse.of(ex.getCode(), ex.getMessage(), requestId()));
+        ApiErrorResponse body = ex.getFields() != null && !ex.getFields().isEmpty()
+            ? ApiErrorResponse.of(ex.getCode(), ex.getMessage(), ex.getFields(), requestId())
+            : ApiErrorResponse.of(ex.getCode(), ex.getMessage(), requestId());
+        return ResponseEntity.status(ex.getStatus()).body(body);
+    }
+
+    @ExceptionHandler(RateLimitExceededException.class)
+    public ResponseEntity<ApiErrorResponse> handleRateLimit(RateLimitExceededException ex) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+            .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfterSeconds()))
+            .header(HttpHeaders.CACHE_CONTROL, "no-store")
+            .body(ApiErrorResponse.of("RATE_LIMIT_EXCEEDED", ex.getMessage(), requestId()));
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleAccessDenied(AccessDeniedException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+            .header(HttpHeaders.CACHE_CONTROL, "no-store")
+            .body(ApiErrorResponse.of("FORBIDDEN", "Bạn không có quyền truy cập nội dung này.", requestId()));
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiErrorResponse> handleAuthentication(AuthenticationException ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+            .header(HttpHeaders.CACHE_CONTROL, "no-store")
+            .body(ApiErrorResponse.of("UNAUTHENTICATED", "Vui lòng đăng nhập để tiếp tục.", requestId()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

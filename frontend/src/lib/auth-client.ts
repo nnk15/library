@@ -1,0 +1,128 @@
+import { ApiClientError, apiFetch } from './api-client';
+import type { UserRole } from './auth-redirect';
+
+export interface UserDto {
+  id: string;
+  email: string;
+  displayName: string;
+  role: UserRole;
+  status: 'active' | 'locked';
+  createdAt: string;
+}
+
+export interface CsrfTokenDto {
+  token: string;
+  headerName: string;
+  parameterName: string;
+}
+
+export interface SessionState {
+  user: UserDto | null;
+  lockedNotice: string | null;
+}
+
+let cachedCsrf: CsrfTokenDto | null = null;
+
+export function clearCsrfCache(): void {
+  cachedCsrf = null;
+}
+
+export async function fetchCsrfToken(forceRefresh = false): Promise<CsrfTokenDto> {
+  if (cachedCsrf && !forceRefresh) {
+    return cachedCsrf;
+  }
+  const res = await apiFetch<CsrfTokenDto>('/api/v1/auth/csrf', { method: 'GET' });
+  cachedCsrf = res.data;
+  return res.data;
+}
+
+export async function apiMutate<T>(
+  path: string,
+  options: {
+    method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+    body?: unknown;
+  } = {},
+): Promise<T> {
+  const method = options.method ?? 'POST';
+  const send = async (csrf: CsrfTokenDto) => {
+    const headers: Record<string, string> = {
+      [csrf.headerName]: csrf.token,
+    };
+    let serializedBody: BodyInit | undefined;
+    if (options.body !== undefined) {
+      if (options.body instanceof FormData) {
+        serializedBody = options.body;
+      } else {
+        headers['Content-Type'] = 'application/json';
+        serializedBody = JSON.stringify(options.body);
+      }
+    }
+    const res = await apiFetch<T>(path, {
+      method,
+      headers,
+      body: serializedBody,
+    });
+    return res.data;
+  };
+
+  const csrf = await fetchCsrfToken(false);
+  try {
+    return await send(csrf);
+  } catch (err) {
+    if (err instanceof ApiClientError && err.status === 403 && err.code === 'CSRF_INVALID') {
+      const refreshed = await fetchCsrfToken(true);
+      return await send(refreshed);
+    }
+    throw err;
+  }
+}
+
+export async function getSessionState(): Promise<SessionState> {
+  try {
+    const res = await apiFetch<UserDto>('/api/v1/auth/me', { method: 'GET' });
+    return { user: res.data, lockedNotice: null };
+  } catch (err) {
+    if (err instanceof ApiClientError) {
+      if (err.status === 401) {
+        return { user: null, lockedNotice: null };
+      }
+      if (err.status === 403 && err.code === 'ACCOUNT_LOCKED') {
+        clearCsrfCache();
+        return { user: null, lockedNotice: err.message };
+      }
+    }
+    return { user: null, lockedNotice: null };
+  }
+}
+
+export async function registerUser(payload: {
+  displayName: string;
+  email: string;
+  password: string;
+}): Promise<UserDto> {
+  return apiMutate<UserDto>('/api/v1/auth/register', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function loginUser(
+  payload: { email: string; password: string },
+  adminOnly = false,
+): Promise<UserDto> {
+  const endpoint = adminOnly ? '/api/v1/auth/admin/login' : '/api/v1/auth/login';
+  const user = await apiMutate<UserDto>(endpoint, {
+    method: 'POST',
+    body: payload,
+  });
+  // Session ID & CSRF token rotated on login (Architecture v1.3 §5.1 step 4)
+  clearCsrfCache();
+  await fetchCsrfToken(true).catch(() => {});
+  return user;
+}
+
+export async function logoutUser(): Promise<void> {
+  await apiMutate<void>('/api/v1/auth/logout', { method: 'POST' });
+  clearCsrfCache();
+  await fetchCsrfToken(true).catch(() => {});
+}
