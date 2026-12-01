@@ -1,0 +1,55 @@
+server:
+  port: ${PORT:8080}
+  servlet:
+    session:
+      cookie:
+        name: library_session
+        http-only: true
+        same-site: lax
+        path: /
+
+spring:
+  application:
+    name: library-backend
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  session:
+    timeout: 30m
+    jdbc:
+      initialize-schema: never
+  sql:
+    init:
+      mode: never
+  flyway:
+    enabled: true
+    clean-disabled: true
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+app:
+  env: ${APP_ENV:local}
+  origin: ${APP_ORIGIN:http://localhost:3000}
+  storage:
+    driver: ${STORAGE_DRIVER:local}
+    local-dir: ${LOCAL_UPLOAD_DIR:../storage/uploads}
+  seed:
+    allow-stress: ${ALLOW_STRESS_SEED:false}

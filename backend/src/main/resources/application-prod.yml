@@ -1,0 +1,14 @@
+server:
+  servlet:
+    session:
+      cookie:
+        name: __Host-library_session
+        secure: true
+
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+  flyway:
+    enabled: false

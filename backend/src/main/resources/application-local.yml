@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/library}
+    username: ${SPRING_DATASOURCE_USERNAME:library_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:library_local_dev_pw}
+
+server:
+  servlet:
+    session:
+      cookie:
+        name: library_session
+        secure: false
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
