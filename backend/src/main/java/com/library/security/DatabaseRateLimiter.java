@@ -13,10 +13,16 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * PostgreSQL-backed rate limiter storing HMAC-SHA256 hashed keys in table `rate_limits` (Architecture v1.3 §5.1).
- * Raw emails and client IPs are never stored in plaintext.
+ *
+ * All write operations execute in an independent REQUIRES_NEW transaction so rate-limit increments
+ * are never rolled back when outer business operations fail (e.g. 422/409 during registration),
+ * and PostgreSQL's row lock on PRIMARY KEY (key) serializes concurrent bursts atomically.
  */
 @Service
 public class DatabaseRateLimiter {
@@ -29,7 +35,7 @@ public class DatabaseRateLimiter {
         ON CONFLICT (key) DO UPDATE SET
             request_count = CASE
                 WHEN rate_limits.reset_at <= NOW() THEN 1
-                ELSE rate_limits.request_count + 1
+                ELSE LEAST(rate_limits.request_count + 1, 1000000)
             END,
             reset_at = CASE
                 WHEN rate_limits.reset_at <= NOW() THEN EXCLUDED.reset_at
@@ -38,92 +44,77 @@ public class DatabaseRateLimiter {
         RETURNING request_count, reset_at
         """;
 
-    private static final String CHECK_SQL = """
-        SELECT request_count, reset_at
-        FROM rate_limits
+    private static final String DECREMENT_SQL = """
+        UPDATE rate_limits
+        SET request_count = GREATEST(request_count - 1, 0)
         WHERE key = ? AND reset_at > NOW()
         """;
 
     private static final String DELETE_SQL = "DELETE FROM rate_limits WHERE key = ?";
 
     private final JdbcTemplate jdbcTemplate;
+    private final TransactionTemplate requiresNewTx;
     private final byte[] secretBytes;
 
     public DatabaseRateLimiter(
         JdbcTemplate jdbcTemplate,
+        PlatformTransactionManager transactionManager,
         @Value("${app.security.rate-limit-secret}") String secret
     ) {
         this.jdbcTemplate = jdbcTemplate;
+        this.requiresNewTx = new TransactionTemplate(transactionManager);
+        this.requiresNewTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.secretBytes = secret.getBytes(StandardCharsets.UTF_8);
     }
 
     /**
-     * Checks whether a bucket has already reached or exceeded maxAttempts without incrementing.
-     * Used before Argon2id verification on login to reject already-locked buckets immediately.
-     */
-    public void ensureNotExceeded(String scope, String rawIdentifier, int maxAttempts) {
-        String key = hashKey(scope, rawIdentifier);
-        List<BucketState> rows = jdbcTemplate.query(
-            CHECK_SQL,
-            (rs, rowNum) -> new BucketState(rs.getInt("request_count"), rs.getTimestamp("reset_at").toInstant()),
-            key
-        );
-        if (!rows.isEmpty()) {
-            BucketState state = rows.getFirst();
-            if (state.count() >= maxAttempts) {
-                throw new RateLimitExceededException(
-                    "Bạn thao tác quá nhiều lần. Vui lòng thử lại sau ít phút.",
-                    retryAfterSeconds(state.resetAt())
-                );
-            }
-        }
-    }
-
-    /**
-     * Atomically increments the bucket and throws RateLimitExceededException if the new count exceeds maxAttempts.
-     * Used for register, upload, history, and change-password endpoints.
+     * Atomically reserves/consumes 1 attempt in an independent transaction (REQUIRES_NEW)
+     * and throws RateLimitExceededException if the new count exceeds maxAttempts.
+     * Because the increment commits before throwing, failed requests (422/409/401)
+     * remain permanently counted and concurrent bursts are serialized by PostgreSQL.
      */
     public void consumeOrThrow(String scope, String rawIdentifier, int maxAttempts, Duration window) {
         BucketState state = increment(scope, rawIdentifier, window);
         if (state.count() > maxAttempts) {
             throw new RateLimitExceededException(
-                "Bạn thao tác quá nhiều lần. Vui lòng thử lại sau ít phút.",
+                "Quá nhiều lần thao tác liên tiếp. Vui lòng thử lại sau ít phút.",
                 retryAfterSeconds(state.resetAt())
             );
         }
     }
 
     /**
-     * Records a failed attempt (e.g., failed login) without throwing immediately on the Nth failure,
-     * or throws RateLimitExceededException once count exceeds maxAttempts.
+     * Refunds 1 previously reserved slot (e.g., when a login succeeds so valid logins do not consume IP failure quota).
      */
-    public void recordFailure(String scope, String rawIdentifier, int maxAttempts, Duration window) {
-        BucketState state = increment(scope, rawIdentifier, window);
-        if (state.count() > maxAttempts) {
-            throw new RateLimitExceededException(
-                "Quá nhiều lần đăng nhập thất bại. Vui lòng thử lại sau ít phút.",
-                retryAfterSeconds(state.resetAt())
-            );
-        }
+    public void decrement(String scope, String rawIdentifier) {
+        String key = hashKey(scope, rawIdentifier);
+        requiresNewTx.executeWithoutResult(status -> jdbcTemplate.update(DECREMENT_SQL, key));
     }
 
     /**
      * Resets a rate-limit bucket (e.g., clears account failure counter after successful login).
      */
     public void reset(String scope, String rawIdentifier) {
-        jdbcTemplate.update(DELETE_SQL, hashKey(scope, rawIdentifier));
+        String key = hashKey(scope, rawIdentifier);
+        requiresNewTx.executeWithoutResult(status -> jdbcTemplate.update(DELETE_SQL, key));
     }
 
     private BucketState increment(String scope, String rawIdentifier, Duration window) {
         String key = hashKey(scope, rawIdentifier);
         Instant nextReset = Instant.now().plus(window);
-        List<BucketState> rows = jdbcTemplate.query(
-            UPSERT_SQL,
-            (rs, rowNum) -> new BucketState(rs.getInt("request_count"), rs.getTimestamp("reset_at").toInstant()),
-            key,
-            Timestamp.from(nextReset)
-        );
-        return rows.getFirst();
+        BucketState result = requiresNewTx.execute(status -> {
+            List<BucketState> rows = jdbcTemplate.query(
+                UPSERT_SQL,
+                (rs, rowNum) -> new BucketState(rs.getInt("request_count"), rs.getTimestamp("reset_at").toInstant()),
+                key,
+                Timestamp.from(nextReset)
+            );
+            return rows.getFirst();
+        });
+        if (result == null) {
+            throw new IllegalStateException("Rate limiter upsert returned no state");
+        }
+        return result;
     }
 
     private long retryAfterSeconds(Instant resetAt) {

@@ -7,6 +7,7 @@ import com.library.common.api.ApiException;
 import com.library.security.DatabaseRateLimiter;
 import com.library.security.LibraryUserPrincipal;
 import com.library.security.PasswordPolicyValidator;
+import com.library.security.RateLimitExceededException;
 import com.library.user.User;
 import com.library.user.UserRepository;
 import com.library.user.UserRole;
@@ -58,7 +59,12 @@ public class AuthService {
         this.authenticationManager = authenticationManager;
     }
 
-    @Transactional
+    /**
+     * Intentionally non-transactional at the outer boundary:
+     * 1. Rate-limit increment commits immediately via REQUIRES_NEW (never rolled back on 422/409).
+     * 2. Argon2id hashing runs without holding a Hikari DB connection.
+     * 3. User persistence executes in repository transaction with UNIQUE constraint protection.
+     */
     public UserDto register(RegisterRequest request, String clientIp) {
         rateLimiter.consumeOrThrow("register_ip", clientIp, REGISTER_IP_MAX_ATTEMPTS, REGISTER_WINDOW);
 
@@ -104,12 +110,21 @@ public class AuthService {
         }
     }
 
+    /**
+     * Uses atomic reserve-before-verify rate limiting so concurrent bursts are serialized by PostgreSQL
+     * and rejected with 429 BEFORE spending Argon2id CPU. Successful logins reset the account bucket
+     * and refund the reserved IP slot.
+     */
     public Authentication authenticate(LoginRequest request, boolean adminOnly, String clientIp) {
         String normalizedEmail = User.normalizeEmail(request.email());
 
-        // Check existing rate-limit buckets before spending Argon2id CPU
-        rateLimiter.ensureNotExceeded("login_acct", normalizedEmail, LOGIN_ACCOUNT_MAX_FAILURES);
-        rateLimiter.ensureNotExceeded("login_ip", clientIp, LOGIN_IP_MAX_FAILURES);
+        rateLimiter.consumeOrThrow("login_acct", normalizedEmail, LOGIN_ACCOUNT_MAX_FAILURES, LOGIN_WINDOW);
+        try {
+            rateLimiter.consumeOrThrow("login_ip", clientIp, LOGIN_IP_MAX_FAILURES, LOGIN_WINDOW);
+        } catch (RateLimitExceededException ex) {
+            rateLimiter.decrement("login_acct", normalizedEmail);
+            throw ex;
+        }
 
         Authentication authentication;
         try {
@@ -124,8 +139,6 @@ public class AuthService {
                 "Tài khoản của bạn đã bị khóa. Bạn vẫn có thể đọc các chương công khai."
             );
         } catch (AuthenticationException ex) {
-            rateLimiter.recordFailure("login_acct", normalizedEmail, LOGIN_ACCOUNT_MAX_FAILURES, LOGIN_WINDOW);
-            rateLimiter.recordFailure("login_ip", clientIp, LOGIN_IP_MAX_FAILURES, LOGIN_WINDOW);
             throw new ApiException(
                 HttpStatus.UNAUTHORIZED,
                 "INVALID_CREDENTIALS",
@@ -143,6 +156,7 @@ public class AuthService {
         }
 
         rateLimiter.reset("login_acct", normalizedEmail);
+        rateLimiter.decrement("login_ip", clientIp);
         return authentication;
     }
 

@@ -1,9 +1,12 @@
+import { createHmac } from 'node:crypto';
+
 const ALLOWED_REQUEST_HEADERS = [
   'accept',
   'accept-language',
   'content-type',
   'cookie',
   'origin',
+  'referer',
   'x-csrf-token',
 ] as const;
 
@@ -15,6 +18,28 @@ const ALLOWED_RESPONSE_HEADERS = [
 ] as const;
 
 const INVALID_SEGMENT_RE = /(\.\.|\\|[\u0000-\u001F\u007F])/;
+const VALID_IP_RE = /^[0-9a-f:.]{3,45}$/;
+
+export function normalizeClientIp(raw: string | null): string | null {
+  if (!raw) return null;
+  const first = raw.split(',')[0]?.trim().toLowerCase() ?? '';
+  if (!first) return null;
+  const normalized = first.startsWith('::ffff:') ? first.slice('::ffff:'.length) : first;
+  return VALID_IP_RE.test(normalized) ? normalized : null;
+}
+
+export function extractClientIp(request: Request): string | null {
+  // Prefer Vercel's non-spoofable edge header, then standard reverse-proxy headers
+  return (
+    normalizeClientIp(request.headers.get('x-vercel-forwarded-for')) ??
+    normalizeClientIp(request.headers.get('x-real-ip')) ??
+    normalizeClientIp(request.headers.get('x-forwarded-for'))
+  );
+}
+
+export function signProxyClientIp(clientIp: string, secret: string): string {
+  return createHmac('sha256', secret).update(clientIp).digest('hex');
+}
 
 function buildErrorJson(status: number, code: string, message: string): Response {
   return new Response(
@@ -53,10 +78,19 @@ export async function forwardApiRequest(
   const parsedUrl = new URL(request.url);
   const targetUrl = `${backendUrl}/api/v1/${encodedPath}${parsedUrl.search}`;
 
+  // Allowlist strips any spoofed internal headers (e.g. x-library-client-ip / x-library-proxy-auth)
   const headers = new Headers();
   for (const name of ALLOWED_REQUEST_HEADERS) {
     const val = request.headers.get(name);
     if (val) headers.set(name, val);
+  }
+
+  // Forward authenticated client IP signed with PROXY_SHARED_SECRET so Backend rate limits per user IP
+  const proxySecret = process.env.PROXY_SHARED_SECRET?.trim();
+  const clientIp = extractClientIp(request);
+  if (proxySecret && clientIp) {
+    headers.set('x-library-client-ip', clientIp);
+    headers.set('x-library-proxy-auth', signProxyClientIp(clientIp, proxySecret));
   }
 
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD';

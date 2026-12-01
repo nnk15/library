@@ -1,11 +1,11 @@
 'use client';
 
-import { AlertCircle, LogOut, ShieldCheck } from 'lucide-react';
+import { AlertCircle, LogOut, RotateCcw, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ApiClientError, apiFetch } from '@/lib/api-client';
-import { logoutUser, type UserDto } from '@/lib/auth-client';
+import { formatLogoutError, logoutUser, type UserDto } from '@/lib/auth-client';
 import { ThemeToggle } from './ThemeToggle';
 
 type AdminState =
@@ -18,6 +18,7 @@ export function AdminHomeClient() {
   const router = useRouter();
   const [state, setState] = useState<AdminState>({ kind: 'loading' });
   const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -49,10 +50,13 @@ export function AdminHomeClient() {
 
   async function handleLogout() {
     setLoggingOut(true);
+    setLogoutError(null);
     try {
       await logoutUser();
       router.replace('/admin/login');
-    } catch {
+    } catch (err) {
+      // UF-06: Inform Admin to retry instead of silently failing or faking logout
+      setLogoutError(formatLogoutError(err));
       setLoggingOut(false);
     }
   }
@@ -128,6 +132,52 @@ export function AdminHomeClient() {
           )}
         </div>
       </header>
+
+      {logoutError && (
+        <div
+          role="alert"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 'var(--space-3)',
+            padding: 'var(--space-3) var(--space-4)',
+            marginBottom: 'var(--space-4)',
+            borderRadius: 'var(--radius-md)',
+            background: 'var(--color-danger-bg)',
+            color: 'var(--color-danger)',
+            border: '1px solid var(--color-danger)',
+            fontSize: 'var(--text-small)',
+          }}
+        >
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            <AlertCircle size={16} style={{ flexShrink: 0 }} aria-hidden="true" />
+            <span>{logoutError}</span>
+          </span>
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={loggingOut}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              minHeight: '36px',
+              padding: '6px 12px',
+              borderRadius: 'var(--radius-sm)',
+              border: '1px solid var(--color-danger)',
+              background: 'var(--color-surface)',
+              color: 'var(--color-danger)',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            <RotateCcw size={14} aria-hidden="true" />
+            <span>Thử lại</span>
+          </button>
+        </div>
+      )}
 
       {state.kind === 'loading' && (
         <p role="status" style={{ color: 'var(--color-muted)' }}>

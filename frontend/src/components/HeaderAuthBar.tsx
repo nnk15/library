@@ -1,15 +1,16 @@
 'use client';
 
-import { AlertCircle, LogIn, LogOut, ShieldCheck, User, UserPlus } from 'lucide-react';
+import { AlertCircle, LogIn, LogOut, RotateCcw, ShieldCheck, User, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { getSessionState, logoutUser, type UserDto } from '@/lib/auth-client';
+import { formatLogoutError, getSessionState, logoutUser, type UserDto } from '@/lib/auth-client';
 
 export function HeaderAuthBar() {
   const router = useRouter();
   const [user, setUser] = useState<UserDto | null>(null);
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -32,12 +33,14 @@ export function HeaderAuthBar() {
 
   async function handleLogout() {
     setLoggingOut(true);
+    setLogoutError(null);
     try {
       await logoutUser();
       setUser(null);
       router.refresh();
-    } catch {
-      // Keep current state so we do not falsely report success (UF-06)
+    } catch (err) {
+      // UF-06: Keep current session state and inform user to retry instead of faking success
+      setLogoutError(formatLogoutError(err));
     } finally {
       setLoggingOut(false);
     }
@@ -66,6 +69,8 @@ export function HeaderAuthBar() {
     color: 'var(--color-on-primary)',
     fontWeight: 600,
   };
+
+  const alertMessage = logoutError ?? lockedNotice;
 
   return (
     <>
@@ -124,13 +129,15 @@ export function HeaderAuthBar() {
         )}
       </nav>
 
-      {lockedNotice && (
+      {alertMessage && (
         <div
           role="alert"
           style={{
             width: '100%',
             display: 'flex',
             alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
             gap: '8px',
             padding: '10px 14px',
             borderRadius: 'var(--radius-md)',
@@ -141,8 +148,33 @@ export function HeaderAuthBar() {
             marginTop: 'var(--space-2)',
           }}
         >
-          <AlertCircle size={16} aria-hidden="true" />
-          <span>{lockedNotice}</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            <AlertCircle size={16} style={{ flexShrink: 0 }} aria-hidden="true" />
+            <span>{alertMessage}</span>
+          </span>
+          {logoutError && user && (
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                minHeight: '36px',
+                padding: '6px 12px',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid var(--color-danger)',
+                background: 'var(--color-surface)',
+                color: 'var(--color-danger)',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+              <span>Thử lại</span>
+            </button>
+          )}
         </div>
       )}
     </>

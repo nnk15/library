@@ -16,5 +16,6 @@ spring:
 
 app:
   security:
-    # Bắt buộc cấp RATE_LIMIT_SECRET riêng trên môi trường Prod (không fallback key local)
+    # Bắt buộc cấp secret riêng trên môi trường Prod (không fallback key local)
     rate-limit-secret: ${RATE_LIMIT_SECRET}
+    proxy-shared-secret: ${PROXY_SHARED_SECRET}

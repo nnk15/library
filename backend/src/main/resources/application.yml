@@ -50,6 +50,7 @@ app:
   origin: ${APP_ORIGIN:http://localhost:3000}
   security:
     rate-limit-secret: ${RATE_LIMIT_SECRET:local_dev_only_hmac_secret_key_change_in_prod_32chars_min}
+    proxy-shared-secret: ${PROXY_SHARED_SECRET:local_dev_only_proxy_hmac_secret_change_in_prod_32chars}
     absolute-session-timeout-days: 7
   storage:
     driver: ${STORAGE_DRIVER:local}

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { ApiClientError } from './api-client.ts';
+import { formatLogoutError } from './auth-client.ts';
 import { safeNextPath } from './auth-redirect.ts';
 import { loginSchema, registerSchema } from './auth-schemas.ts';
 
@@ -76,4 +78,15 @@ test('loginSchema and registerSchema validate inputs according to BR-02', () => 
     confirmPassword: 'DifferentPassword!2026',
   });
   assert.equal(mismatch.success, false);
+});
+
+test('formatLogoutError returns actionable retry guidance on failure (UF-06)', () => {
+  const apiErr = new ApiClientError(503, 'SERVICE_UNAVAILABLE', 'Máy chủ tạm ngắt kết nối.');
+  const apiMsg = formatLogoutError(apiErr);
+  assert.match(apiMsg, /Máy chủ tạm ngắt kết nối/);
+  assert.match(apiMsg, /thử đăng xuất lại/i);
+
+  const networkMsg = formatLogoutError(new TypeError('Failed to fetch'));
+  assert.match(networkMsg, /thử lại/i);
+  assert.match(networkMsg, /chưa bị hủy/i);
 });

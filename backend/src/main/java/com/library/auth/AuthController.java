@@ -5,6 +5,7 @@ import com.library.auth.AuthDtos.LoginRequest;
 import com.library.auth.AuthDtos.RegisterRequest;
 import com.library.auth.AuthDtos.UserDto;
 import com.library.common.api.ApiResponse;
+import com.library.security.ClientIpResolver;
 import com.library.security.LibraryUserPrincipal;
 import com.library.security.SessionValidationFilter;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,15 +39,18 @@ public class AuthController {
     private final AuthService authService;
     private final SessionAuthenticationStrategy sessionAuthenticationStrategy;
     private final SecurityContextRepository securityContextRepository;
+    private final ClientIpResolver clientIpResolver;
 
     public AuthController(
         AuthService authService,
         SessionAuthenticationStrategy sessionAuthenticationStrategy,
-        SecurityContextRepository securityContextRepository
+        SecurityContextRepository securityContextRepository,
+        ClientIpResolver clientIpResolver
     ) {
         this.authService = authService;
         this.sessionAuthenticationStrategy = sessionAuthenticationStrategy;
         this.securityContextRepository = securityContextRepository;
+        this.clientIpResolver = clientIpResolver;
     }
 
     @GetMapping("/auth/csrf")
@@ -164,7 +168,6 @@ public class AuthController {
     }
 
     private String resolveClientIp(HttpServletRequest request) {
-        String addr = request.getRemoteAddr();
-        return (addr == null || addr.isBlank()) ? "unknown" : addr;
+        return clientIpResolver.resolve(request);
     }
 }

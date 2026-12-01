@@ -1,5 +1,5 @@
-import { ApiClientError, apiFetch } from './api-client';
-import type { UserRole } from './auth-redirect';
+import { ApiClientError, apiFetch } from './api-client.ts';
+import type { UserRole } from './auth-redirect.ts';
 
 export interface UserDto {
   id: string;
@@ -125,4 +125,11 @@ export async function logoutUser(): Promise<void> {
   await apiMutate<void>('/api/v1/auth/logout', { method: 'POST' });
   clearCsrfCache();
   await fetchCsrfToken(true).catch(() => {});
+}
+
+export function formatLogoutError(err: unknown): string {
+  if (err instanceof ApiClientError && err.message) {
+    return `${err.message} Vui lòng thử đăng xuất lại.`;
+  }
+  return 'Không thể đăng xuất do lỗi kết nối tới máy chủ. Phiên hiện tại chưa bị hủy — vui lòng thử lại.';
 }
