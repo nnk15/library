@@ -75,7 +75,7 @@ class PersistenceFoundationTest {
         assertThat(reader.getEmail()).isEqualTo("reader.test@example.com");
 
         Category cat = categoryRepository.saveAndFlush(
-            new Category(null, "Tiểu thuyết", "tieu-thuyet-test", "Mô tả")
+            new Category(null, "Thể loại Test " + UUID.randomUUID().toString().substring(0, 6), "tieu-thuyet-test", "Mô tả")
         );
 
         Book book = new Book(null, "Vườn chữ", "vuon-chu-test", "Minh An", BookLanguage.VI, "Mô tả ngắn");

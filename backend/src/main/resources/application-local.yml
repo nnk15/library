@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/library}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/library}
     username: ${SPRING_DATASOURCE_USERNAME:library_user}
     password: ${SPRING_DATASOURCE_PASSWORD:library_local_dev_pw}
 
