@@ -24,5 +24,10 @@ class LibraryBackendApplicationTests {
         mockMvc.perform(get("/actuator/health"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("UP"));
+
+        mockMvc.perform(get("/api/v1/system/ping"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.service").value("library-backend"))
+            .andExpect(jsonPath("$.data.status").value("ok"));
     }
 }
