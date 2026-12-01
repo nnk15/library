@@ -30,18 +30,26 @@ library/
 └── .env.example       # Mẫu biến môi trường (không chứa bí mật thật)
 ```
 
-## Khởi chạy nhanh trên máy Local (Đang xây dựng theo Slice 01)
-1. Copy `.env.example` thành `.env` (chỉ dùng mật khẩu local thử nghiệm).
-2. Khởi chạy PostgreSQL 16:
+## Khởi chạy nhanh trên máy Local (Slice 01 Foundation đã sẵn sàng)
+1. Copy `.env.example` thành `.env` (mặc định dùng cổng PostgreSQL Docker **`5433`** để tránh xung đột PostgreSQL cài sẵn trên Windows).
+2. Khởi chạy PostgreSQL 16 (`library` & `library_stress`):
    ```powershell
-   docker compose up -d
+   docker compose up -d --wait
    ```
-3. Chạy Backend (`backend/`):
+3. Kiểm tra nội dung & nạp dữ liệu mẫu Demo (12 thể loại, 12 sách, 36 chương):
    ```powershell
    cd backend
-   .\mvnw.cmd spring-boot:run
+   .\mvnw.cmd package
+   java -jar target\library-backend-0.0.1-SNAPSHOT.jar --spring.profiles.active=cli,local --app.command=validate-content
+   java -jar target\library-backend-0.0.1-SNAPSHOT.jar --spring.profiles.active=cli,local --app.command=seed-demo
    ```
-4. Chạy Frontend (`frontend/`):
+   *(Tạo tài khoản Admin an toàn: đặt biến môi trường `ADMIN_EMAIL` & `ADMIN_PASSWORD` rồi chạy `--app.command=create-admin`)*
+4. Chạy Backend (`http://localhost:8080`):
+   ```powershell
+   cd backend
+   .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
+   ```
+5. Chạy Frontend (`http://localhost:3000`):
    ```powershell
    cd frontend
    npm install
