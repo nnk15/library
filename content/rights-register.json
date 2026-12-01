@@ -1,0 +1,19 @@
+{
+  "project": "Library (Phi thương mại — Học tập & Portfolio)",
+  "updated_at": "2026-12-01",
+  "default_cover_policy": "Fallback typography 2:3 tự tạo từ tên sách & tác giả (không sao chép ảnh ngoài).",
+  "entries": [
+    {"demo_code":"D01","slug":"vuon-chu","author_display":"Minh An","origin":"Tự soạn mới (AI hỗ trợ)","translation":"Không","cover":"Fallback UI 2:3","review_status":"Approved","reviewed_at":"2026-12-01"},
+    {"demo_code":"D02","slug":"nhung-ngay-mua","author_display":"Lâm Thảo","origin":"Tự soạn mới (AI hỗ trợ)","translation":"Không","cover":"Fallback UI 2:3","review_status":"Approved","reviewed_at":"2026-12-01"},
+    {"demo_code":"D03","slug":"dong-song-nho","author_display":"Quốc Huy","origin":"Tự soạn mới (AI hỗ trợ)","translation":"Không","cover":"Fallback UI 2:3","review_status":"Approved","reviewed_at":"2026-12-01"},
+    {"demo_code":"D04","slug":"the-quiet-garden","author_display":"Clara Meadow","origin":"Tự soạn mới EN (AI hỗ trợ)","translation":"Không","cover":"Fallback UI 2:3","review_status":"Approved","reviewed_at":"2026-12-01"},
+    {"demo_code":"D05","slug":"den-tren-dinh-doi","author_display":"Khuyết danh","origin":"Truyền thuyết hư cấu tự soạn (AI hỗ trợ)","translation":"Không","cover":"Fallback UI 2:3","review_status":"Approved","reviewed_at":"2026-12-01"},
+    {"demo_code":"D06","slug":"the-sparrow-and-the-well","author_display":"Khuyết danh","origin":"Ngụ ngôn hư cấu tự soạn EN (AI hỗ trợ)","translation":"Không","cover":"Fallback UI 2:3","review_status":"Approved","reviewed_at":"2026-12-01"},
+    {"demo_code":"D07","slug":"mot-buoi-o-ben-do","author_display":"Trần Nam","origin":"Ký sự hư cấu tự soạn (AI hỗ trợ)","translation":"Không","cover":"Fallback UI 2:3","review_status":"Approved","reviewed_at":"2026-12-01"},
+    {"demo_code":"D08","slug":"notes-from-a-window","author_display":"Arthur Lin","origin":"Bút ký hư cấu tự soạn EN (AI hỗ trợ)","translation":"Không","cover":"Fallback UI 2:3","review_status":"Approved","reviewed_at":"2026-12-01"},
+    {"demo_code":"D09","slug":"nhat-ky-mot-mua-he","author_display":"Hoài Phương","origin":"Tự truyện hư cấu tự soạn (AI hỗ trợ)","translation":"Không","cover":"Fallback UI 2:3","review_status":"Approved","reviewed_at":"2026-12-01"},
+    {"demo_code":"D10","slug":"nguoi-giu-hat-giong","author_display":"Minh An","origin":"Tiểu sử hư cấu tự soạn (AI hỗ trợ)","translation":"Không","cover":"Fallback UI 2:3","review_status":"Approved","reviewed_at":"2026-12-01"},
+    {"demo_code":"D11","slug":"khoang-troi-binh-yen","author_display":"Lâm Thảo","origin":"Tản văn tự soạn (AI hỗ trợ)","translation":"Không","cover":"Fallback UI 2:3","review_status":"Approved","reviewed_at":"2026-12-01"},
+    {"demo_code":"D12","slug":"why-reading-matters","author_display":"Hannah Reed","origin":"Tiểu luận tự soạn EN (AI hỗ trợ)","translation":"Không","cover":"Fallback UI 2:3","review_status":"Approved","reviewed_at":"2026-12-01"}
+  ]
+}

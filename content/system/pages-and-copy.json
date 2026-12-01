@@ -1,0 +1,95 @@
+{
+  "seo_templates": {
+    "home": {
+      "title": "Library — Thư viện đọc sách & văn học trực tuyến",
+      "description": "Khám phá kho tác phẩm văn học tiếng Việt và tiếng Anh — đọc miễn phí 100% chương đã công bố, giao diện thanh lịch tối ưu trên mọi thiết bị."
+    },
+    "catalog": {
+      "title": "Kho sách trực tuyến | Library",
+      "description": "Tìm kiếm theo tên sách, tác giả và lọc theo 12 thể loại văn học tại thư viện đọc sách trực tuyến Library."
+    },
+    "category": {
+      "title": "Thể loại {categoryName} | Library",
+      "description": "Danh sách tác phẩm thuộc thể loại {categoryName} đã công bố tại Library."
+    },
+    "book_detail": {
+      "title": "{bookTitle} — {authorName} | Library",
+      "description": "{bookDescriptionMax155Chars}"
+    },
+    "chapter_read": {
+      "title": "{chapterTitle} — {bookTitle} | Library",
+      "description": "Đọc {chapterTitle} của tác phẩm {bookTitle} ({authorName}) miễn phí tại Library."
+    }
+  },
+  "system_pages": {
+    "about": {
+      "slug": "about",
+      "title": "Giới thiệu Library",
+      "body": "Library là dự án thư viện và đọc sách trực tuyến phi thương mại phục vụ học tập và xây dựng Portfolio. Dự án hướng tới trải nghiệm đọc đơn giản, thanh lịch, dễ chịu cho mắt trên cả máy tính và điện thoại.\n\nBạn có thể khám phá kho sách, tìm kiếm theo tên hoặc tác giả và đọc miễn phí 100% các chương đã công bố mà không cần tạo tài khoản. Khi đăng nhập, bạn có thể lưu sách vào tủ cá nhân và tự động tiếp tục đọc từ chương truy cập gần nhất. Library không thu phí, không quảng cáo và không cung cấp dịch vụ thanh toán trong MVP."
+    },
+    "terms": {
+      "slug": "terms",
+      "title": "Điều khoản sử dụng",
+      "body": "Library là dự án học tập phi thương mại và có thể được cập nhật trong quá trình phát triển. Người sử dụng không được truy cập trái phép vào tài khoản hoặc khu vực quản trị, can thiệp vào hoạt động của website, hoặc sử dụng nội dung trái với điều kiện sử dụng của từng tác phẩm.\n\nNội dung có thể được chỉnh sửa, ẩn hoặc gỡ bỏ khi cần thiết. Tài khoản thử nghiệm có thể bị khóa khi có hành vi gây ảnh hưởng đến hệ thống. Quyền đối với tác phẩm, bản dịch và hình ảnh thuộc về chủ thể có quyền tương ứng; thông tin nguồn được ghi tại trang chi tiết sách hoặc trang Nguồn nội dung."
+    },
+    "privacy": {
+      "slug": "privacy",
+      "title": "Chính sách quyền riêng tư",
+      "body": "Khi bạn đăng ký tài khoản, Library lưu email, tên hiển thị và mật khẩu dưới dạng băm an toàn để xác thực. Khi đăng nhập, hệ thống lưu sách đã đánh dấu (Bookmark), chương truy cập gần nhất và thời điểm đọc để phục vụ tủ sách và tính năng Đọc tiếp. Tùy chỉnh cỡ chữ và chế độ Sáng/Tối được lưu cục bộ trên trình duyệt (localStorage).\n\nBạn có thể bỏ lưu sách và xóa lịch sử đọc cá nhân bất kỳ lúc nào trong khu vực tài khoản. Dự án không yêu cầu thông tin nhạy cảm, không bán dữ liệu và không chạy quảng cáo. Trong giai đoạn thử nghiệm học tập, khuyến khích sử dụng tài khoản thử nghiệm thay vì dữ liệu cá nhân thật."
+    },
+    "credits": {
+      "slug": "credits",
+      "title": "Nguồn nội dung & Giấy phép",
+      "body": "Kho sách demo sử dụng 12 tác phẩm mẫu tự biên soạn riêng cho dự án học tập (có AI hỗ trợ soạn thảo) và được gắn nhãn minh họa rõ ràng. Ảnh bìa mặc định được tạo bằng typography từ tên tác phẩm và tác giả, không sao chép ảnh từ bên ngoài.\n\nKhi bổ sung tác phẩm miền công cộng (Public Domain), bản dịch hoặc ảnh bìa, Library kiểm tra riêng quyền sử dụng của tác phẩm gốc, bản dịch và hình ảnh trước khi công bố, đồng thời ghi nhận đầy đủ nguồn tại trang chi tiết sách."
+    }
+  },
+  "ui_copy": {
+    "cta": {
+      "read_from_start": "Đọc từ đầu",
+      "continue_reading": "Đọc tiếp",
+      "bookmark_add": "Lưu vào tủ sách",
+      "bookmark_remove": "Bỏ lưu",
+      "reset_filter": "Đặt lại bộ lọc",
+      "retry": "Thử lại",
+      "loading": "Đang tải…",
+      "submitting": "Đang xử lý…"
+    },
+    "exceptions": {
+      "EX-01": "Không tìm thấy tác phẩm phù hợp. Hãy thử từ khóa hoặc thể loại khác.",
+      "EX-02": "Không tìm thấy nội dung. Trang, sách hoặc chương này không còn khả dụng.",
+      "EX-03": "Vui lòng đăng nhập để tiếp tục.",
+      "EX-04": "Bạn không có quyền truy cập nội dung này.",
+      "EX-05": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+      "EX-06": "Tài khoản của bạn đã bị khóa. Bạn vẫn có thể đọc các chương công khai.",
+      "EX-07": "Mật khẩu tối thiểu 8 ký tự và không thuộc danh sách mật khẩu quá yếu.",
+      "EX-08": "Không thể đăng ký với địa chỉ email này.",
+      "EX-09": "Quá nhiều lần thử liên tiếp. Vui lòng thử lại sau ít phút.",
+      "EX-10": "Cuốn sách này đã có trong tủ sách của bạn.",
+      "EX-11": "Cuốn sách này hiện không còn công khai.",
+      "EX-12": "Chương bạn đọc gần nhất không còn khả dụng. Vui lòng chọn chương khác.",
+      "EX-13": "Bạn đang ở chương đầu hoặc chương cuối cùng.",
+      "EX-14": "Số thứ tự chương đã tồn tại trong cuốn sách này.",
+      "EX-15": "Không thể xóa thể loại đang có sách liên kết.",
+      "EX-16": "Chưa đủ điều kiện công bố (sách cần có ít nhất 1 chương đã công bố).",
+      "EX-17": "Tệp ảnh không hợp lệ hoặc vượt quá dung lượng 2 MB.",
+      "EX-18": "Ảnh bìa không tải được — đang hiển thị bìa mặc định.",
+      "EX-19": "URL ảnh bìa phải bắt đầu bằng https://.",
+      "EX-20": "Đã hủy thao tác. Dữ liệu không thay đổi.",
+      "EX-21": "Không thể kết nối tới máy chủ. Vui lòng thử lại.",
+      "EX-22": "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.",
+      "EX-23-shelf": "Tủ sách của bạn đang trống. Hãy khám phá kho sách để lưu tác phẩm yêu thích.",
+      "EX-23-history": "Bạn chưa có lịch sử đọc nào.",
+      "EX-24": "Bạn không có quyền thao tác trên dữ liệu của tài khoản khác.",
+      "EX-25": "Không thể lưu tùy chỉnh đọc trên trình duyệt này. Bạn vẫn có thể tiếp tục đọc."
+    },
+    "toasts": {
+      "bookmarked": "Đã lưu sách vào tủ cá nhân.",
+      "unbookmarked": "Đã bỏ lưu sách.",
+      "profile_saved": "Đã cập nhật thông tin cá nhân.",
+      "password_changed": "Đổi mật khẩu thành công. Các phiên cũ đã được thu hồi, vui lòng đăng nhập lại.",
+      "chapter_saved": "Đã lưu chương thành công.",
+      "published": "Đã công bố nội dung.",
+      "auto_hidden": "Chương công khai cuối cùng không còn khả dụng — sách đã tự động chuyển sang trạng thái Đã ẩn."
+    }
+  }
+}

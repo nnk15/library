@@ -1,0 +1,105 @@
+erDiagram
+    users {
+        uuid id PK
+        varchar email UK "NOT NULL, lowercase, trim"
+        text password_hash "NOT NULL, Argon2id"
+        varchar display_name "NOT NULL"
+        varchar role "CHECK: reader | admin"
+        varchar status "CHECK: active | locked"
+        bigint auth_revision "NOT NULL DEFAULT 0, CHECK >= 0"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    categories {
+        uuid id PK
+        varchar name UK "NOT NULL, UNIQUE(LOWER(name))"
+        varchar slug UK "NOT NULL"
+        text description
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    books {
+        uuid id PK
+        varchar title "NOT NULL"
+        varchar slug UK "NOT NULL, stable"
+        varchar author_name "NOT NULL DEFAULT Khuyết danh"
+        varchar language "CHECK: vi | en"
+        text description "NOT NULL"
+        text cover_image_url
+        text cover_storage_key
+        text source_note
+        text license_info
+        varchar reading_status "CHECK: ongoing | completed | hiatus"
+        varchar publish_status "CHECK: draft | published | hidden"
+        boolean is_featured "NOT NULL DEFAULT false"
+        timestamptz latest_chapter_at "Derived MAX(first_published_at)"
+        text search_text "NOT NULL, normalized VI/EN"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    book_categories {
+        uuid book_id PK,FK "ON DELETE CASCADE"
+        uuid category_id PK,FK "ON DELETE RESTRICT"
+    }
+
+    chapters {
+        uuid id PK
+        uuid book_id FK "ON DELETE CASCADE, UQ(book_id, id)"
+        integer chapter_number "CHECK > 0, UQ(book_id, chapter_number)"
+        varchar chapter_slug "UQ(book_id, chapter_slug)"
+        varchar title "NOT NULL"
+        text content "NOT NULL Plain text <= 512 KiB"
+        varchar publish_status "CHECK: draft | published | hidden"
+        timestamptz first_published_at "Set once on first publish; NOT NULL when published"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    bookmarks {
+        uuid user_id PK,FK "ON DELETE CASCADE"
+        uuid book_id PK,FK "ON DELETE CASCADE"
+        timestamptz created_at
+    }
+
+    reading_histories {
+        uuid user_id PK,FK "ON DELETE CASCADE"
+        uuid book_id PK,FK "ON DELETE CASCADE"
+        uuid last_chapter_id FK "Nullable, FK(book_id, last_chapter_id) ON DELETE SET NULL(last_chapter_id)"
+        timestamptz last_read_at
+    }
+
+    spring_session {
+        char primary_id PK
+        char session_id UK
+        bigint creation_time
+        bigint last_access_time
+        integer max_inactive_interval
+        bigint expiry_time
+        varchar principal_name "UUID string of users.id"
+    }
+
+    spring_session_attributes {
+        char session_primary_id PK,FK "ON DELETE CASCADE"
+        varchar attribute_name PK
+        bytea attribute_bytes
+    }
+
+    rate_limits {
+        varchar key PK "HMAC bucket key"
+        integer request_count "CHECK >= 0"
+        timestamptz reset_at
+    }
+
+    users ||--o{ bookmarks : "saves"
+    books ||--o{ bookmarks : "bookmarked_by"
+    users ||--o{ reading_histories : "tracks"
+    books ||--o{ reading_histories : "read_in"
+    books ||--o{ chapters : "contains"
+    chapters ||--o{ reading_histories : "last_read_chapter"
+    books ||--o{ book_categories : "tagged_with"
+    categories ||--o{ book_categories : "groups"
+    spring_session ||--o{ spring_session_attributes : "has_attributes"
+    users ||--o{ spring_session : "principal_name"

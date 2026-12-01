@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Library — High-fidelity Prototype &amp; UI Kit (Bước 4)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../design/design-tokens.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font-ui);font-size:14px;line-height:1.55;color:#1f2321;background:#dcdad2}
+button,input,select,textarea{font:inherit;color:inherit}
+
+/* Outer prototype review shell */
+.tool{background:#181c1a;color:#f3f1ea;padding:12px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:20;border-bottom:1px solid #2f3632}
+.tool strong{margin-right:auto;letter-spacing:.04em;font-size:13px}
+.tool label{font-size:12px;display:inline-flex;align-items:center;gap:6px;color:#d0d4cc}
+.tool select,.tool button{background:#282f2b;color:#f3f1ea;border:1px solid #48534d;border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer;transition:background 150ms ease}
+.tool button:hover,.tool select:hover{background:#343e38}
+.tool .chosen{background:#315C4C;border-color:#5b8f7b;color:#fff;font-weight:600}
+.shell{display:flex;min-height:calc(100vh - 58px);align-items:flex-start}
+.catalog{width:255px;flex-shrink:0;padding:14px;background:#ece9e0;border-right:1px solid #c9c4b7;position:sticky;top:58px;max-height:calc(100vh - 58px);overflow:auto}
+.catalog h3{margin:14px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#555d55}
+.catalog button{width:100%;text-align:left;border:0;border-radius:6px;background:transparent;padding:7px 9px;font-size:12px;cursor:pointer;color:#292d29;margin-bottom:2px}
+.catalog button:hover{background:#dfdbd0}
+.catalog button.active{background:#315C4C;color:#fff;font-weight:600}
+.stage{flex:1;min-width:0;padding:18px}
+.meta{max-width:1200px;margin:0 auto 8px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:12px/1.4 ui-monospace,Consolas,monospace;color:#3f463f}
+.hint{max-width:1200px;margin:10px auto 0;color:#4a524a;font-size:12px}
+
+/* ==========================================================================
+   HIGH-FIDELITY APP FRAME (Consumes design-tokens.css)
+   ========================================================================== */
+.frame{
+  max-width:var(--container-max);
+  margin:auto;
+  background:var(--color-bg);
+  color:var(--color-text);
+  border:1px solid var(--color-border-subtle);
+  border-radius:var(--radius-lg);
+  min-height:740px;
+  box-shadow:var(--shadow-md);
+  overflow:hidden;
+  font-family:var(--font-ui);
+  font-size:var(--text-body);
+  position:relative;
+  transition:background var(--transition-fast),color var(--transition-fast);
+}
+.frame.mobile{max-width:390px}
+.frame :focus-visible{outline:2px solid var(--color-focus);outline-offset:3px}
+.frame a{color:var(--color-primary);text-decoration:none;cursor:pointer}
+.frame a:hover{text-decoration:underline}
+.frame h1,.frame h2,.frame h3,.frame p{margin:0 0 var(--space-3)}
+.frame h1{font-family:var(--font-reading);font-size:var(--text-h1);line-height:1.25;font-weight:700;letter-spacing:-.01em}
+.frame h2{font-family:var(--font-reading);font-size:var(--text-h2);line-height:1.3;font-weight:600}
+.frame h3{font-size:var(--text-h3);line-height:1.35;font-weight:600}
+.frame .muted{color:var(--color-muted)}
+.frame .small{font-size:var(--text-small)}
+.frame .meta-txt{font-size:var(--text-meta);color:var(--color-muted)}
+
+/* Buttons (CMP-01, CMP-02) */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:38px;padding:8px 14px;border-radius:var(--radius-md);
+  font-size:var(--text-button);font-weight:500;cursor:pointer;
+  border:1px solid var(--color-border);
+  background:var(--color-surface);color:var(--color-text);
+  transition:background var(--transition-fast),border-color var(--transition-fast),color var(--transition-fast);
+  white-space:nowrap;
+}
+.btn:hover:not(:disabled){background:var(--color-surface-alt)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--color-primary);color:var(--color-on-primary);border-color:var(--color-primary)}
+.btn.primary:hover:not(:disabled){background:var(--color-primary-hover);border-color:var(--color-primary-hover)}
+.btn.primary:active:not(:disabled){background:var(--color-primary-active)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--color-primary)}
+.btn.ghost:hover:not(:disabled){background:var(--color-surface-alt)}
+.btn.danger{background:var(--color-danger);color:var(--color-on-danger);border-color:var(--color-danger)}
+.btn.danger:hover:not(:disabled){background:var(--color-danger-hover);border-color:var(--color-danger-hover)}
+.btn.danger-outline{background:var(--color-surface);color:var(--color-danger);border-color:var(--color-danger)}
+.btn.danger-outline:hover:not(:disabled){background:var(--color-danger-bg)}
+.btn.sm{min-height:32px;padding:5px 10px;font-size:12px}
+.btn.icon-only{width:40px;min-height:40px;padding:0}
+.mobile .btn{min-height:42px}
+
+/* Inputs & Forms (CMP-03..08) */
+.frame input:not([type=checkbox]),.frame select,.frame textarea{
+  border:1px solid var(--color-border);
+  border-radius:var(--radius-md);
+  background:var(--color-surface);
+  color:var(--color-text);
+  padding:9px 12px;
+  font-size:14px;
+  transition:border-color var(--transition-fast),background var(--transition-fast);
+}
+.frame input:disabled{background:var(--color-surface-alt);color:var(--color-muted);cursor:not-allowed}
+.frame input.is-error,.frame select.is-error,.frame textarea.is-error{border-color:var(--color-danger);border-width:2px}
+.frame input.is-success{border-color:var(--color-success);border-width:2px}
+.field-err{display:flex;align-items:center;gap:6px;color:var(--color-danger);font-size:12px;margin-top:4px;font-weight:500}
+.field-ok{display:flex;align-items:center;gap:6px;color:var(--color-success);font-size:12px;margin-top:4px;font-weight:500}
+.form-card{max-width:520px;margin:var(--space-3) auto;background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:var(--radius-lg);padding:var(--space-5);box-shadow:var(--shadow-sm)}
+.form-card label{display:block;font-weight:600;font-size:13px;margin:var(--space-4) 0 6px}
+.form-card label.inline{display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer}
+.form-card input:not([type=checkbox]),.form-card select,.form-card textarea{width:100%}
+.form-card textarea{min-height:130px;resize:vertical}
+
+/* Header & Navigation (CMP-11, CMP-12) */
+.head{
+  background:var(--color-surface);
+  border-bottom:1px solid var(--color-border-subtle);
+  padding:12px 24px;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  position:relative;z-index:5;
+}
+.brand{
+  font-family:var(--font-reading);
+  font-weight:700;font-size:21px;letter-spacing:.06em;
+  color:var(--color-primary)!important;
+  display:inline-flex;align-items:center;gap:8px;flex-shrink:0;
+}
+.brand:hover{text-decoration:none!important}
+.nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.navbtn{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid transparent;background:transparent;color:var(--color-text);
+  padding:7px 10px;border-radius:var(--radius-md);cursor:pointer;
+  font-size:14px;font-weight:500;white-space:nowrap;
+  transition:background var(--transition-fast),color var(--transition-fast);
+}
+.navbtn:hover,.navbtn.is-active{background:var(--color-surface-alt);color:var(--color-primary)}
+.navbtn .navicon,.category-menu .navicon{display:none;line-height:0}
+.navbtn svg,.category-menu svg{width:18px;height:18px;display:block}
+.category-menu{position:relative}
+.category-menu summary{
+  list-style:none;cursor:pointer;padding:7px 10px;border-radius:var(--radius-md);
+  font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;
+  white-space:nowrap;border:1px solid transparent;
+}
+.category-menu summary::-webkit-details-marker{display:none}
+.category-menu summary:hover,.category-menu[open] summary{background:var(--color-surface-alt);color:var(--color-primary)}
+.category-options{
+  position:absolute;top:calc(100% + 6px);left:0;z-index:25;
+  background:var(--color-surface);border:1px solid var(--color-border);
+  border-radius:var(--radius-md);box-shadow:var(--shadow-md);
+  padding:6px;min-width:225px;max-height:360px;overflow:auto;
+}
+.category-options button{
+  display:block;width:100%;text-align:left;border:0;background:transparent;
+  color:var(--color-text);padding:8px 10px;border-radius:var(--radius-sm);
+  font-size:13px;cursor:pointer;
+}
+.category-options button:hover{background:var(--color-surface-alt);color:var(--color-primary)}
+.header-search{
+  display:flex;flex:1 1 170px;min-width:150px;max-width:280px;margin-left:auto;
+  border:1px solid var(--color-border);border-radius:var(--radius-md);
+  overflow:hidden;background:var(--color-bg);align-items:center;
+}
+.header-search input{width:100%;min-width:0;border:0;background:transparent;padding:7px 10px;font-size:13px}
+.header-search button{display:grid;place-items:center;border:0;border-left:1px solid var(--color-border-subtle);background:transparent;padding:8px 10px;cursor:pointer;color:var(--color-muted)}
+.header-search button:hover{color:var(--color-primary);background:var(--color-surface-alt)}
+.header-auth{display:flex;gap:8px;align-items:center;flex-shrink:0}
+
+/* Main & Footer */
+.main{padding:var(--space-5);min-height:560px}
+.foot{
+  background:var(--color-surface);
+  border-top:1px solid var(--color-border-subtle);
+  padding:20px 24px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;
+  font-size:13px;color:var(--color-muted);
+}
+.foot .spacer{flex:1}
+
+/* Layout helpers */
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.spacer{flex:1}
+.surface-card{background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:var(--radius-lg);padding:var(--space-5);margin-bottom:var(--space-5);box-shadow:var(--shadow-sm)}
+.hero{
+  background:var(--color-surface);
+  border:1px solid var(--color-border-subtle);
+  border-left:4px solid var(--color-primary);
+  border-radius:var(--radius-lg);
+  padding:28px 24px;
+  margin-bottom:var(--space-6);
+  box-shadow:var(--shadow-sm);
+}
+.hero p{color:var(--color-muted);max-width:600px;margin-bottom:var(--space-4)}
+.hero input{min-width:240px;flex:1;max-width:420px}
+
+/* Book Grid (Mobile-First 2 -> 3 -> 4 cols) */
+.book-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.book-card{
+  background:var(--color-surface);
+  border:1px solid var(--color-border-subtle);
+  border-radius:var(--radius-lg);
+  padding:12px;min-width:0;display:flex;flex-direction:column;
+  box-shadow:var(--shadow-sm);
+  transition:transform var(--transition-fast),border-color var(--transition-fast),box-shadow var(--transition-fast);
+}
+.book-card:hover{transform:translateY(-2px);border-color:var(--color-primary);box-shadow:var(--shadow-md)}
+.book-card a.book-link{display:block;color:inherit;text-decoration:none}
+.book-card h3{
+  font-family:var(--font-reading);font-size:16px;line-height:1.35;margin:10px 0 4px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.book-card .author-line{font-size:12px;color:var(--color-muted);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book-card .card-foot{margin-top:auto;padding-top:8px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+
+/* 2:3 Literary Typography Fallback Cover (CMP-22) */
+.cover{
+  width:100%;aspect-ratio:2/3;border-radius:var(--radius-md);overflow:hidden;
+  border:1px solid var(--color-border-subtle);position:relative;display:flex;flex-direction:column;
+  justify-content:space-between;padding:12px;text-align:left;
+}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cover.tone-0{background:#2B4C3F;color:#F5F2EA}
+.cover.tone-1{background:#34434E;color:#F5F2EA}
+.cover.tone-2{background:#5A3E36;color:#FBF5EC}
+.cover.tone-3{background:#3B3A4D;color:#F4F2F8}
+.cover-frame{position:absolute;inset:7px;border:1px solid rgb(255 255 255 / 24%);border-radius:4px;pointer-events:none}
+.cover-brand{font-size:9px;letter-spacing:.16em;text-transform:uppercase;opacity:.75;position:relative;z-index:1}
+.cover-title{font-family:var(--font-reading);font-size:15px;font-weight:700;line-height:1.3;position:relative;z-index:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cover-author{font-size:11px;opacity:.85;position:relative;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cover.compact{padding:6px}.cover.compact .cover-title{font-size:10px}.cover.compact .cover-brand,.cover.compact .cover-author{display:none}
+
+/* Status Pills & Tags (CMP-10) */
+.pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:2px 9px;border-radius:var(--radius-pill);
+  font-size:12px;font-weight:600;line-height:1.4;white-space:nowrap;
+}
+.pill.neutral{background:var(--color-surface-alt);color:var(--color-text);border:1px solid var(--color-border-subtle)}
+.pill.success{background:var(--color-success-bg);color:var(--color-success)}
+.pill.warning{background:var(--color-warning-bg);color:var(--color-warning)}
+.pill.danger{background:var(--color-danger-bg);color:var(--color-danger)}
+.pill.info{background:var(--color-info-bg);color:var(--color-info)}
+.lang-badge{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;background:var(--color-surface-alt);color:var(--color-muted);border:1px solid var(--color-border-subtle)}
+
+/* Breadcrumb (CMP-14) */
+.crumb{font-size:13px;color:var(--color-muted);margin-bottom:var(--space-4);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+/* Book Detail & TOC */
+.detail-grid{display:grid;grid-template-columns:180px minmax(0,1fr);gap:24px;align-items:start}
+.listrow{display:flex;align-items:center;gap:12px;justify-content:space-between;border-bottom:1px solid var(--color-border-subtle);padding:12px 6px}
+.listrow:hover{background:var(--color-surface-alt);border-radius:var(--radius-sm)}
+
+/* Reading Screen (PUB-08 — CMP-21) */
+.reading-shell{background:var(--color-reading);border:1px solid var(--color-border-subtle);border-radius:var(--radius-xl);padding:24px 20px;box-shadow:var(--shadow-sm)}
+.reading-toolbar{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+  padding:10px 14px;background:var(--color-surface);border:1px solid var(--color-border-subtle);
+  border-radius:var(--radius-lg);margin-bottom:var(--space-4);
+}
+.reading-nav{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;
+  padding:12px;margin:var(--space-4) 0;
+  background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:var(--radius-lg);
+}
+.reading-content{
+  max-width:var(--reading-max-width);
+  margin-inline:auto;
+  padding:12px 4px;
+  font-family:var(--font-reading);
+  line-height:var(--reading-line-height);
+  color:var(--color-text);
+  text-align:start;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+.reading-content h1{text-align:center;margin-bottom:var(--space-5)}
+.reading-content p{margin-block:0 var(--reading-paragraph-gap)}
+
+/* Sidebar Layout (Reader & Admin — CMP-13) */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:660px}
+.sidebar{background:var(--color-surface);padding:18px 14px;border-right:1px solid var(--color-border-subtle);display:flex;flex-direction:column;gap:4px}
+.sidebar-head{font-family:var(--font-reading);font-weight:700;font-size:15px;letter-spacing:.05em;color:var(--color-primary);padding:6px 10px 12px;border-bottom:1px solid var(--color-border-subtle);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.sidebar button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 12px;border-radius:var(--radius-md);background:transparent;border:1px solid transparent;color:var(--color-text);cursor:pointer;font-size:14px;font-weight:500}
+.sidebar button:hover{background:var(--color-surface-alt)}
+.sidebar button.active{background:var(--color-primary);color:var(--color-on-primary)}
+.sidebar-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--color-border-subtle);display:flex;flex-direction:column;gap:4px}
+
+/* Data Table (CMP-16) */
+.tablewrap{overflow-x:auto;background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:var(--radius-lg)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--color-border-subtle);padding:11px 12px;text-align:left;vertical-align:middle}
+th{background:var(--color-surface-alt);font-weight:600;color:var(--color-text);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+
+/* Metrics, Banners, Toast, Empty, Skeleton (CMP-17..20) */
+.metric{background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:var(--radius-lg);padding:18px;box-shadow:var(--shadow-sm)}
+.metric .label{font-size:13px;color:var(--color-muted)}
+.metric strong{display:block;font-family:var(--font-reading);font-size:32px;color:var(--color-primary);margin-top:4px}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:var(--radius-md);margin-bottom:var(--space-4);font-size:13px;font-weight:500;border:1px solid transparent}
+.banner.info{background:var(--color-info-bg);color:var(--color-info);border-color:var(--color-info)}
+.banner.success{background:var(--color-success-bg);color:var(--color-success);border-color:var(--color-success)}
+.banner.warning{background:var(--color-warning-bg);color:var(--color-warning);border-color:var(--color-warning)}
+.banner.danger{background:var(--color-danger-bg);color:var(--color-danger);border-color:var(--color-danger)}
+.empty{text-align:center;padding:42px 24px;background:var(--color-surface);border:1px dashed var(--color-border);border-radius:var(--radius-lg)}
+.empty p{color:var(--color-muted);max-width:380px;margin:0 auto var(--space-4)}
+.skeleton{height:16px;border-radius:6px;background:var(--color-skeleton);margin:12px 0;width:82%}
+.skeleton.short{width:46%}.skeleton.tall{height:140px;width:100%}
+.modalback{position:fixed;inset:0;background:var(--color-overlay);display:grid;place-items:center;z-index:40;padding:16px}
+.modal{background:var(--color-surface);color:var(--color-text);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:24px;max-width:440px;width:100%;box-shadow:var(--shadow-md)}
+.hide{display:none!important}
+
+/* Mobile 390px Preview — Accessible 5 Icons + Short Label (Option A) */
+.mobile .main{padding:16px}
+.mobile .head{padding:10px 12px;gap:8px}
+.mobile .brand{font-size:18px}
+.mobile .header-auth{margin-left:auto;gap:6px}
+.mobile .header-auth .btn{min-height:36px;padding:6px 9px;font-size:12px}
+.mobile .header-search{order:4;flex:1 1 100%;max-width:none;margin-left:0}
+.mobile .nav{order:3;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px}
+.mobile .nav .navbtn,.mobile .category-menu summary{
+  width:100%;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;padding:6px 4px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-md);
+  background:var(--color-bg);white-space:normal;text-align:center;
+}
+.mobile .nav .navicon,.mobile .category-menu .navicon{display:inline-flex}
+.mobile .nav .navlabel,.mobile .category-menu .navlabel{display:block;font-size:10px;line-height:1.15;font-weight:500}
+.mobile .book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mobile .cards3{grid-template-columns:1fr}
+.mobile .layout{display:block}
+.mobile .sidebar{border-right:0;border-bottom:1px solid var(--color-border-subtle);flex-direction:row;flex-wrap:wrap;padding:10px;gap:6px}
+.mobile .sidebar-head{width:100%;padding:2px 4px 8px;margin-bottom:2px}
+.mobile .sidebar button{width:auto;padding:6px 10px;font-size:12px}
+.mobile .sidebar-foot{width:100%;flex-direction:row;padding-top:8px}
+.mobile .detail-grid{grid-template-columns:1fr;gap:16px}
+.mobile .detail-grid .cover{max-width:160px;margin:auto}
+.mobile .reading-shell{padding:14px 12px}
+.mobile .form-card{padding:16px}
+.mobile .foot{padding:16px}
+
+@media(max-width:760px){
+  .shell{display:block}
+  .catalog{position:static;width:auto;max-height:190px;border-right:0;border-bottom:1px solid #c9c4b7}
+  .tool{position:static}
+  .stage{padding:10px}
+  .book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .layout{display:block}
+  .detail-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="tool">
+  <strong>LIBRARY / BƯỚC 4 — HIGH-FIDELITY PROTOTYPE &amp; UI KIT</strong>
+  <label>Vai trò
+    <select id="role">
+      <option value="guest">Guest</option>
+      <option value="reader">Reader</option>
+      <option value="admin">Admin</option>
+    </select>
+  </label>
+  <button id="desktop" class="chosen">Desktop</button>
+  <button id="mobile">Mobile (390px)</button>
+  <button id="themeBtn">Giao diện: Sáng</button>
+  <label>Tình huống
+    <select id="scenario">
+      <option value="normal">Bình thường</option>
+      <option value="empty">Dữ liệu rỗng</option>
+      <option value="loading">Đang tải</option>
+      <option value="network">Lỗi kết nối</option>
+      <option value="hidden">Nội dung bị ẩn</option>
+      <option value="expired">Phiên hết hạn</option>
+      <option value="locked">Reader bị khóa</option>
+    </select>
+  </label>
+  <button id="reset">Đặt lại</button>
+</header>
+
+<div class="shell">
+  <aside class="catalog" id="catalog"></aside>
+  <section class="stage">
+    <div class="meta">
+      <span id="screenmeta"></span>
+      <span id="accessmeta"></span>
+    </div>
+    <div class="frame" id="frame"></div>
+    <div class="hint" id="hint"></div>
+  </section>
+</div>
+<div id="modal" class="modalback hide"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PREF_KEY='library_hifi_reader_prefs';
+
+function loadPrefs(){
+  try{
+    const raw=localStorage.getItem(PREF_KEY);
+    if(!raw)return{font:20,dark:false};
+    const p=JSON.parse(raw);
+    return{font:Math.min(30,Math.max(14,Number(p.font)||20)),dark:Boolean(p.dark)};
+  }catch{return{font:20,dark:false};}
+}
+function savePrefs(font,dark){
+  try{localStorage.setItem(PREF_KEY,JSON.stringify({font,dark}));}catch{/* EX-25 */}
+}
+
+const screens=[
+  ['uikit','UI-KIT','UI Kit — 22 Components','Design System','public','NOINDEX','Bước 4 · CMP-01 → CMP-22'],
+  ['home','PUB-01','Trang chủ','/','public','INDEX','FR-01 · UF-01'],
+  ['books','PUB-02–06','Kho sách / tìm kiếm / lọc','/books','public','INDEX*','FR-01 · UF-01'],
+  ['detail','PUB-07','Chi tiết sách','/books/:bookSlug','public','INDEX','FR-01 · UF-07'],
+  ['read','PUB-08','Đọc chương','/books/:bookSlug/chapters/:chapterSlug','public','INDEX','FR-02 · UF-02/03/08'],
+  ['login','PUB-09','Đăng nhập','/login','guest','NOINDEX','FR-03 · UF-05'],
+  ['register','PUB-10','Đăng ký','/register','guest','NOINDEX','FR-03 · UF-04'],
+  ['profile','RDR-01','Hồ sơ cá nhân','/account/profile','reader','NOINDEX','FR-03 · UF-10'],
+  ['password','RDR-02','Đổi mật khẩu','/account/password','reader','NOINDEX','FR-03 · UF-11'],
+  ['shelf','RDR-03','Tủ sách','/account/bookshelf','reader','NOINDEX','FR-04 · UF-07'],
+  ['history','RDR-04','Lịch sử đọc','/account/history','reader','NOINDEX','FR-05 · UF-08/09'],
+  ['alogin','ADM-01','Đăng nhập quản trị','/admin/login','guest','NOINDEX','FR-03 · UF-12'],
+  ['dashboard','ADM-02','Dashboard','/admin','admin','NOINDEX','FR-12 · UF-13'],
+  ['cats','ADM-03','Danh sách thể loại','/admin/categories','admin','NOINDEX','FR-08 · UF-14'],
+  ['catnew','ADM-04','Thêm thể loại','/admin/categories/create','admin','NOINDEX','FR-08 · UF-14'],
+  ['catedit','ADM-05','Sửa thể loại','/admin/categories/:id/edit','admin','NOINDEX','FR-08 · UF-14'],
+  ['abooks','ADM-06','Danh sách sách','/admin/books','admin','NOINDEX','FR-06 · UF-15/18'],
+  ['booknew','ADM-07','Thêm sách','/admin/books/create','admin','NOINDEX','FR-06/11 · UF-15'],
+  ['bookedit','ADM-08','Sửa sách','/admin/books/:id/edit','admin','NOINDEX','FR-06/10/11 · UF-15/17'],
+  ['chapters','ADM-09','Danh sách chương','/admin/books/:id/chapters','admin','NOINDEX','FR-07 · UF-16/18'],
+  ['chapnew','ADM-10','Thêm chương','/admin/books/:id/chapters/create','admin','NOINDEX','FR-07 · UF-16'],
+  ['chapedit','ADM-11','Sửa chương','/admin/books/:id/chapters/:chapterId/edit','admin','NOINDEX','FR-07/10 · UF-16/17'],
+  ['users','ADM-12','Quản lý độc giả','/admin/users','admin','NOINDEX','FR-09 · UF-19'],
+  ['aprofile','ADM-13','Hồ sơ quản trị','/admin/profile','admin','NOINDEX','FR-03 · UF-10'],
+  ['apassword','ADM-14','Đổi mật khẩu quản trị','/admin/password','admin','NOINDEX','FR-03 · UF-11'],
+  ['about','SYS-01','Giới thiệu','/about','public','INDEX','FR-13'],
+  ['terms','SYS-02','Điều khoản','/terms','public','INDEX','FR-13'],
+  ['privacy','SYS-03','Quyền riêng tư','/privacy','public','INDEX','FR-13'],
+  ['credits','SYS-04','Nguồn nội dung','/credits','public','INDEX','FR-13'],
+  ['404','SYS-05','Không tìm thấy','404','public','NOINDEX','FR-13 · UF-20'],
+  ['403','SYS-06','Không có quyền','403','public','NOINDEX','FR-13 · UF-20'],
+  ['500','SYS-07','Lỗi hệ thống','500','public','NOINDEX','FR-13 · UF-20']
+];
+
+const initialBooks=()=>Array.from({length:14},(_,i)=>({
+  id:i+1,
+  title:['Vườn chữ','Những ngày mưa','Dòng sông nhỏ','The Quiet Garden','Chuyện bên hiên','Một ngày mới','Nhật ký mùa thu','The Paper Boat','Lời kể đêm hè','Bước chân xa','Góc phố cũ','A Little Journey','Mùa gió','Bản thảo mẫu'][i],
+  author:['Nguyễn Văn An','Trần Minh Châu','Khuyết danh','Eleanor Vance'][i%4],
+  cats:i===0?['Tiểu thuyết','Truyện dài']:i===3?['Truyện ngắn','Tản văn']:[['Tiểu thuyết','Truyện ngắn','Tản văn','Cổ tích'][i%4]],
+  lang:[3,7,11].includes(i)?'en':'vi',
+  readingStatus:['Đang ra','Hoàn thành','Tạm ngừng'][i%3],
+  sourceNote:'Tác phẩm minh họa tự tạo — Dự án học tập phi thương mại (CC0 mẫu)',
+  coverUrl:'',
+  featured:i<4,
+  status:i===13?'Draft':'Published',
+  latestChapterAt:100-i,
+  chapters:i===13?[]:Array.from({length:i===0?53:4},(_,j)=>({
+    id:j+1,num:j+1,title:'Chương '+(j+1)+(j===0?' — Khởi đầu mùa thu':''),
+    status:j===2?'Hidden':'Published',
+    content:'Buổi sáng mùa thu, ánh nắng nhạt len qua khung cửa sổ gỗ cũ, rải những vệt sáng mỏng lên mặt bàn giấy ấm. Không gian yên tĩnh đến mức có thể nghe rõ tiếng lật từng trang sách mới.'
+  }))
+}));
+
+let state;
+function init(){
+  const prefs=loadPrefs();
+  state={
+    page:'home',role:'guest',device:'desktop',scenario:'normal',
+    books:initialBooks(),
+    cats:['Tiểu thuyết','Truyện ngắn','Truyện dài','Cổ tích','Truyền thuyết','Ngụ ngôn','Ký sự','Bút ký','Tự truyện','Tiểu sử','Tản văn','Chính luận & Tiểu luận'],
+    book:1,chapter:1,bookmark:[1],history:{1:2},
+    q:'',cat:'',sort:'latest',pageNo:1,toc:1,
+    adminBookQ:'',adminBookStatus:'',
+    readerLocked:false,name:'Độc giả mẫu',adminName:'Quản trị mẫu',
+    font:prefs.font,dark:prefs.dark,
+    next:null,msg:'',msgTone:'info',editCat:0,editChapter:1
+  };
+}
+init();
+
+const S=id=>screens.find(x=>x[0]===id);
+const b=()=>state.books.find(x=>x.id===state.book);
+const btn=(label,action,cls='',disabled=false)=>`<button type="button" class="btn ${cls}" ${disabled?'disabled':''} onclick="${action}">${esc(label)}</button>`;
+const link=(label,page)=>`<a href="#${page}" onclick="event.preventDefault();go('${page}')">${esc(label)}</a>`;
+const banner=(t,tone='info')=>`<div class="banner ${tone}" role="status"><span>${esc(t)}</span></div>`;
+const empty=t=>`<div class="empty"><h2>Không có dữ liệu</h2><p>${esc(t)}</p>${btn('Về kho sách',"go('books')",'primary')}</div>`;
+const pill=(text,tone='neutral')=>`<span class="pill ${tone}">${esc(text)}</span>`;
+const readingPill=s=>pill(s,s==='Hoàn thành'?'success':s==='Tạm ngừng'?'warning':'info');
+const publishPill=s=>pill(s==='Published'?'Đã công bố':s==='Hidden'?'Đã ẩn':'Nháp',s==='Published'?'success':s==='Hidden'?'warning':'neutral');
+
+const navIcon=name=>({
+  home:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.8V21h14V9.8"/><path d="M9.5 21v-6h5v6"/></svg>`,
+  book:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+  shapes:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7.5" r="2.5"/><rect x="12.5" y="5" width="5.5" height="5.5" rx="1"/><path d="M7.5 19h9l-4.5-6.5z"/></svg>`,
+  flame:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1.2 3.2 4.7 4.5 4.7 8.4A4.7 4.7 0 0 1 12 16a4.7 4.7 0 0 1-4.7-4.6c0-2.5 1.5-4.3 3.2-5.8.2 1.7.8 2.9 1.5 3.7C12.6 7.4 12.6 5.4 12 3Z"/><path d="M12 13.7c1 1 1.7 2 1.7 3.2A1.7 1.7 0 0 1 12 18.6a1.7 1.7 0 0 1-1.7-1.7c0-.9.5-1.8 1.3-2.6"/></svg>`,
+  history:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7.5V12l3 1.8"/></svg>`,
+  sun:`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>`,
+  moon:`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>`
+}[name]||'');
+
+const navBtn=(label,action,icon,active=false)=>`<button type="button" class="navbtn ${active?'is-active':''}" onclick="${action}" aria-label="${esc(label)}" title="${esc(label)}"><span class="navicon" aria-hidden="true">${navIcon(icon)}</span><span class="navlabel">${esc(label)}</span></button>`;
+const navSummary=(label,icon)=>`<span class="navicon" aria-hidden="true">${navIcon(icon)}</span><span class="navlabel">${esc(label)}</span>`;
+const field=(n,v='',type='text',extra='')=>`<label for="${n}">${({'email':'Email','pw':'Mật khẩu','confirmPw':'Xác nhận mật khẩu','displayName':'Tên hiển thị','old':'Mật khẩu hiện tại','newpw':'Mật khẩu mới','conf':'Xác nhận mật khẩu mới','title':'Tên sách','author':'Tên tác giả','sourceNote':'Nguồn & giấy phép (tùy chọn)','catname':'Tên thể loại','slug':'Slug','chtitle':'Tiêu đề chương'}[n]||n)}</label><input id="${n}" type="${type}" value="${esc(v)}" ${extra}>`;
+
+function coverBox(book,compact=false){
+  const tone='tone-'+((book?.id||1)%4);
+  if(book?.coverUrl){
+    return `<div class="cover ${tone} ${compact?'compact':''}"><div class="cover-frame"></div><img src="${esc(book.coverUrl)}" alt="Ảnh bìa ${esc(book.title)}" onerror="this.remove()"><span class="cover-brand">LIBRARY</span><span class="cover-title">${esc(book.title)}</span><span class="cover-author">${esc(book.author)}</span></div>`;
+  }
+  return `<div class="cover ${tone} ${compact?'compact':''}" role="img" aria-label="Bìa sách ${esc(book?.title||'Mẫu')}"><div class="cover-frame"></div><span class="cover-brand">LIBRARY</span><span class="cover-title">${esc(book?.title||'Tác phẩm mẫu')}</span><span class="cover-author">${esc(book?.author||'Khuyết danh')}</span></div>`;
+}
+
+function go(id){
+  state.msg='';
+  const s=S(id);if(!s)return;
+  if(s[4]==='reader'||s[4]==='admin'){
+    if(state.scenario==='expired'||(state.role==='reader'&&(state.readerLocked||state.scenario==='locked'))){
+      state.role='guest';state.scenario='normal';state.next=id;
+      state.page=s[4]==='admin'?'alogin':'login';
+      state.msg='Phiên không còn hợp lệ hoặc tài khoản đã bị khóa (BR-14). Vui lòng đăng nhập lại.';
+      state.msgTone='warning';
+      render();return;
+    }
+    if(state.role==='guest'){state.next=id;state.page=s[4]==='admin'?'alogin':'login';render();return;}
+    if(state.role!==s[4]){state.page='403';render();return;}
+  }
+  if(s[4]==='guest'&&state.role!=='guest'){
+    state.page=state.role==='admin'?'dashboard':'home';render();return;
+  }
+  state.page=id;render();
+}
+function selectBook(id,p='detail'){state.book=id;state.toc=1;go(p);}
+function openChapter(id){
+  state.chapter=id;
+  const book=b(),ch=book?.chapters.find(c=>c.id===id);
+  if(!book||book.status!=='Published'||!ch||ch.status!=='Published'||state.scenario==='hidden'){go('404');return;}
+  if(state.role==='reader'&&state.scenario==='normal'&&!state.readerLocked)state.history[state.book]=id;
+  go('read');
+}
+function confirmBox(title,desc,fn,danger=true){
+  $('#modal').innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modtitle"><h2 id="modtitle">${esc(title)}</h2><p class="muted">${esc(desc)}</p><div class="row" style="justify-content:flex-end;margin-top:16px">${btn('Hủy','closeModal()')}<button class="btn ${danger?'danger':'primary'}" id="confirm">Xác nhận</button></div></div>`;
+  $('#modal').classList.remove('hide');
+  $('#confirm').onclick=()=>{closeModal();fn();};
+  $('#confirm').focus();
+}
+function closeModal(){$('#modal').classList.add('hide');}
+function alertMsg(t,tone='info'){
+  state.msg=t;state.msgTone=tone;
+  const form=document.querySelector('.main form.form-card');
+  if(form){
+    let n=document.querySelector('.main [role=status]');
+    if(!n){n=document.createElement('div');n.setAttribute('role','status');document.querySelector('.main').prepend(n);}
+    n.className='banner '+tone;
+    n.textContent=t;
+  }else render();
+}
+
+function auth(adminOnly=false){
+  const email=$('#email').value.trim().toLowerCase(),pw=$('#pw').value;
+  if(!email.includes('@')||!pw){alertMsg('Thông tin đăng nhập không hợp lệ.','danger');return;}
+  if(pw!=='demo12345'){alertMsg('Email hoặc mật khẩu không đúng.','danger');return;}
+  if(email==='admin@demo.test'){
+    state.role='admin';const dest=state.next;state.next=null;
+    const target=(dest&&S(dest)&&(S(dest)[4]==='admin'||S(dest)[4]==='public'))?dest:'dashboard';
+    go(target);return;
+  }
+  if(email==='reader@demo.test'){
+    if(adminOnly){alertMsg('Tài khoản không có quyền quản trị.','danger');return;}
+    if(state.readerLocked){alertMsg('Tài khoản thử nghiệm đang bị khóa (BR-14).','danger');return;}
+    state.role='reader';const dest=state.next;state.next=null;
+    const target=(dest&&S(dest)&&(S(dest)[4]==='reader'||S(dest)[4]==='public'))?dest:'home';
+    go(target);return;
+  }
+  alertMsg('Email hoặc mật khẩu không đúng.','danger');
+}
+function logout(toAdminLogin=false){state.role='guest';state.next=null;go(toAdminLogin?'alogin':'home');}
+function toggleBookmark(){
+  if(state.role==='guest'){state.next='detail';go('login');return;}
+  if(state.role!=='reader'){go('403');return;}
+  if(state.bookmark.includes(state.book)){
+    state.bookmark=state.bookmark.filter(x=>x!==state.book);
+    alertMsg('Đã bỏ lưu sách khỏi tủ cá nhân.','info');
+  }else if(b()?.status==='Published'&&state.scenario!=='hidden'){
+    state.bookmark.push(state.book);
+    alertMsg('Đã lưu sách vào tủ cá nhân.','success');
+  }else alertMsg('Sách không còn khả dụng.','warning');
+}
+function resume(id){
+  state.book=id;
+  const book=b(),chId=state.history[id],ch=book?.chapters.find(c=>c.id===chId);
+  if(!book||book.status!=='Published'||state.scenario==='hidden'){
+    go('shelf');alertMsg('Sách không còn công khai (BR-22).','warning');return;
+  }
+  if(!ch||ch.status!=='Published'){
+    go('detail');alertMsg('Chương đã lưu không còn khả dụng (BR-22). Vui lòng chọn chương khác.','warning');return;
+  }
+  openChapter(ch.id);
+}
+function openCatalog(category='',sort='latest',query=''){state.cat=category;state.sort=sort;state.q=query;state.pageNo=1;go('books');}
+function updateFont(delta){state.font=Math.min(30,Math.max(14,state.font+delta));savePrefs(state.font,state.dark);render();}
+function toggleDark(){state.dark=!state.dark;savePrefs(state.font,state.dark);render();}
+
+function header(){
+  const admin=state.role==='admin',reader=state.role==='reader';
+  return `<header class="head">
+    <a class="brand" href="#home" onclick="event.preventDefault();go('home')">LIBRARY</a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      ${navBtn('Trang chủ',"go('home')",'home',state.page==='home')}
+      ${navBtn('Kho sách',"openCatalog()",'book',state.page==='books'&&state.sort!=='featured')}
+      <details class="category-menu">
+        <summary aria-label="Thể loại" title="Thể loại">${navSummary('Thể loại','shapes')}</summary>
+        <div class="category-options">
+          ${`<button type="button" onclick="openCatalog()">Tất cả thể loại</button>`}
+          ${state.cats.map((c,i)=>`<button type="button" onclick="openCatalog(state.cats[${i}])">${esc(c)}</button>`).join('')}
+        </div>
+      </details>
+      ${navBtn('Nổi bật',"openCatalog('','featured')",'flame',state.page==='books'&&state.sort==='featured')}
+      ${!admin?navBtn('Lịch sử',"go('history')",'history',state.page==='history'):''}
+    </nav>
+    <form class="header-search" role="search" onsubmit="event.preventDefault();openCatalog('','latest',$('#headerq').value.trim())">
+      <input id="headerq" type="search" aria-label="Tìm sách hoặc tác giả" placeholder="Tìm sách, tác giả..." value="${state.page==='books'?esc(state.q):''}">
+      <button type="submit" aria-label="Tìm kiếm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+    </form>
+    <div class="header-auth">
+      <button type="button" class="btn icon-only" onclick="toggleDark()" aria-label="${state.dark?'Chuyển chế độ Sáng':'Chuyển chế độ Tối'}" title="${state.dark?'Chế độ Sáng':'Chế độ Tối'}">${navIcon(state.dark?'sun':'moon')}</button>
+      ${reader?btn('Tủ sách',"go('shelf')",'sm')+btn('Tài khoản',"go('profile')",'sm primary'):admin?btn('Quản trị',"go('dashboard')",'sm primary'):btn('Đăng nhập',"go('login')",'sm')+btn('Đăng ký',"go('register')",'sm primary')}
+    </div>
+  </header>`;
+}
+
+function footer(){
+  return `<footer class="foot">${link('Giới thiệu','about')}${link('Điều khoản','terms')}${link('Quyền riêng tư','privacy')}${link('Nguồn nội dung','credits')}<span class="spacer"></span><span>Library • Dự án học tập phi thương mại</span></footer>`;
+}
+
+function card(book){
+  return `<article class="book-card">
+    <a class="book-link" onclick="selectBook(${book.id})">
+      ${coverBox(book)}
+      <h3>${esc(book.title)}</h3>
+    </a>
+    <div class="author-line">${esc(book.author)}</div>
+    <div class="row" style="gap:4px;margin-bottom:6px">${book.cats.slice(0,2).map(c=>`<span class="meta-txt">${esc(c)}</span>`).join('<span class="meta-txt">·</span>')}</div>
+    <div class="card-foot">
+      <span class="lang-badge">${esc(book.lang.toUpperCase())}</span>
+      ${btn('Đọc ngay',`selectBook(${book.id})`,'ghost sm')}
+    </div>
+  </article>`;
+}
+
+const publicBooks=()=>state.books.filter(x=>x.status==='Published').sort((a,b)=>b.latestChapterAt-a.latestChapterAt||a.id-b.id);
+const normalize=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+
+function uikit(){
+  return `<h1>UI Kit — 22 Components (Bước 4)</h1>
+    <p class="muted">Xem trực tiếp toàn bộ thành phần chuẩn trong cả Light Mode &amp; Dark Mode (đổi bằng nút Giao diện phía trên).</p>
+    <div class="surface-card">
+      <h3>CMP-01 / CMP-02 · Buttons &amp; Trạng thái</h3>
+      <div class="row">
+        ${btn('Primary · Đọc ngay',"",'primary')}
+        ${btn('Secondary · Lưu sách',"")}
+        ${btn('Ghost · Xem tất cả →',"",'ghost')}
+        ${btn('Danger · Xóa sách',"",'danger')}
+        ${btn('Danger Outline',"",'danger-outline')}
+        ${btn('Disabled',"",'primary',true)}
+        ${btn('Đang xử lý…',"",'primary',true)}
+      </div>
+    </div>
+    <div class="surface-card">
+      <h3>CMP-10 · Status Pills (Không chỉ dùng màu)</h3>
+      <div class="row" style="margin-bottom:10px">
+        <span class="small muted">Tiến độ:</span>
+        ${readingPill('Đang ra')} ${readingPill('Hoàn thành')} ${readingPill('Tạm ngừng')}
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <span class="small muted">Xuất bản:</span>
+        ${publishPill('Draft')} ${publishPill('Published')} ${publishPill('Hidden')}
+      </div>
+      <div class="row">
+        <span class="small muted">Tài khoản:</span>
+        ${pill('Active · Đang hoạt động','success')} ${pill('Locked · Đã khóa','danger')}
+      </div>
+    </div>
+    <div class="surface-card">
+      <h3>CMP-03..07 · Form Controls &amp; Validation</h3>
+      <div class="cards3">
+        <div><label class="small" style="display:block;font-weight:600;margin-bottom:4px">Trạng thái hợp lệ</label><input class="is-success" style="width:100%" value="reader@demo.test"><div class="field-ok">✓ Email hợp lệ</div></div>
+        <div><label class="small" style="display:block;font-weight:600;margin-bottom:4px">Trạng thái lỗi</label><input class="is-error" style="width:100%" value="123"><div class="field-err">⚠ Mật khẩu tối thiểu 8 ký tự</div></div>
+        <div><label class="small" style="display:block;font-weight:600;margin-bottom:4px">Trường bị khóa</label><input disabled style="width:100%" value="Không thể sửa"></div>
+      </div>
+    </div>
+    <div class="surface-card">
+      <h3>CMP-18 · Toast / Banner &amp; CMP-17 · Confirm Modal</h3>
+      ${banner('Đã lưu sách vào tủ cá nhân.','success')}
+      ${banner('Chương đã lưu không còn khả dụng — chuyển về trang chi tiết sách (BR-22).','warning')}
+      ${banner('Không thể xóa thể loại đang được sử dụng (BR-15).','danger')}
+      ${btn('Mở thử Confirm Modal',"confirmBox('Xác nhận xóa sách','Thao tác xóa cứng sẽ xóa chương, bookmark và lịch sử liên quan (BR-16).',()=>alertMsg('Đã xác nhận trong UI Kit.','info'))",'danger-outline')}
+    </div>
+    <div class="surface-card">
+      <h3>CMP-09 · Book Card &amp; CMP-22 · Fallback Cover (Tỷ lệ 2:3)</h3>
+      <div class="book-grid">${state.books.slice(0,4).map(card).join('')}</div>
+    </div>`;
+}
+
+function home(){
+  const pub=publicBooks();
+  const histIds=Object.keys(state.history).map(Number);
+  const resumeBooks=state.role==='reader'?state.books.filter(x=>histIds.includes(x.id)).slice(0,2):[];
+  const resumeBlock=resumeBooks.length?`<section class="surface-card"><div class="row between" style="margin-bottom:10px"><h2>Đọc tiếp</h2>${btn('Xem lịch sử',"go('history')",'ghost sm')}</div>${resumeBooks.map(bk=>{
+    const ch=bk.chapters.find(c=>c.id===state.history[bk.id]&&c.status==='Published');
+    return `<div class="listrow"><span><strong>${esc(bk.title)}</strong> <span class="muted">— ${bk.status!=='Published'?'Sách không còn công khai':ch?esc(ch.title):'Chương không còn khả dụng'}</span></span>${btn('Đọc tiếp',`resume(${bk.id})`,'primary sm')}</div>`;
+  }).join('')}</section>`:'';
+
+  return `<section class="hero">
+      <h1>Không gian đọc văn học thanh tĩnh</h1>
+      <p>Khám phá kho tác phẩm tiếng Việt &amp; tiếng Anh — đọc miễn phí 100% chương đã công bố, tối ưu cho mắt trên mọi thiết bị.</p>
+      <form class="row" onsubmit="event.preventDefault();openCatalog('','latest',$('#homeq').value.trim())">
+        <input id="homeq" placeholder="Tìm tên sách hoặc tác giả...">
+        <button class="btn primary">Tìm sách</button>
+      </form>
+    </section>
+    ${resumeBlock}
+    <div class="row between" style="margin-bottom:14px"><h2>Sách nổi bật</h2>${btn('Xem tất cả →',"openCatalog('','featured')",'ghost')}</div>
+    <div class="book-grid">${pub.filter(x=>x.featured).slice(0,4).map(card).join('')}</div>
+    <div class="row between" style="margin:32px 0 14px"><h2>Mới cập nhật</h2>${btn('Xem tất cả →',"openCatalog('','latest')",'ghost')}</div>
+    <div class="book-grid">${pub.slice(0,8).map(card).join('')}</div>
+    <h2 style="margin:32px 0 14px">Khám phá thể loại</h2>
+    <div class="row">${state.cats.map((c,i)=>btn(c,`openCatalog(state.cats[${i}])`,'sm')).join('')}</div>`;
+}
+
+function browse(){
+  let all=publicBooks().filter(x=>normalize(x.title+' '+x.author).includes(normalize(state.q))&&(!state.cat||x.cats.includes(state.cat)));
+  if(state.sort==='featured')all=all.filter(x=>x.featured);
+  const max=Math.max(1,Math.ceil(all.length/12));
+  state.pageNo=Math.min(state.pageNo,max);
+  return `<h1>Kho sách</h1>
+    <div class="surface-card">
+      <form class="row" onsubmit="event.preventDefault();state.q=$('#q').value.trim();state.cat=$('#cat').value;state.sort=$('#sort').value;state.pageNo=1;render()">
+        <input id="q" style="flex:1;min-width:180px" placeholder="Tên sách hoặc tác giả" value="${esc(state.q)}">
+        <select id="cat" aria-label="Lọc theo thể loại"><option value="">Tất cả thể loại</option>${state.cats.map(c=>`<option ${state.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+        <select id="sort" aria-label="Sắp xếp"><option value="latest" ${state.sort==='latest'?'selected':''}>Mới cập nhật</option><option value="featured" ${state.sort==='featured'?'selected':''}>Nổi bật</option></select>
+        <button class="btn primary">Tìm / Lọc</button>
+        ${btn('Đặt lại',"state.q='';state.cat='';state.sort='latest';state.pageNo=1;render()")}
+      </form>
+    </div>
+    <p class="small muted">${all.length} tác phẩm công khai</p>
+    ${all.length?`<div class="book-grid">${all.slice((state.pageNo-1)*12,state.pageNo*12).map(card).join('')}</div>
+    <div class="row" style="justify-content:center;margin-top:24px">${btn('← Trước','state.pageNo--;render()','',state.pageNo===1)} <span class="small muted">Trang ${state.pageNo} / ${max}</span> ${btn('Sau →','state.pageNo++;render()','',state.pageNo===max)}</div>`:empty('Không tìm thấy tác phẩm phù hợp. Hãy thử từ khóa hoặc thể loại khác.')}`;
+}
+
+function detail(){
+  const book=b();
+  if(!book||book.status!=='Published'||state.scenario==='hidden')return errorPage('404');
+  const list=book.chapters.filter(c=>c.status==='Published').sort((a,b)=>a.num-b.num);
+  const max=Math.max(1,Math.ceil(list.length/50));
+  return `<div class="crumb">${link('Trang chủ','home')} <span>/</span> ${link('Kho sách','books')} <span>/</span> <span>${esc(book.title)}</span></div>
+    <div class="surface-card detail-grid">
+      ${coverBox(book)}
+      <div>
+        <h1>${esc(book.title)}</h1>
+        <p class="row" style="gap:8px;margin-bottom:10px">
+          <a onclick="openCatalog('','latest',${JSON.stringify(book.author)})">${esc(book.author)}</a>
+          <span class="lang-badge">${esc(book.lang.toUpperCase())}</span>
+          ${readingPill(book.readingStatus)}
+        </p>
+        <div class="row" style="gap:6px;margin-bottom:14px">${book.cats.map(c=>pill(c,'neutral')).join('')}</div>
+        <p style="line-height:1.7">Mô tả mẫu tác phẩm văn học — trình bày ngắn gọn bối cảnh, mạch truyện và phong cách ngôn ngữ để độc giả dễ chọn lựa trước khi đọc.</p>
+        ${book.sourceNote?`<p class="meta-txt">Nguồn &amp; giấy phép: ${esc(book.sourceNote)}</p>`:''}
+        <div class="row" style="margin-top:16px">
+          ${btn('Đọc từ đầu',`openChapter(${list[0]?.id||1})`,'primary',!list.length)}
+          ${state.role==='reader'&&book.id in state.history?btn('Đọc tiếp',`resume(${book.id})`):''}
+          ${state.role!=='admin'?btn(state.bookmark.includes(book.id)&&state.role==='reader'?'Đã lưu (Bỏ lưu)':'Lưu vào tủ sách','toggleBookmark()'):''}
+        </div>
+      </div>
+    </div>
+    <div class="surface-card">
+      <div class="row between" style="margin-bottom:8px"><h2>Mục lục chương</h2><span class="small muted">${list.length} chương công bố</span></div>
+      ${list.slice((state.toc-1)*50,state.toc*50).map(c=>`<div class="listrow"><a onclick="openChapter(${c.id})">${esc(c.title)}</a><span class="muted">→</span></div>`).join('')}
+      <div class="row" style="justify-content:center;margin-top:16px">${btn('← Trước','state.toc--;render()','sm',state.toc===1)} <span class="small muted">Trang ${state.toc}/${max}</span> ${btn('Sau →','state.toc++;render()','sm',state.toc>=max)}</div>
+    </div>`;
+}
+
+function read(){
+  const book=b();
+  const list=book?.chapters.filter(c=>c.status==='Published').sort((a,b)=>a.num-b.num)||[];
+  const i=list.findIndex(c=>c.id===state.chapter),c=list[i];
+  if(!c||book.status!=='Published'||state.scenario==='hidden')return errorPage('404');
+  const nav=`<div class="reading-nav">
+    ${btn('← Chương trước',`openChapter(${list[i-1]?.id||0})`,'',i===0)}
+    <select aria-label="Chọn nhanh chương" onchange="openChapter(Number(this.value))">${list.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc(x.title)}</option>`).join('')}</select>
+    ${btn('Mục lục',"go('detail')")}
+    ${btn('Chương sau →',`openChapter(${list[i+1]?.id||0})`,'primary',i===list.length-1)}
+  </div>`;
+  return `<div class="crumb">${link('Kho sách','books')} <span>/</span> ${link(book.title,'detail')} <span>/</span> <span>${esc(c.title)}</span></div>
+    <div class="reading-toolbar">
+      <strong>${esc(book.title)}</strong>
+      <div class="row">
+        ${btn('A−','updateFont(-2)','sm')}
+        <span class="small muted">${state.font}px</span>
+        ${btn('A+','updateFont(2)','sm')}
+        ${btn(state.dark?'☀ Chế độ Sáng':'☾ Chế độ Tối','toggleDark()','sm')}
+      </div>
+    </div>
+    ${nav}
+    <div class="reading-shell">
+      <article class="reading-content" style="font-size:${state.font}px">
+        <h1>${esc(c.title)}</h1>
+        ${Array.from({length:6},()=>`<p>${esc(c.content)} Mỗi đoạn văn Plain text được căn trái rõ ràng với giãn dòng 1.85 và độ rộng cột tối đa 680px giúp mắt di chuyển tự nhiên mà không bị mỏi khi đọc lâu.</p>`).join('')}
+      </article>
+    </div>
+    ${nav}`;
+}
+
+function login(adminOnly=false){
+  return `<form class="form-card" onsubmit="event.preventDefault();auth(${adminOnly})">
+    <h1>${adminOnly?'Đăng nhập quản trị':'Đăng nhập'}</h1>
+    ${banner(adminOnly?'Cổng riêng Admin: admin@demo.test / demo12345':'Tài khoản mẫu: reader@demo.test hoặc admin@demo.test / demo12345','info')}
+    ${field('email','','email','required placeholder="Email"')}
+    ${field('pw','','password','required placeholder="Mật khẩu"')}
+    <p class="meta-txt" style="margin-top:10px">MVP học tập chưa hỗ trợ khôi phục mật khẩu qua email.</p>
+    <div class="row" style="margin-top:16px"><button class="btn primary" type="submit" style="width:100%">Đăng nhập</button></div>
+    ${!adminOnly?`<p class="small" style="text-align:center;margin-top:14px">Chưa có tài khoản? ${link('Đăng ký ngay','register')}</p>`:''}
+  </form>`;
+}
+
+function register(){
+  return `<form class="form-card" onsubmit="event.preventDefault();registerSubmit()">
+    <h1>Tạo tài khoản độc giả</h1>
+    ${field('displayName','','text','required placeholder="Tên hiển thị"')}
+    ${field('email','','email','required placeholder="you@example.com"')}
+    ${field('pw','','password','required placeholder="Tối thiểu 8 ký tự"')}
+    ${field('confirmPw','','password','required placeholder="Nhập lại mật khẩu"')}
+    <p class="meta-txt" style="margin-top:8px">Mật khẩu tối thiểu 8 ký tự (SRS v1.2). MVP chưa hỗ trợ quên mật khẩu qua email.</p>
+    <button class="btn primary" style="width:100%;margin-top:14px">Tạo tài khoản</button>
+    <p class="small" style="text-align:center;margin-top:14px">Đã có tài khoản? ${link('Đăng nhập','login')}</p>
+  </form>`;
+}
+function registerSubmit(){
+  const p=$('#pw').value,em=$('#email').value.trim().toLowerCase();
+  if(p.length<8||p!==$('#confirmPw').value||em==='reader@demo.test'||em==='admin@demo.test'){
+    alertMsg('Email đã tồn tại hoặc mật khẩu chưa đạt 8 ký tự / không khớp.','danger');return;
+  }
+  go('login');alertMsg('Mô phỏng đăng ký thành công. Dùng tài khoản mẫu để đăng nhập.','success');
+}
+
+function side(admin=false){
+  const items=admin
+    ?[['dashboard','Dashboard'],['abooks','Quản lý sách'],['cats','Thể loại'],['users','Độc giả'],['aprofile','Hồ sơ'],['apassword','Đổi mật khẩu']]
+    :[['profile','Hồ sơ cá nhân'],['shelf','Tủ sách'],['history','Lịch sử đọc'],['password','Đổi mật khẩu']];
+  return `<aside class="sidebar">
+    <div class="sidebar-head">
+      <span>${admin?'LIBRARY ADMIN':'TÀI KHOẢN'}</span>
+      <button type="button" class="btn icon-only sm" style="width:32px;min-height:32px" onclick="toggleDark()" aria-label="Đổi Sáng/Tối">${navIcon(state.dark?'sun':'moon')}</button>
+    </div>
+    ${items.map(([id,n])=>`<button type="button" class="${state.page===id?'active':''}" onclick="go('${id}')">${esc(n)}</button>`).join('')}
+    <div class="sidebar-foot">
+      <button type="button" onclick="go('home')">← Về trang chủ</button>
+      <button type="button" onclick="logout(${admin})">Đăng xuất</button>
+    </div>
+  </aside>`;
+}
+
+function profile(admin=false){
+  return `<h1>Hồ sơ ${admin?'quản trị':'cá nhân'}</h1>
+    <form class="form-card" onsubmit="event.preventDefault();state.${admin?'adminName':'name'}=$('#displayName').value.trim();alertMsg('Đã cập nhật hồ sơ thành công.','success')">
+      <label>Email</label><input disabled value="${admin?'admin':'reader'}@demo.test">
+      <label for="displayName">Tên hiển thị</label><input id="displayName" required value="${esc(admin?state.adminName:state.name)}">
+      <p class="meta-txt" style="margin-top:8px">Vai trò: <strong>${admin?'Admin':'Reader'}</strong> (MVP không cho tự đổi email hoặc vai trò)</p>
+      <button class="btn primary" style="margin-top:14px">Lưu thay đổi</button>
+    </form>`;
+}
+
+function password(admin=false){
+  return `<h1>Đổi mật khẩu ${admin?'quản trị':''}</h1>
+    <form class="form-card" onsubmit="event.preventDefault();changePw(${admin})">
+      ${field('old','','password','required placeholder="Mật khẩu hiện tại"')}
+      ${field('newpw','','password','required placeholder="Mật khẩu mới (≥ 8 ký tự)"')}
+      ${field('conf','','password','required placeholder="Xác nhận mật khẩu mới"')}
+      <button class="btn primary" style="margin-top:14px">Đổi mật khẩu</button>
+    </form>`;
+}
+function changePw(admin=false){
+  if($('#old').value!=='demo12345'||$('#newpw').value.length<8||$('#newpw').value!==$('#conf').value){
+    alertMsg('Mật khẩu hiện tại sai hoặc mật khẩu mới không hợp lệ.','danger');return;
+  }
+  state.role='guest';state.next=null;go(admin?'alogin':'login');
+  alertMsg('Đổi mật khẩu thành công và đã thu hồi toàn bộ phiên cũ (BR-14). Vui lòng đăng nhập lại.','success');
+}
+
+function personal(hist=false){
+  const ids=hist?Object.keys(state.history).map(Number):state.bookmark;
+  const arr=state.books.filter(bk=>ids.includes(bk.id));
+  return `<h1>${hist?'Lịch sử đọc':'Tủ sách cá nhân'}</h1>
+    ${arr.length?arr.map(book=>{
+      const chId=state.history[book.id],ch=book.chapters.find(c=>c.id===chId);
+      const statusText=book.status!=='Published'
+        ?pill('Sách không còn công khai','warning')
+        :hist
+          ?(ch&&ch.status==='Published'?`<span class="small muted">Chương gần nhất: <strong>${esc(ch.title)}</strong></span>`:pill('Chương đã lưu không còn khả dụng (BR-22)','warning'))
+          :`<span class="small muted">${esc(book.author)} · ${esc(book.cats.join(', '))}</span>`;
+      return `<div class="surface-card row" style="padding:14px">
+        <div style="width:54px;flex-shrink:0">${coverBox(book,true)}</div>
+        <div class="spacer" style="min-width:160px">
+          <h3 style="margin-bottom:4px;font-family:var(--font-reading)">${esc(book.title)}</h3>
+          <div style="margin-bottom:10px">${statusText}</div>
+          <div class="row">
+            ${btn('Chi tiết',`selectBook(${book.id})`,'sm',book.status!=='Published')}
+            ${book.id in state.history?btn('Đọc tiếp',`resume(${book.id})`,'primary sm'):''}
+            ${btn(hist?'Xóa lịch sử':'Bỏ lưu',`removePersonal(${book.id},${hist})`,'danger-outline sm')}
+          </div>
+        </div>
+      </div>`;
+    }).join(''):empty(hist?'Bạn chưa có lịch sử đọc nào.':'Bạn chưa lưu cuốn sách nào vào tủ cá nhân.')}`;
+}
+function removePersonal(id,hist){
+  confirmBox('Xác nhận',hist?'Xóa mục lịch sử này (không xóa Bookmark).':'Bỏ cuốn sách này khỏi tủ cá nhân.',()=>{
+    if(hist)delete state.history[id];else state.bookmark=state.bookmark.filter(x=>x!==id);
+    alertMsg('Đã cập nhật thành công.','success');
+  });
+}
+
+function dashboard(){
+  return `<h1>Dashboard quản trị</h1>
+    <div class="cards3" style="margin-bottom:20px">
+      ${[['Tổng số sách',state.books.length],['Tổng số chương',state.books.reduce((n,bk)=>n+bk.chapters.length,0)],['Tổng độc giả',1]].map(([t,n])=>`<div class="metric"><span class="label">${t}</span><strong>${n}</strong></div>`).join('')}
+    </div>
+    <div class="surface-card">
+      <h2>Phân bố sách theo trạng thái xuất bản</h2>
+      ${['Published','Draft','Hidden'].map(s=>`<div class="listrow">${publishPill(s)}<strong>${state.books.filter(bk=>bk.status===s).length}</strong></div>`).join('')}
+    </div>
+    ${btn('Đi tới Quản lý sách →',"go('abooks')",'primary')}`;
+}
+
+function cats(){
+  return `<div class="row between" style="margin-bottom:16px"><h1>Quản lý thể loại</h1>${btn('+ Thêm thể loại',"go('catnew')",'primary')}</div>
+    <div class="tablewrap"><table><thead><tr><th>Tên thể loại</th><th>Số sách</th><th>Thao tác</th></tr></thead><tbody>
+      ${state.cats.map((c,i)=>`<tr><td><strong>${esc(c)}</strong></td><td>${state.books.filter(bk=>bk.cats.includes(c)).length}</td><td><div class="row">${btn('Sửa',`state.editCat=${i};go('catedit')`,'sm')}${btn('Xóa',`deleteCat(${i})`,'danger-outline sm')}</div></td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+function deleteCat(i){
+  if(state.books.some(bk=>bk.cats.includes(state.cats[i]))){alertMsg('Không thể xóa thể loại đang có sách liên kết (BR-15).','danger');return;}
+  confirmBox('Xóa thể loại','Thao tác không thể hoàn tác.',()=>{state.cats.splice(i,1);alertMsg('Đã xóa thể loại.','success');});
+}
+function catform(edit){
+  return `<h1>${edit?'Sửa':'Thêm'} thể loại</h1>
+    <form class="form-card" onsubmit="event.preventDefault();saveCat(${edit})">
+      ${field('catname',edit?state.cats[state.editCat]:'','text','required')}
+      ${field('slug','','text','placeholder="Tự tạo slug không dấu"')}
+      <label>Mô tả ngắn</label><textarea></textarea>
+      <div class="row" style="margin-top:14px"><button class="btn primary">Lưu</button>${btn('Hủy',"go('cats')")}</div>
+    </form>`;
+}
+function saveCat(edit){
+  const n=$('#catname').value.trim();
+  if(!n||state.cats.some((c,i)=>normalize(c)===normalize(n)&&(!edit||i!==state.editCat))){alertMsg('Tên thể loại trống hoặc bị trùng.','danger');return;}
+  if(edit){const old=state.cats[state.editCat];state.books.forEach(bk=>{bk.cats=bk.cats.map(c=>c===old?n:c);});state.cats[state.editCat]=n;}
+  else state.cats.push(n);
+  go('cats');alertMsg('Đã lưu thể loại.','success');
+}
+
+function abooks(){
+  return `<div class="row between" style="margin-bottom:14px"><h1>Quản lý sách</h1>${btn('+ Thêm sách',"go('booknew')",'primary')}</div>
+    <div class="row" style="margin-bottom:14px">
+      <input id="adminq" style="flex:1;min-width:180px" placeholder="Tìm theo tên sách, tác giả, thể loại" value="${esc(state.adminBookQ)}" oninput="state.adminBookQ=this.value;filterAdminBooks()">
+      <select id="adminst" aria-label="Lọc trạng thái" onchange="state.adminBookStatus=this.value;filterAdminBooks()">
+        <option value="">Tất cả trạng thái</option>
+        ${['Draft','Published','Hidden'].map(s=>`<option ${state.adminBookStatus===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+      ${btn('Đặt lại',"state.adminBookQ='';state.adminBookStatus='';render()",'sm')}
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>Tên sách</th><th>Thể loại</th><th>Tiến độ</th><th>Xuất bản</th><th>Thao tác</th></tr></thead><tbody id="adminbookrows">
+      ${state.books.map(book=>`<tr data-status="${esc(book.status)}" data-search="${esc(normalize(book.title+' '+book.author+' '+book.cats.join(' ')))}"><td><strong>${esc(book.title)}</strong><div class="meta-txt">${esc(book.author)} · ${esc(book.lang.toUpperCase())}</div></td><td>${esc(book.cats.join(', '))}</td><td>${readingPill(book.readingStatus)}</td><td>${publishPill(book.status)}</td><td><div class="row">${btn('Sửa',`selectBook(${book.id},'bookedit')`,'sm')}${btn('Chương',`selectBook(${book.id},'chapters')`,'sm')}${btn('Ẩn',`hideBook(${book.id})`,'sm')}${btn('Xóa',`deleteBook(${book.id})`,'danger-outline sm')}</div></td></tr>`).join('')}
+    </tbody></table></div>
+    <p id="adminbookempty" class="small muted hide" style="margin-top:12px">Không có sách khớp bộ lọc quản trị.</p>`;
+}
+function filterAdminBooks(){
+  const q=normalize(state.adminBookQ),st=state.adminBookStatus;let v=0;
+  document.querySelectorAll('#adminbookrows tr').forEach(r=>{
+    const m=(!q||r.dataset.search.includes(q))&&(!st||r.dataset.status===st);
+    r.hidden=!m;if(m)v++;
+  });
+  $('#adminbookempty')?.classList.toggle('hide',v>0);
+}
+function hideBook(id){confirmBox('Ẩn sách','Chặn toàn bộ truy cập công khai tới sách và chương (BR-23).',()=>{state.books.find(bk=>bk.id===id).status='Hidden';alertMsg('Đã ẩn sách.','warning');},false);}
+function deleteBook(id){confirmBox('Xóa cứng sách','Xóa theo tầng chương, bookmark và lịch sử liên quan (BR-16).',()=>{state.books=state.books.filter(bk=>bk.id!==id);state.bookmark=state.bookmark.filter(x=>x!==id);delete state.history[id];alertMsg('Đã xóa sách.','info');});}
+
+function bookform(edit){
+  const book=edit?b():null;
+  return `<h1>${edit?'Sửa':'Thêm'} sách</h1>
+    <form class="form-card" onsubmit="event.preventDefault();saveBook(${edit})">
+      ${field('title',book?.title||'','text','required')}
+      ${field('author',book?.author||'','text','placeholder="Để trống mặc định Khuyết danh"')}
+      <label for="lang">Ngôn ngữ</label>
+      <select id="lang"><option value="vi" ${book?.lang!=='en'?'selected':''}>Tiếng Việt (vi)</option><option value="en" ${book?.lang==='en'?'selected':''}>Tiếng Anh (en)</option></select>
+      <label for="bookcat">Thể loại (giữ Ctrl/Cmd chọn nhiều — BR-05)</label>
+      <select id="bookcat" multiple required size="5">${state.cats.map(c=>`<option ${book?.cats.includes(c)?'selected':''}>${esc(c)}</option>`).join('')}</select>
+      <label for="description">Mô tả ngắn</label><textarea id="description">Mô tả mẫu tác phẩm văn học.</textarea>
+      ${field('sourceNote',book?.sourceNote||'','text','placeholder="VD: Public Domain / Tự biên soạn"')}
+      <label for="coverfile">Ảnh bìa Upload (JPG/PNG/WebP ≤ 2MB)</label><input id="coverfile" type="file" accept="image/jpeg,image/png,image/webp">
+      <label for="coverurl">Hoặc URL ảnh bìa (HTTPS phụ)</label><input id="coverurl" placeholder="https://..." value="${esc(book?.coverUrl||'')}" oninput="previewCoverUrl(this.value)">
+      <div id="coverpreview" style="width:96px;margin:10px 0">${coverBox(book||{id:1,title:'Xem trước',author:'Tác giả'})}</div>
+      <label for="readingStatus">Tiến độ nội dung</label>
+      <select id="readingStatus">${['Đang ra','Hoàn thành','Tạm ngừng'].map(s=>`<option ${book?.readingStatus===s?'selected':''}>${s}</option>`).join('')}</select>
+      <label for="bookstatus">Trạng thái xuất bản</label>
+      <select id="bookstatus">${['Draft','Published','Hidden'].map(s=>`<option ${book?.status===s?'selected':''}>${s}</option>`).join('')}</select>
+      <label class="inline" style="margin-top:12px"><input id="featured" type="checkbox" ${book?.featured?'checked':''}> Hiển thị ở mục Sách nổi bật (is_featured)</label>
+      <div class="row" style="margin-top:16px"><button class="btn primary">Lưu sách</button>${btn('Hủy',"go('abooks')")}</div>
+    </form>`;
+}
+function previewCoverUrl(url){
+  const box=$('#coverpreview');if(!box)return;
+  const u=url.trim();
+  box.innerHTML=coverBox({id:b()?.id||1,title:$('#title')?.value||'Xem trước',author:$('#author')?.value||'Tác giả',coverUrl:/^https:\/\//i.test(u)?u:''});
+}
+function saveBook(edit){
+  const book=edit?b():null,title=$('#title').value.trim(),status=$('#bookstatus').value;
+  const cats=Array.from($('#bookcat').selectedOptions).map(o=>o.value);
+  const file=$('#coverfile').files[0],url=$('#coverurl').value.trim();
+  if(!title||!cats.length){alertMsg('Cần tên sách và ít nhất một thể loại (BR-05).','danger');return;}
+  if(file&&(file.size>2*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type))){alertMsg('File không hợp lệ hoặc vượt 2 MB.','danger');return;}
+  if(url&&!/^https:\/\//i.test(url)){alertMsg('URL ảnh bắt buộc dùng HTTPS.','danger');return;}
+  if(status==='Published'&&!book?.chapters.some(c=>c.status==='Published')){alertMsg('Không thể công bố sách chưa có chương công bố (BR-23).','danger');return;}
+  const data={title,author:$('#author').value.trim()||'Khuyết danh',cats,lang:$('#lang').value,readingStatus:$('#readingStatus').value,sourceNote:$('#sourceNote').value.trim(),coverUrl:url,status,featured:$('#featured').checked};
+  if(edit)Object.assign(book,data);else{state.book=Math.max(0,...state.books.map(bk=>bk.id))+1;state.books.push({id:state.book,latestChapterAt:Date.now(),chapters:[],...data});}
+  go('chapters');alertMsg('Đã lưu sách thành công.','success');
+}
+
+function chapters(){
+  const book=b();if(!book)return errorPage('404');
+  const sorted=[...book.chapters].sort((a,b)=>a.num-b.num);
+  return `<div class="crumb">${link('Quản lý sách','abooks')} <span>/</span> <span>${esc(book.title)}</span></div>
+    <div class="row between" style="margin-bottom:12px"><h1>Chương — ${esc(book.title)}</h1>${btn('+ Thêm chương',"go('chapnew')",'primary')}</div>
+    <div class="row" style="margin-bottom:14px">${btn('Sửa thông tin sách',"go('bookedit')",'sm')} ${publishPill(book.status)}</div>
+    ${sorted.length?`<div class="tablewrap"><table><thead><tr><th>#</th><th>Tiêu đề</th><th>Xuất bản</th><th>Thao tác</th></tr></thead><tbody>
+      ${sorted.map((c,idx)=>`<tr><td>${c.num}</td><td><strong>${esc(c.title)}</strong></td><td>${publishPill(c.status)}</td><td><div class="row">${btn('↑',`moveChapter(${c.id},-1)`,'sm',idx===0)}${btn('↓',`moveChapter(${c.id},1)`,'sm',idx===sorted.length-1)}${btn('Sửa',`state.editChapter=${c.id};go('chapedit')`,'sm')}${btn('Ẩn',`hideChapter(${c.id})`,'sm')}${btn('Xóa',`deleteChapter(${c.id})`,'danger-outline sm')}</div></td></tr>`).join('')}
+    </tbody></table></div>`:empty('Chưa có chương nào. Hãy thêm chương đầu tiên.')}`;
+}
+function moveChapter(id,dir){
+  const sorted=[...b().chapters].sort((a,b)=>a.num-b.num),idx=sorted.findIndex(c=>c.id===id),t=sorted[idx+dir];
+  if(!t)return;const tmp=sorted[idx].num;sorted[idx].num=t.num;t.num=tmp;
+  alertMsg('Đã cập nhật thứ tự chương (slug chương giữ nguyên độc lập).','success');
+}
+function chform(edit){
+  const c=edit?b()?.chapters.find(x=>x.id===state.editChapter):null;
+  return `<h1>${edit?'Sửa':'Thêm'} chương</h1><p class="muted">${esc(b()?.title)}</p>
+    <form class="form-card" onsubmit="event.preventDefault();saveChapter(${edit})">
+      <label for="num">Số thứ tự</label><input id="num" type="number" min="1" step="1" required value="${c?.num||''}">
+      ${field('chtitle',c?.title||'','text','required')}
+      <label for="content">Nội dung Plain text</label><textarea id="content" required>${esc(c?.content||'')}</textarea>
+      <label for="chstatus">Trạng thái xuất bản</label>
+      <select id="chstatus">${['Draft','Published','Hidden'].map(s=>`<option ${c?.status===s?'selected':''}>${s}</option>`).join('')}</select>
+      <div class="row" style="margin-top:16px"><button class="btn primary">Lưu chương</button>${btn('Hủy',"go('chapters')")}</div>
+    </form>`;
+}
+function saveChapter(edit){
+  const book=b(),num=Number($('#num').value),title=$('#chtitle').value.trim(),content=$('#content').value.trim(),status=$('#chstatus').value;
+  if(!Number.isInteger(num)||num<1||!title||!content||book.chapters.some(c=>c.num===num&&(!edit||c.id!==state.editChapter))){alertMsg('Thứ tự bị trùng hoặc dữ liệu chương không hợp lệ (BR-08).','danger');return;}
+  const data={num,title,content,status};
+  if(edit)Object.assign(book.chapters.find(c=>c.id===state.editChapter),data);
+  else{book.chapters.push({id:Math.max(0,...book.chapters.map(c=>c.id))+1,...data});if(status==='Published')book.latestChapterAt=Date.now();}
+  const autoH=checkPublished(book);go('chapters');
+  alertMsg(autoH?'Sách mất chương công bố cuối — đã tự chuyển sang Hidden (BR-23).':'Đã lưu chương thành công.',autoH?'warning':'success');
+}
+function checkPublished(book){if(book.status==='Published'&&!book.chapters.some(c=>c.status==='Published')){book.status='Hidden';return true;}return false;}
+function hideChapter(id){confirmBox('Ẩn chương','Chương sẽ không còn truy cập công khai.',()=>{const bk=b();bk.chapters.find(c=>c.id===id).status='Hidden';const ah=checkPublished(bk);alertMsg(ah?'Đã ẩn chương. Sách mất chương công bố cuối nên tự chuyển sang Hidden (BR-23).':'Đã ẩn chương.',ah?'warning':'info');},false);}
+function deleteChapter(id){confirmBox('Xóa chương','Lịch sử trỏ tới chương này sẽ đặt về NULL (BR-22).',()=>{const bk=b();bk.chapters=bk.chapters.filter(c=>c.id!==id);if(state.history[bk.id]===id)state.history[bk.id]=null;const ah=checkPublished(bk);alertMsg(ah?'Đã xóa chương. Sách tự chuyển sang Hidden (BR-23).':'Đã xóa chương.',ah?'warning':'info');});}
+
+function users(){
+  return `<h1>Quản lý độc giả</h1>
+    <input placeholder="Tìm email hoặc tên" oninput="filterSimpleRows(this.value)" style="margin-bottom:14px;max-width:340px;width:100%">
+    <div class="tablewrap"><table><thead><tr><th>Email</th><th>Tên hiển thị</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+      <tr><td>reader@demo.test</td><td>${esc(state.name)}</td><td>${state.readerLocked?pill('Locked','danger'):pill('Active','success')}</td><td>${btn(state.readerLocked?'Mở khóa':'Khóa tài khoản',"confirmBox('Xác nhận','Thay đổi trạng thái tài khoản độc giả (BR-14).',()=>{state.readerLocked=!state.readerLocked;alertMsg('Đã cập nhật trạng thái tài khoản.','warning');})",state.readerLocked?'sm':'danger-outline sm')}</td></tr>
+    </tbody></table></div>`;
+}
+function filterSimpleRows(q){document.querySelectorAll('tbody tr').forEach(r=>{r.hidden=!normalize(r.innerText).includes(normalize(q));});}
+
+function info(page){
+  const content={
+    about:['Giới thiệu Library','Library là website thư viện đọc sách phi thương mại phục vụ học tập và xây dựng Portfolio, chú trọng trải nghiệm đọc văn học dài và khả năng tiếp cận WCAG 2.2 AA.'],
+    terms:['Điều khoản sử dụng','Nội dung minh họa phục vụ dự án học tập phi thương mại.'],
+    privacy:['Chính sách quyền riêng tư','Prototype chỉ lưu cỡ chữ và chế độ Sáng/Tối trong localStorage; không thu thập hoặc gửi dữ liệu cá nhân ra máy chủ.'],
+    credits:['Nguồn nội dung & Giấy phép','Toàn bộ sách và chương trong prototype là dữ liệu mẫu tự tạo. Bản triển khai thực tế chỉ sử dụng tác phẩm tự biên soạn hoặc Public Domain sạch bản quyền.']
+  }[page];
+  return `<h1>${content[0]}</h1><div class="surface-card"><p style="line-height:1.75">${content[1]}</p></div>`;
+}
+
+function errorPage(code){
+  return `<div class="empty">
+    <h1 style="font-size:48px;color:var(--color-primary)">${code}</h1>
+    <h2>${{'404':'Không tìm thấy nội dung','403':'Bạn không có quyền truy cập','500':'Lỗi hệ thống'}[code]}</h2>
+    <p>Trang hoặc nội dung bạn yêu cầu hiện không khả dụng. Vui lòng quay lại trang phù hợp.</p>
+    <div class="row" style="justify-content:center">${btn('Về trang chủ',"go('home')",'primary')} ${btn('Mở kho sách',"go('books')")}</div>
+  </div>`;
+}
+
+function render(){
+  const s=S(state.page);
+  $('#role').value=state.role;
+  $('#scenario').value=state.scenario;
+  $('#desktop').classList.toggle('chosen',state.device==='desktop');
+  $('#mobile').classList.toggle('chosen',state.device==='mobile');
+  $('#themeBtn').textContent='Giao diện: '+(state.dark?'Tối (Dark)':'Sáng (Light)');
+  $('#frame').classList.toggle('mobile',state.device==='mobile');
+  $('#frame').setAttribute('data-theme',state.dark?'dark':'light');
+  $('#modal').setAttribute('data-theme',state.dark?'dark':'light');
+
+  $('#catalog').innerHTML=
+    [['Design System',screens.slice(0,1)],['Public / User',screens.slice(1,7)],['Reader',screens.slice(7,11)],['Admin',screens.slice(11,25)],['Hệ thống',screens.slice(25)]]
+    .map(([n,arr])=>`<h3>${n}</h3>${arr.map(x=>`<button class="${x[0]===state.page?'active':''}" onclick="go('${x[0]}')">${x[1]} · ${x[2]}</button>`).join('')}`).join('');
+
+  $('#screenmeta').textContent=s[1]+' · '+s[2]+' · '+s[3];
+  $('#accessmeta').textContent=({'public':'Guest / Reader / Admin','guest':'Chưa đăng nhập','reader':'Reader','admin':'Admin'}[s[4]])+' · '+s[5];
+
+  const fn={
+    uikit,home,books:browse,detail,read,
+    login:()=>login(false),register,
+    profile:()=>profile(false),password:()=>password(false),
+    shelf:()=>personal(false),history:()=>personal(true),
+    alogin:()=>login(true),dashboard,cats,
+    catnew:()=>catform(false),catedit:()=>catform(true),
+    abooks,booknew:()=>bookform(false),bookedit:()=>bookform(true),
+    chapters,chapnew:()=>chform(false),chapedit:()=>chform(true),
+    users,aprofile:()=>profile(true),apassword:()=>password(true),
+    about:()=>info('about'),terms:()=>info('terms'),privacy:()=>info('privacy'),credits:()=>info('credits'),
+    '404':()=>errorPage('404'),'403':()=>errorPage('403'),'500':()=>errorPage('500')
+  }[state.page];
+
+  let html;
+  if(state.scenario==='loading')html='<h1>Đang tải…</h1><div class="surface-card"><div class="skeleton tall"></div><div class="skeleton"></div><div class="skeleton short"></div></div>';
+  else if(state.scenario==='network')html=banner('Không thể kết nối tới máy chủ. Dữ liệu chưa được cập nhật.','danger')+btn('Thử lại',"state.scenario='normal';render()",'primary');
+  else if(state.scenario==='empty'&&['books','shelf','history','chapters','abooks','cats','users'].includes(state.page))html=empty('Trạng thái rỗng mô phỏng.');
+  else html=fn();
+
+  const body=`<main class="main">${state.msg?banner(state.msg,state.msgTone):''}${html}</main>`;
+  const admin=s[4]==='admin',reader=s[4]==='reader';
+  $('#frame').innerHTML=(admin||reader)?`<div class="layout">${side(admin)}${body}</div>`:header()+body+footer();
+  if(state.page==='abooks')filterAdminBooks();
+  $('#hint').textContent=s[6]+' | Design Tokens: ../design/design-tokens.css | Be Vietnam Pro + Lora | Light/Dark đồng bộ toàn trang & lưu localStorage.';
+}
+
+$('#role').onchange=e=>{state.role=e.target.value;state.scenario='normal';go(state.role==='admin'?'dashboard':state.role==='reader'?'shelf':'home');};
+$('#desktop').onclick=()=>{state.device='desktop';render();};
+$('#mobile').onclick=()=>{state.device='mobile';render();};
+$('#themeBtn').onclick=()=>toggleDark();
+$('#scenario').onchange=e=>{state.scenario=e.target.value;if(['expired','locked'].includes(state.scenario)&&['reader','admin'].includes(S(state.page)[4]))go(state.page);else render();};
+$('#reset').onclick=()=>{init();render();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();document.querySelector('.category-menu[open]')?.removeAttribute('open');}});
+document.addEventListener('click',e=>{const menu=document.querySelector('.category-menu[open]');if(menu&&!menu.contains(e.target))menu.removeAttribute('open');});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+/* ==========================================================================
+   LIBRARY — DESIGN TOKENS (v1.2 Final — Mobile-First, WCAG 2.2 AA Verified)
+   Phong cách: Modern Literary / Editorial + Minimalism
+   ========================================================================== */
+
+:root {
+  /* 1. Light Mode — Warm Paper & Deep Forest Green */
+  --color-bg: #F5F2EA;
+  --color-surface: #FFFCF5;
+  --color-surface-alt: #EFECE2;
+  --color-reading: #FAF5E9;
+
+  --color-text: #292D29;
+  --color-muted: #5E665D;
+
+  /* Interactive border (>= 3.13:1 on all Light surfaces) & decorative divider */
+  --color-border: #80877B;
+  --color-border-subtle: #D7D2C6;
+
+  /* Primary Accent */
+  --color-primary: #315C4C;
+  --color-primary-hover: #264C3E;
+  --color-primary-active: #19382C;
+  --color-on-primary: #FFFFFF;
+  --color-focus: #315C4C;
+
+  /* Semantic Colors (text/icons >= 5.88:1 on surface & semantic-bg) */
+  --color-success: #286340;
+  --color-success-bg: #E5F2EA;
+  --color-warning: #805300;
+  --color-warning-bg: #FBF1DA;
+  --color-danger: #A52C35;
+  --color-danger-hover: #892129;
+  --color-danger-bg: #FBE7E9;
+  --color-on-danger: #FFFFFF;
+  --color-info: #245A85;
+  --color-info-bg: #E5F0F9;
+
+  /* Disabled, Skeleton & Overlay */
+  --color-disabled-bg: #E5E3DB;
+  --color-disabled-text: #5E665D;
+  --color-skeleton: #E3DFD4;
+  --color-skeleton-shine: #EFECE2;
+  --color-overlay: rgb(25 29 27 / 48%);
+
+  /* 2. Typography (Mobile-First Base) */
+  --font-ui: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-reading: "Lora", Georgia, "Times New Roman", serif;
+
+  --text-h1: 1.75rem;      /* 28px Mobile/Tablet -> 36px Desktop */
+  --text-h2: 1.5rem;       /* 24px Mobile/Tablet -> 28px Desktop */
+  --text-h3: 1.125rem;     /* 18px Mobile/Tablet -> 20px Desktop */
+  --text-body: 0.875rem;   /* 14px Mobile/Tablet -> 16px Desktop */
+  --text-button: 0.875rem; /* 14px */
+  --text-small: 0.8125rem; /* 13px */
+  --text-meta: 0.75rem;    /* 12px */
+
+  /* 3. Reading Experience */
+  --reading-font-size: 1.125rem; /* 18px Mobile/Tablet -> 20px Desktop */
+  --reading-line-height: 1.85;
+  --reading-max-width: 680px;
+  --reading-paragraph-gap: 1.1em;
+
+  /* 4. Spacing Scale (4px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* 5. Radius, Shadow, Focus, Layers & Motion */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 9999px;
+
+  --shadow-sm: 0 2px 8px rgb(25 29 27 / 6%);
+  --shadow-md: 0 8px 24px rgb(25 29 27 / 10%);
+
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  --z-dropdown: 20;
+  --z-modal: 40;
+  --z-toast: 50;
+
+  --container-max: 1200px;
+  --touch-target: 44px;
+  --transition-fast: 150ms ease;
+}
+
+/* Dark Mode — Soothing Charcoal & Sage Green */
+[data-theme="dark"] {
+  --color-bg: #191D1B;
+  --color-surface: #252B27;
+  --color-surface-alt: #2E3530;
+  --color-reading: #202522;
+
+  --color-text: #E9E7DE;
+  --color-muted: #B7BFB4;
+
+  --color-border: #778277;
+  --color-border-subtle: #39423D;
+
+  --color-primary: #A9CBB6;
+  --color-primary-hover: #95BDA5;
+  --color-primary-active: #80AE93;
+  --color-on-primary: #182C22;
+  --color-focus: #A9CBB6;
+
+  --color-success: #8DD3A7;
+  --color-success-bg: #1C3527;
+  --color-warning: #E8BE73;
+  --color-warning-bg: #382C16;
+  --color-danger: #FF9FA4;
+  --color-danger-hover: #F4858C;
+  --color-danger-bg: #3E1D21;
+  --color-on-danger: #3B0B10;
+  --color-info: #9BC9F0;
+  --color-info-bg: #1A2F42;
+
+  --color-disabled-bg: #39423D;
+  --color-disabled-text: #B7BFB4;
+  --color-skeleton: #343D37;
+  --color-skeleton-shine: #3E4841;
+  --color-overlay: rgb(0 0 0 / 65%);
+
+  --shadow-sm: 0 2px 10px rgb(0 0 0 / 24%);
+  --shadow-md: 0 10px 28px rgb(0 0 0 / 38%);
+}
+
+/* Mobile-First Desktop Typography Scale */
+@media (min-width: 1024px) {
+  :root {
+    --text-h1: 2.25rem;          /* 36px */
+    --text-h2: 1.75rem;          /* 28px */
+    --text-h3: 1.25rem;          /* 20px */
+    --text-body: 1rem;           /* 16px */
+    --reading-font-size: 1.25rem;/* 20px */
+  }
+}
+
+/* Reduced Motion Respect (A11Y-14) */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms;
+  }
+}

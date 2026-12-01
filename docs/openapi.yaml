@@ -1,0 +1,648 @@
+openapi: 3.1.0
+info:
+  title: Library REST API
+  version: 1.0.0
+  description: >
+    REST API contract cho website thư viện & đọc sách trực tuyến Library (MVP 1.0).
+    Backend: Spring Boot Modular Monolith; Auth: Spring Security + Spring Session JDBC + CSRF.
+servers:
+  - url: /api/v1
+    description: Same-origin proxy via Next.js Frontend
+tags:
+  - name: Public
+  - name: Auth
+  - name: Reader
+  - name: Admin
+
+paths:
+  /books:
+    get:
+      tags: [Public]
+      summary: Danh sách sách công khai (tìm kiếm, lọc thể loại, sắp xếp, phân trang 12/trang)
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string, maxLength: 150 }
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: sort
+          in: query
+          schema: { type: string, enum: [latest, featured], default: latest }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+      responses:
+        "200":
+          description: Danh sách sách phân trang
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaginatedBooks" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /books/{bookSlug}:
+    get:
+      tags: [Public]
+      summary: Chi tiết sách công khai (chỉ sách Published)
+      parameters:
+        - name: bookSlug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Chi tiết sách }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /books/{bookSlug}/chapters:
+    get:
+      tags: [Public]
+      summary: Mục lục chương công khai (50 chương/trang, không chứa nội dung)
+      parameters:
+        - name: bookSlug
+          in: path
+          required: true
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+      responses:
+        "200": { description: Danh sách chương phân trang }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /books/{bookSlug}/chapters/{chapterSlug}:
+    get:
+      tags: [Public]
+      summary: Đọc chương công khai (sách & chương cùng Published, kèm previous/next slug)
+      parameters:
+        - name: bookSlug
+          in: path
+          required: true
+          schema: { type: string }
+        - name: chapterSlug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Nội dung chương Plain text & điều hướng }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /categories:
+    get:
+      tags: [Public]
+      summary: Danh sách thể loại công khai
+      responses:
+        "200": { description: Danh sách 12+ thể loại }
+
+  /auth/csrf:
+    get:
+      tags: [Auth]
+      summary: Lấy CSRF token & tên header (Cache-Control no-store)
+      responses:
+        "200": { description: CSRF token }
+
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Đăng ký tài khoản độc giả mới (role cố định reader, mật khẩu 8–128 ký tự)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [displayName, email, password]
+              properties:
+                displayName: { type: string, minLength: 1, maxLength: 100 }
+                email: { type: string, format: email, maxLength: 254 }
+                password: { type: string, minLength: 8, maxLength: 128 }
+      responses:
+        "201": { description: Tạo tài khoản thành công }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Đăng nhập chung (Reader & Admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200": { description: Đăng nhập thành công + Set-Cookie session }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+
+  /auth/admin/login:
+    post:
+      tags: [Auth]
+      summary: Cổng đăng nhập riêng cho Admin (từ chối Reader)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200": { description: Đăng nhập Admin thành công }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Đăng xuất & hủy phiên hiện tại
+      responses:
+        "204": { description: Đăng xuất thành công }
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Lấy thông tin phiên hiện tại (no-store)
+      responses:
+        "200": { description: User DTO hiện tại }
+        "401": { $ref: "#/components/responses/Error" }
+
+  /account/profile:
+    get:
+      tags: [Reader]
+      summary: Xem hồ sơ Reader
+      responses:
+        "200": { description: Hồ sơ Reader }
+    patch:
+      tags: [Reader]
+      summary: Cập nhật tên hiển thị Reader
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [displayName]
+              properties:
+                displayName: { type: string, minLength: 1, maxLength: 100 }
+      responses:
+        "200": { description: Đã cập nhật }
+
+  /account/password:
+    post:
+      tags: [Reader]
+      summary: Đổi mật khẩu Reader & thu hồi toàn bộ phiên cũ (BR-14)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChangePasswordRequest" }
+      responses:
+        "204": { description: Đổi mật khẩu thành công, đã thu hồi phiên }
+        "401": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+
+  /account/bookmarks:
+    get:
+      tags: [Reader]
+      summary: Danh sách tủ sách cá nhân (12/trang)
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+      responses:
+        "200": { description: Danh sách bookmark }
+    post:
+      tags: [Reader]
+      summary: Lưu sách vào tủ cá nhân (idempotent, chống trùng BR-04)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bookId]
+              properties:
+                bookId: { type: string, format: uuid }
+      responses:
+        "201": { description: Đã tạo bookmark mới }
+        "200": { description: Sách đã có sẵn trong tủ }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /account/bookmarks/{bookId}:
+    delete:
+      tags: [Reader]
+      summary: Bỏ lưu sách khỏi tủ cá nhân
+      parameters:
+        - name: bookId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Đã bỏ lưu }
+
+  /account/history:
+    get:
+      tags: [Reader]
+      summary: Danh sách lịch sử đọc cá nhân
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+      responses:
+        "200": { description: Lịch sử đọc gần nhất }
+
+  /account/history/{bookId}:
+    put:
+      tags: [Reader]
+      summary: Upsert chương truy cập gần nhất của sách (BR-12)
+      parameters:
+        - name: bookId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [chapterId]
+              properties:
+                chapterId: { type: string, format: uuid }
+      responses:
+        "200": { description: Đã cập nhật lịch sử }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [Reader]
+      summary: Xóa lịch sử đọc của một cuốn sách (không xóa bookmark)
+      parameters:
+        - name: bookId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Đã xóa lịch sử }
+
+  /account/history/{bookId}/resume:
+    get:
+      tags: [Reader]
+      summary: Kiểm tra và trả đích điều hướng Đọc tiếp (BR-22)
+      parameters:
+        - name: bookId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Trạng thái READY | NOT_STARTED | CHAPTER_UNAVAILABLE | BOOK_UNAVAILABLE + redirectUrl
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /admin/dashboard:
+    get:
+      tags: [Admin]
+      summary: Thống kê tổng quan (số sách theo trạng thái, tổng chương, tổng độc giả)
+      responses:
+        "200": { description: Dashboard DTO }
+
+  /admin/profile:
+    get:
+      tags: [Admin]
+      summary: Xem hồ sơ Admin
+      responses:
+        "200": { description: Hồ sơ Admin }
+    patch:
+      tags: [Admin]
+      summary: Sửa tên hiển thị Admin
+      responses:
+        "200": { description: Đã cập nhật }
+
+  /admin/password:
+    post:
+      tags: [Admin]
+      summary: Đổi mật khẩu Admin & thu hồi phiên cũ
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChangePasswordRequest" }
+      responses:
+        "204": { description: Đổi mật khẩu thành công }
+
+  /admin/categories:
+    get:
+      tags: [Admin]
+      summary: Danh sách thể loại quản trị
+      responses:
+        "200": { description: Danh sách thể loại }
+    post:
+      tags: [Admin]
+      summary: Tạo thể loại mới
+      responses:
+        "201": { description: Đã tạo thể loại }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /admin/categories/{id}:
+    get:
+      tags: [Admin]
+      summary: Chi tiết thể loại
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Category DTO }
+    patch:
+      tags: [Admin]
+      summary: Sửa thể loại
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Đã cập nhật }
+    delete:
+      tags: [Admin]
+      summary: Xóa thể loại (409 nếu đang có sách liên kết — BR-15)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Đã xóa }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /admin/books:
+    get:
+      tags: [Admin]
+      summary: Danh sách sách quản trị (lọc kết hợp q, category, publishStatus, readingStatus)
+      responses:
+        "200": { description: Danh sách sách quản trị phân trang }
+    post:
+      tags: [Admin]
+      summary: Tạo sách mới (mặc định publishStatus = draft)
+      responses:
+        "201": { description: Đã tạo sách Draft }
+
+  /admin/books/{id}:
+    get:
+      tags: [Admin]
+      summary: Chi tiết sách quản trị
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Admin Book DTO }
+    patch:
+      tags: [Admin]
+      summary: Cập nhật metadata sách (không đổi publishStatus)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Đã cập nhật }
+    delete:
+      tags: [Admin]
+      summary: Xóa cứng sách (cascade chương, bookmark, lịch sử — BR-16)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Đã xóa sách }
+
+  /admin/books/{id}/status:
+    patch:
+      tags: [Admin]
+      summary: Đổi trạng thái xuất bản sách (kiểm tra BR-23)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Đã đổi trạng thái }
+        "422": { $ref: "#/components/responses/Error" }
+
+  /admin/books/{id}/cover:
+    put:
+      tags: [Admin]
+      summary: Cập nhật ảnh bìa (multipart file JPEG/PNG/WebP <= 2MB HOẶC JSON HTTPS URL)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Đã cập nhật ảnh bìa }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Admin]
+      summary: Xóa ảnh bìa (quay về Fallback Cover 2:3)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Đã gỡ ảnh bìa }
+
+  /admin/books/{id}/chapters:
+    get:
+      tags: [Admin]
+      summary: Danh sách chương của sách
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Danh sách chương }
+    post:
+      tags: [Admin]
+      summary: Tạo chương mới (mặc định Draft, nội dung <= 512 KiB)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "201": { description: Đã tạo chương }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /admin/books/{id}/chapters/{chapterId}:
+    get:
+      tags: [Admin]
+      summary: Chi tiết chương quản trị
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: chapterId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Admin Chapter DTO }
+    patch:
+      tags: [Admin]
+      summary: Sửa chương (không đổi chapterSlug)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: chapterId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Đã cập nhật chương }
+    delete:
+      tags: [Admin]
+      summary: Xóa chương (SET NULL lịch sử & tự Hidden sách nếu mất chương cuối)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: chapterId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Đã xóa chương }
+
+  /admin/books/{id}/chapters/{chapterId}/status:
+    patch:
+      tags: [Admin]
+      summary: Đổi trạng thái xuất bản chương (transaction cập nhật latest_chapter_at & BR-23)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: chapterId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Đã cập nhật trạng thái chương }
+
+  /admin/books/{id}/chapters/{chapterId}/reorder:
+    post:
+      tags: [Admin]
+      summary: Đổi thứ tự chương lên/xuống (direction up|down trong transaction 3 bước)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: chapterId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [direction]
+              properties:
+                direction: { type: string, enum: [up, down] }
+      responses:
+        "200": { description: Thứ tự mới của chương }
+        "422": { $ref: "#/components/responses/Error" }
+
+  /admin/users:
+    get:
+      tags: [Admin]
+      summary: Danh sách tài khoản độc giả (chỉ Reader)
+      responses:
+        "200": { description: Danh sách Reader phân trang }
+
+  /admin/users/{id}/status:
+    patch:
+      tags: [Admin]
+      summary: Khóa / mở khóa tài khoản độc giả (khóa sẽ tăng auth_revision & thu hồi mọi phiên — BR-14)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [active, locked] }
+      responses:
+        "200": { description: Đã cập nhật trạng thái độc giả }
+
+components:
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 1, maxLength: 128 }
+    ChangePasswordRequest:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword: { type: string, minLength: 1, maxLength: 128 }
+        newPassword: { type: string, minLength: 8, maxLength: 128 }
+    Pagination:
+      type: object
+      properties:
+        page: { type: integer }
+        pageSize: { type: integer }
+        totalItems: { type: integer }
+        totalPages: { type: integer }
+        hasNextPage: { type: boolean }
+        hasPreviousPage: { type: boolean }
+    PaginatedBooks:
+      type: object
+      properties:
+        data:
+          type: array
+          items: { type: object }
+        pagination: { $ref: "#/components/schemas/Pagination" }
+    ErrorBody:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+            fields:
+              type: object
+              additionalProperties:
+                type: array
+                items: { type: string }
+            requestId: { type: string }
+  responses:
+    NotFound:
+      description: Không tìm thấy hoặc nội dung không công khai
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorBody" }
+    Error:
+      description: Lỗi chuẩn hóa của hệ thống
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorBody" }

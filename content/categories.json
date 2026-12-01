@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "tieu-thuyet",
+    "name": "Tiểu thuyết",
+    "description": "Tác phẩm tự sự cỡ lớn khắc họa nhiều nhân vật, bối cảnh và xung đột sâu rộng."
+  },
+  {
+    "slug": "truyen-ngan",
+    "name": "Truyện ngắn",
+    "description": "Câu chuyện cô đọng xoay quanh một lát cắt đời sống, khoảnh khắc hoặc bước ngoặt tinh tế."
+  },
+  {
+    "slug": "truyen-dai",
+    "name": "Truyện dài",
+    "description": "Tác phẩm kể chuyện có mạch diễn biến kéo dài qua nhiều chặng và nhiều chương."
+  },
+  {
+    "slug": "co-tich",
+    "name": "Cổ tích",
+    "description": "Truyện kỳ ảo mang màu sắc dân gian, gửi gắm bài học nhân văn và niềm tin vào điều thiện."
+  },
+  {
+    "slug": "truyen-thuyet",
+    "name": "Truyền thuyết",
+    "description": "Câu chuyện truyền miệng gắn với địa danh, nhân vật hoặc biểu tượng văn hóa cộng đồng."
+  },
+  {
+    "slug": "ngu-ngon",
+    "name": "Ngụ ngôn",
+    "description": "Truyện ngắn mượn hình ảnh loài vật, thiên nhiên để rút ra bài học ứng xử sâu sắc."
+  },
+  {
+    "slug": "ky-su",
+    "name": "Ký sự",
+    "description": "Ghi chép quan sát chân thực về một sự kiện, vùng đất hoặc nhịp sống thường ngày."
+  },
+  {
+    "slug": "but-ky",
+    "name": "Bút ký",
+    "description": "Trang viết kết hợp ghi chép quan sát thực tế với cảm xúc và suy tư cá nhân của người viết."
+  },
+  {
+    "slug": "tu-truyen",
+    "name": "Tự truyện",
+    "description": "Hồi ức do chính nhân vật tự kể lại hành trình trưởng thành, trải nghiệm và bài học đời mình."
+  },
+  {
+    "slug": "tieu-su",
+    "name": "Tiểu sử",
+    "description": "Chân dung cuộc đời, công việc và dấu ấn của một nhân vật qua nhiều giai đoạn."
+  },
+  {
+    "slug": "tan-van",
+    "name": "Tản văn",
+    "description": "Những đoạn văn ngắn giàu chất trữ tình về thiên nhiên, kỷ niệm và suy ngẫm đời thường."
+  },
+  {
+    "slug": "chinh-luan-tieu-luan",
+    "name": "Chính luận & Tiểu luận",
+    "description": "Bài viết nghị luận, phân tích sâu một vấn đề văn hóa, tri thức hoặc xã hội bằng lập luận mạch lạc."
+  }
+]
