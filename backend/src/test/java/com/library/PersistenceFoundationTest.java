@@ -106,12 +106,24 @@ class PersistenceFoundationTest {
         assertThatThrownBy(() -> chapterRepository.saveAndFlush(dupNum))
             .isInstanceOf(DataIntegrityViolationException.class);
 
-        // Lưu Bookmark & ReadingHistory trỏ tới ch1
+        // Lưu Bookmark & ReadingHistory trỏ tới ch1, sau đó kiểm tra cập nhật lastReadAt khi đổi chương (BR-12)
         bookmarkRepository.saveAndFlush(new Bookmark(reader.getId(), book.getId()));
-        readingHistoryRepository.saveAndFlush(new ReadingHistory(reader.getId(), book.getId(), ch1.getId()));
+        ReadingHistory history = new ReadingHistory(reader.getId(), book.getId(), ch1.getId());
+        Instant oldTime = Instant.now().minusSeconds(3600);
+        history.setLastReadAt(oldTime);
+        history = readingHistoryRepository.saveAndFlush(history);
 
-        // BR-22: Xóa cứng chương -> giữ bản ghi lịch sử nhưng đặt ONLY last_chapter_id = NULL
-        chapterRepository.deleteById(ch1.getId());
+        Chapter ch2 = new Chapter(null, book, 2, "chuong-2", "Chương 2", "Nội dung chương 2");
+        ch2.setPublishStatus(PublishStatus.PUBLISHED);
+        ch2.setFirstPublishedAt(Instant.now());
+        ch2 = chapterRepository.saveAndFlush(ch2);
+
+        history.setLastChapterId(ch2.getId());
+        history = readingHistoryRepository.saveAndFlush(history);
+        assertThat(history.getLastReadAt()).isAfter(oldTime);
+
+        // BR-22: Xóa cứng chương đang nằm trong lịch sử -> giữ bản ghi lịch sử nhưng đặt ONLY last_chapter_id = NULL
+        chapterRepository.deleteById(ch2.getId());
         chapterRepository.flush();
 
         ReadingHistory afterDelete = readingHistoryRepository

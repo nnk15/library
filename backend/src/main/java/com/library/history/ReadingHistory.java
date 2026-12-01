@@ -32,14 +32,26 @@ public class ReadingHistory {
     }
 
     @PrePersist
-    @PreUpdate
-    void touchReadTime() {
+    void onCreate() {
         if (this.lastReadAt == null) this.lastReadAt = Instant.now();
+    }
+
+    @PreUpdate
+    void onUpdate() {
+        this.lastReadAt = Instant.now();
+    }
+
+    public void markRead(UUID chapterId, Instant readAt) {
+        this.lastChapterId = chapterId;
+        this.lastReadAt = readAt != null ? readAt : Instant.now();
     }
 
     public ReadingHistoryId getId() { return id; }
     public UUID getLastChapterId() { return lastChapterId; }
-    public void setLastChapterId(UUID lastChapterId) { this.lastChapterId = lastChapterId; }
+    public void setLastChapterId(UUID lastChapterId) {
+        this.lastChapterId = lastChapterId;
+        this.lastReadAt = Instant.now();
+    }
     public Instant getLastReadAt() { return lastReadAt; }
     public void setLastReadAt(Instant lastReadAt) { this.lastReadAt = lastReadAt; }
 }

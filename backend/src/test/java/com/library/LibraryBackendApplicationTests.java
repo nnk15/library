@@ -7,7 +7,10 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -29,5 +32,11 @@ class LibraryBackendApplicationTests {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data.service").value("library-backend"))
             .andExpect(jsonPath("$.data.status").value("ok"));
+
+        // Unsupported HTTP method must return 405 METHOD_NOT_ALLOWED (not 500)
+        mockMvc.perform(post("/api/v1/system/ping").with(csrf()))
+            .andExpect(status().isMethodNotAllowed())
+            .andExpect(header().exists("Allow"))
+            .andExpect(jsonPath("$.error.code").value("METHOD_NOT_ALLOWED"));
     }
 }

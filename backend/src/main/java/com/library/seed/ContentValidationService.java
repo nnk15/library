@@ -95,8 +95,14 @@ public class ContentValidationService {
         Set<String> bookSlugs = new HashSet<>();
         Set<String> demoCodes = new HashSet<>();
         for (BookSeed b : books) {
+            if (b.title() == null || b.title().isBlank()) {
+                errors.add("DV-03: Missing or blank book title for slug: " + b.slug());
+            }
             if (b.slug() == null || b.slug().isBlank() || !bookSlugs.add(b.slug())) {
                 errors.add("DV-03: Invalid or duplicate book slug: " + b.slug());
+            }
+            if (b.description() == null || b.description().isBlank()) {
+                errors.add("DV-03: Missing or blank book description for slug: " + b.slug());
             }
             if (b.demoCode() != null && !demoCodes.add(b.demoCode())) {
                 errors.add("DV-03: Duplicate demo_code: " + b.demoCode());
@@ -110,12 +116,32 @@ public class ContentValidationService {
                     }
                 }
             }
-            try {
-                BookLanguage.fromDbValue(b.language());
-                ReadingStatus.fromDbValue(b.readingStatus());
-                PublishStatus.fromDbValue(b.publishStatus());
-            } catch (IllegalArgumentException ex) {
-                errors.add("DV-08/09: Invalid enum in book " + b.slug() + ": " + ex.getMessage());
+            if (b.language() == null || b.language().isBlank()) {
+                errors.add("DV-08: Missing language in book: " + b.slug());
+            } else {
+                try {
+                    BookLanguage.fromDbValue(b.language());
+                } catch (IllegalArgumentException ex) {
+                    errors.add("DV-08: Invalid language in book " + b.slug() + ": " + b.language());
+                }
+            }
+            if (b.readingStatus() == null || b.readingStatus().isBlank()) {
+                errors.add("DV-09: Missing reading_status in book: " + b.slug());
+            } else {
+                try {
+                    ReadingStatus.fromDbValue(b.readingStatus());
+                } catch (IllegalArgumentException ex) {
+                    errors.add("DV-09: Invalid reading_status in book " + b.slug() + ": " + b.readingStatus());
+                }
+            }
+            if (b.publishStatus() == null || b.publishStatus().isBlank()) {
+                errors.add("DV-09: Missing publish_status in book: " + b.slug());
+            } else {
+                try {
+                    PublishStatus.fromDbValue(b.publishStatus());
+                } catch (IllegalArgumentException ex) {
+                    errors.add("DV-09: Invalid publish_status in book " + b.slug() + ": " + b.publishStatus());
+                }
             }
             if ("published".equalsIgnoreCase(b.publishStatus()) && !"Approved".equals(rightsBySlug.get(b.slug()))) {
                 errors.add("DV-12: Published book missing Approved rights entry: " + b.slug());
@@ -130,13 +156,29 @@ public class ContentValidationService {
             if (!bookSlugs.contains(ch.bookSlug())) {
                 errors.add("DV-06: Chapter references unknown book_slug: " + ch.bookSlug());
             }
+            if (ch.title() == null || ch.title().isBlank()) {
+                errors.add("DV-07: Missing or blank chapter title: " + ch.bookSlug() + "#" + ch.chapterNumber());
+            }
             if (ch.chapterNumber() <= 0 || !chNumKeys.add(ch.bookSlug() + ":" + ch.chapterNumber())) {
                 errors.add("DV-07: Invalid or duplicate chapter_number: " + ch.bookSlug() + "#" + ch.chapterNumber());
             }
             if (ch.chapterSlug() == null || ch.chapterSlug().isBlank() || !chSlugKeys.add(ch.bookSlug() + ":" + ch.chapterSlug())) {
                 errors.add("DV-07: Invalid or duplicate chapter_slug: " + ch.bookSlug() + "/" + ch.chapterSlug());
             }
-            PublishStatus ps = PublishStatus.fromDbValue(ch.publishStatus());
+            if (ch.content() != null && ch.content().getBytes(StandardCharsets.UTF_8).length > 512 * 1024) {
+                errors.add("DV-11: Chapter content exceeds 512 KiB limit: " + ch.bookSlug() + "/" + ch.chapterSlug());
+            }
+            if (ch.publishStatus() == null || ch.publishStatus().isBlank()) {
+                errors.add("DV-09: Missing publish_status in chapter: " + ch.bookSlug() + "/" + ch.chapterSlug());
+                continue;
+            }
+            PublishStatus ps;
+            try {
+                ps = PublishStatus.fromDbValue(ch.publishStatus());
+            } catch (IllegalArgumentException ex) {
+                errors.add("DV-09: Invalid publish_status in chapter " + ch.bookSlug() + "/" + ch.chapterSlug());
+                continue;
+            }
             if (ps == PublishStatus.PUBLISHED) {
                 if (ch.content() == null || ch.content().isBlank()) {
                     errors.add("DV-11: Published chapter has blank content: " + ch.bookSlug() + "/" + ch.chapterSlug());

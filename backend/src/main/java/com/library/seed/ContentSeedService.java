@@ -91,7 +91,8 @@ public class ContentSeedService {
             }
         }
 
-        Instant baseTime = Instant.now().minus(12, ChronoUnit.DAYS);
+        // Đảm bảo mọi first_published_at / latest_chapter_at luôn nằm trong quá khứ (không vượt thời điểm seed)
+        Instant baseTime = Instant.now().minus(bundle.books().size() + 2L, ChronoUnit.DAYS);
         Map<String, Book> bookMap = new HashMap<>();
         int bookIndex = 0;
         for (BookSeed bs : bundle.books()) {

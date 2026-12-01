@@ -31,7 +31,7 @@ library/
 ```
 
 ## Khởi chạy nhanh trên máy Local (Slice 01 Foundation đã sẵn sàng)
-1. Copy `.env.example` thành `.env` (mặc định dùng cổng PostgreSQL Docker **`5433`** để tránh xung đột PostgreSQL cài sẵn trên Windows).
+1. Copy `.env.example` thành `.env` (cả `compose.yaml` và `application-local.yml` đều tự động nạp `../.env` và dùng chung mật khẩu local mặc định `library_local_dev_pw` ở cổng PostgreSQL Docker **`5433`** để tránh trùng cổng `5432` trên Windows).
 2. Khởi chạy PostgreSQL 16 (`library` & `library_stress`):
    ```powershell
    docker compose up -d --wait

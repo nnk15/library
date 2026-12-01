@@ -1,15 +1,21 @@
 package com.library;
 
+import com.library.book.Book;
 import com.library.book.BookRepository;
 import com.library.category.CategoryRepository;
 import com.library.chapter.ChapterRepository;
 import com.library.seed.ContentSeedService;
 import com.library.seed.ContentSeedService.SeedResult;
+import com.library.seed.ContentValidationService;
 import com.library.user.User;
 import com.library.user.UserRepository;
 import com.library.user.UserRole;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -22,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @SpringBootTest
 class ContentSeedIntegrationTest {
 
+    @Autowired private ContentValidationService validationService;
     @Autowired private ContentSeedService seedService;
     @Autowired private CategoryRepository categoryRepository;
     @Autowired private BookRepository bookRepository;
@@ -42,6 +49,13 @@ class ContentSeedIntegrationTest {
         assertThat(bookRepository.count()).isEqualTo(12);
         assertThat(chapterRepository.count()).isEqualTo(36);
 
+        // Không được có timestamp công bố nằm trong tương lai
+        Instant now = Instant.now();
+        for (Book b : bookRepository.findAll()) {
+            assertThat(b.getLatestChapterAt()).isNotNull();
+            assertThat(b.getLatestChapterAt()).isBeforeOrEqualTo(now);
+        }
+
         // Run 2: idempotent — không tạo trùng, không ghi đè
         SeedResult second = seedService.seedDemo(contentDir);
         assertThat(second.categoriesCreated()).isZero();
@@ -57,5 +71,38 @@ class ContentSeedIntegrationTest {
         userRepository.saveAndFlush(new User(null, "reader@library.test", passwordEncoder.encode("ReaderPass123!"), "Reader", UserRole.READER));
         assertThatThrownBy(() -> seedService.createAdmin("reader@library.test", "NewPass123!", "Hack"))
             .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void shouldRejectBooksWithBlankTitleOrMissingLanguage(@TempDir Path tempDir) throws Exception {
+        Path sourceDir = Path.of("../content").toAbsolutePath().normalize();
+        Files.createDirectories(tempDir.resolve("demo"));
+        Files.createDirectories(tempDir.resolve("system"));
+        Files.copy(sourceDir.resolve("categories.json"), tempDir.resolve("categories.json"));
+        Files.copy(sourceDir.resolve("demo/chapters.json"), tempDir.resolve("demo/chapters.json"));
+        Files.copy(sourceDir.resolve("system/pages-and-copy.json"), tempDir.resolve("system/pages-and-copy.json"));
+        Files.copy(sourceDir.resolve("rights-register.json"), tempDir.resolve("rights-register.json"));
+
+        String badBooks = """
+            [
+              {
+                "demo_code": "D01",
+                "title": "   ",
+                "slug": "vuon-chu",
+                "author_name": "Minh An",
+                "categories": ["tieu-thuyet"],
+                "description": "Mô tả",
+                "reading_status": "completed",
+                "publish_status": "published",
+                "is_featured": true
+              }
+            ]
+            """;
+        Files.writeString(tempDir.resolve("demo/books.json"), badBooks, StandardCharsets.UTF_8);
+
+        assertThatThrownBy(() -> validationService.validateAll(tempDir))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("DV-03")
+            .hasMessageContaining("DV-08");
     }
 }

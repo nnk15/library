@@ -22,14 +22,21 @@ export interface ApiErrorPayload {
 }
 
 export class ApiClientError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly fields?: Record<string, string[]>;
+
   constructor(
-    public readonly status: number,
-    public readonly code: string,
+    status: number,
+    code: string,
     message: string,
-    public readonly fields?: Record<string, string[]>,
+    fields?: Record<string, string[]>,
   ) {
     super(message);
     this.name = 'ApiClientError';
+    this.status = status;
+    this.code = code;
+    this.fields = fields;
   }
 }
 
@@ -48,9 +55,12 @@ export async function apiFetch<T>(
     return { data: undefined as T };
   }
 
-  const json = await res.json().catch(() => null);
+  const json: unknown = await res.json().catch(() => null);
   if (!res.ok) {
-    const err = (json as ApiErrorPayload | null)?.error;
+    const err =
+      json && typeof json === 'object' && 'error' in json
+        ? (json as ApiErrorPayload).error
+        : null;
     throw new ApiClientError(
       res.status,
       err?.code ?? 'INTERNAL_ERROR',
@@ -58,5 +68,14 @@ export async function apiFetch<T>(
       err?.fields,
     );
   }
+
+  if (!json || typeof json !== 'object' || !('data' in json)) {
+    throw new ApiClientError(
+      res.status,
+      'INVALID_RESPONSE',
+      'Phản hồi từ máy chủ không đúng định dạng JSON hợp lệ.',
+    );
+  }
+
   return json as ApiSuccess<T>;
 }

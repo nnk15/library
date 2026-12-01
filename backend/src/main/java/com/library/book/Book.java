@@ -105,6 +105,9 @@ public class Book {
     @PrePersist
     void onCreate() {
         if (this.id == null) this.id = UUID.randomUUID();
+        if (this.slug == null || this.slug.isBlank()) {
+            throw new IllegalStateException("Book slug must not be blank");
+        }
         if (this.authorName == null || this.authorName.isBlank()) this.authorName = "Khuyết danh";
         refreshSearchText();
         Instant now = Instant.now();
@@ -114,6 +117,9 @@ public class Book {
 
     @PreUpdate
     void onUpdate() {
+        if (this.slug == null || this.slug.isBlank()) {
+            throw new IllegalStateException("Book slug must not be blank");
+        }
         if (this.authorName == null || this.authorName.isBlank()) this.authorName = "Khuyết danh";
         refreshSearchText();
         this.updatedAt = Instant.now();

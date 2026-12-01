@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-library}
       POSTGRES_USER: ${POSTGRES_USER:-library_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_only}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-library_local_dev_pw}
       TZ: UTC
     ports:
       - "${POSTGRES_PORT:-5433}:5432"
