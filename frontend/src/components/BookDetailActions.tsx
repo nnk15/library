@@ -14,6 +14,7 @@ import {
 } from '@/lib/account-client';
 import { ApiClientError } from '@/lib/api-client';
 import { getSessionState } from '@/lib/auth-client';
+import { planResumeNavigation, saveResumeNotice } from '@/lib/resume-notice';
 import styles from './AdminShell.module.css';
 
 interface BookDetailActionsProps {
@@ -92,10 +93,17 @@ export function BookDetailActions({
     try {
       const fresh = await resolveResumeReading(bookId);
       setResume(fresh);
-      if (fresh.status === 'READY') {
-        router.push(fresh.redirectUrl);
-      } else if (fresh.message) {
-        setNotice(fresh.message);
+      const plan = planResumeNavigation(fresh, `/books/${bookSlug}`, {
+        chapterUnavailable: copy.ui_copy.exceptions['EX-12'],
+        bookUnavailable: copy.ui_copy.exceptions['EX-11'],
+      });
+      if (plan.action === 'navigate' && plan.url) {
+        if (plan.notice) {
+          saveResumeNotice(plan.notice, plan.url);
+        }
+        router.push(plan.url);
+      } else if (plan.notice) {
+        setNotice(plan.notice);
       }
     } catch {
       setError('Không thể tải tiến độ đọc lúc này.');

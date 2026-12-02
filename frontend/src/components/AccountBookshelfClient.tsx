@@ -12,6 +12,7 @@ import {
   type BookmarkItemDto,
 } from '@/lib/account-client';
 import { ApiClientError, type PaginationMeta } from '@/lib/api-client';
+import { planResumeNavigation, saveResumeNotice } from '@/lib/resume-notice';
 import { AccountShell } from './AccountShell';
 import { BookCover } from './BookCover';
 import bookStyles from './AdminBook.module.css';
@@ -69,15 +70,19 @@ export function AccountBookshelfClient() {
     setError(null);
     try {
       const res = await resolveResumeReading(item.bookId);
-      if (res.status === 'READY') {
-        router.push(res.redirectUrl);
-      } else if (res.status === 'NOT_STARTED') {
-        router.push(res.redirectUrl);
-      } else {
-        setNotice(res.message || copy.ui_copy.exceptions['EX-12']);
-        if (res.status === 'CHAPTER_UNAVAILABLE') {
-          router.push(res.redirectUrl);
+      const plan = planResumeNavigation(res, '/account/bookshelf', {
+        chapterUnavailable: copy.ui_copy.exceptions['EX-12'],
+        bookUnavailable: copy.ui_copy.exceptions['EX-11'],
+      });
+      if (plan.action === 'navigate' && plan.url) {
+        if (plan.notice) {
+          saveResumeNotice(plan.notice, plan.url);
         }
+        router.push(plan.url);
+        return;
+      }
+      if (plan.notice) {
+        setNotice(plan.notice);
       }
     } catch {
       setError('Không thể kiểm tra tiến độ đọc lúc này.');

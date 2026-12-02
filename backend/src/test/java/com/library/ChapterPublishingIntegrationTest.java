@@ -255,6 +255,58 @@ class ChapterPublishingIntegrationTest {
         assertThat(preservedHistory.getLastChapterId()).isNull();
     }
 
+    @Test
+    void shouldEnforceMaxChapterNumberAndReorderAtCeilingWithoutOverflow() throws Exception {
+        AuthSession admin = createAndLogin("admin-ch-max@library.test", UserRole.ADMIN);
+
+        Category cat = categoryRepository.save(new Category(null, "Truyện ngắn Max", "truyen-ngan-max", null));
+        Book book = new Book(null, "Sách Max Chapter", "sach-max-chapter", "Tác giả", BookLanguage.VI, "Mô tả");
+        book.setCategories(Set.of(cat));
+        UUID bookId = bookRepository.saveAndFlush(book).getId();
+
+        // 1. Creating chapter with Integer.MAX_VALUE (2147483647) MUST fail 422 (matching frontend schema ceiling)
+        HttpResponse<String> createMaxInt = sendJson("POST", "/api/v1/admin/books/" + bookId + "/chapters",
+            Map.of("chapterNumber", Integer.MAX_VALUE, "title", "Quá trần", "content", "Nội dung"),
+            admin.cookieHeader(), admin.csrfToken());
+        assertThat(createMaxInt.statusCode()).isEqualTo(422);
+
+        // 2. Creating chapters at 1 and 2147483646 (Integer.MAX_VALUE - 1) succeeds
+        HttpResponse<String> ch1Res = sendJson("POST", "/api/v1/admin/books/" + bookId + "/chapters",
+            Map.of("chapterNumber", 1, "title", "Chương đầu", "content", "Nội dung 1"),
+            admin.cookieHeader(), admin.csrfToken());
+        assertThat(ch1Res.statusCode()).isEqualTo(201);
+        UUID ch1Id = UUID.fromString(json(ch1Res).path("data").path("id").asString());
+
+        HttpResponse<String> chMaxRes = sendJson("POST", "/api/v1/admin/books/" + bookId + "/chapters",
+            Map.of("chapterNumber", Integer.MAX_VALUE - 1, "title", "Chương cuối trần", "content", "Nội dung cuối"),
+            admin.cookieHeader(), admin.csrfToken());
+        assertThat(chMaxRes.statusCode()).isEqualTo(201);
+        UUID chMaxId = UUID.fromString(json(chMaxRes).path("data").path("id").asString());
+
+        // 3. Patching chapterNumber to Integer.MAX_VALUE MUST fail 422
+        HttpResponse<String> patchMaxInt = sendJson("PATCH", "/api/v1/admin/books/" + bookId + "/chapters/" + ch1Id,
+            Map.of("chapterNumber", Integer.MAX_VALUE),
+            admin.cookieHeader(), admin.csrfToken());
+        assertThat(patchMaxInt.statusCode()).isEqualTo(422);
+
+        // 4. Auto-increment when max == 2147483646 MUST fail 422 instead of creating 2147483647
+        HttpResponse<String> autoNextRes = sendJson("POST", "/api/v1/admin/books/" + bookId + "/chapters",
+            Map.of("title", "Vượt trần auto", "content", "Nội dung"),
+            admin.cookieHeader(), admin.csrfToken());
+        assertThat(autoNextRes.statusCode()).isEqualTo(422);
+
+        // 5. Reordering chapter at 2147483646 UP succeeds cleanly via lightweight slot query using temp slot 2147483647!
+        HttpResponse<String> reorderRes = sendJson("POST", "/api/v1/admin/books/" + bookId + "/chapters/" + chMaxId + "/reorder",
+            Map.of("direction", "up"),
+            admin.cookieHeader(), admin.csrfToken());
+        assertThat(reorderRes.statusCode()).isEqualTo(200);
+        JsonNode list = json(reorderRes).path("data");
+        assertThat(list.get(0).path("id").asString()).isEqualTo(chMaxId.toString());
+        assertThat(list.get(0).path("chapterNumber").asInt()).isEqualTo(1);
+        assertThat(list.get(1).path("id").asString()).isEqualTo(ch1Id.toString());
+        assertThat(list.get(1).path("chapterNumber").asInt()).isEqualTo(Integer.MAX_VALUE - 1);
+    }
+
     private AuthSession createAndLogin(String email, UserRole role) throws Exception {
         userRepository.save(new User(
             null, email, passwordEncoder.encode("StrongPass#2026!"), "User " + role.name(), role

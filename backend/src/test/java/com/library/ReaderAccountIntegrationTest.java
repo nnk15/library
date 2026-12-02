@@ -17,9 +17,14 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -194,6 +199,54 @@ class ReaderAccountIntegrationTest {
         AuthSession relogin = login(readerEmail, "NewStrong#2026!", false);
         assertThat(sendJson("GET", "/api/v1/account/profile", null, relogin.cookieHeader(), null).statusCode())
             .isEqualTo(200);
+    }
+
+    @Test
+    void shouldRejectSecondConcurrentPasswordChangeWithSameCurrentPassword() throws Exception {
+        String email = "race-reader@library.test";
+        String initialPw = "InitialRace#2026!";
+        String pwA = "WinnerPassA#2026!";
+        String pwB = "WinnerPassB#2026!";
+        userRepository.save(new User(null, email, passwordEncoder.encode(initialPw), "Race Reader", UserRole.READER));
+
+        AuthSession s1 = login(email, initialPw, false);
+        AuthSession s2 = login(email, initialPw, false);
+
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            Future<Integer> f1 = pool.submit(() -> {
+                ready.countDown();
+                start.await();
+                return sendJson("POST", "/api/v1/account/password",
+                    Map.of("currentPassword", initialPw, "newPassword", pwA),
+                    s1.cookieHeader(), s1.csrfToken()).statusCode();
+            });
+            Future<Integer> f2 = pool.submit(() -> {
+                ready.countDown();
+                start.await();
+                return sendJson("POST", "/api/v1/account/password",
+                    Map.of("currentPassword", initialPw, "newPassword", pwB),
+                    s2.cookieHeader(), s2.csrfToken()).statusCode();
+            });
+            ready.await();
+            start.countDown();
+
+            int code1 = f1.get();
+            int code2 = f2.get();
+            assertThat(List.of(code1, code2)).containsExactlyInAnyOrder(204, 401);
+
+            String winningPw = (code1 == 204) ? pwA : pwB;
+            String losingPw = (code1 == 204) ? pwB : pwA;
+
+            User updated = userRepository.findByEmail(email).orElseThrow();
+            assertThat(passwordEncoder.matches(winningPw, updated.getPasswordHash())).isTrue();
+            assertThat(passwordEncoder.matches(losingPw, updated.getPasswordHash())).isFalse();
+            assertThat(updated.getAuthRevision()).isEqualTo(1L);
+        } finally {
+            pool.shutdownNow();
+        }
     }
 
     private AuthSession login(String email, String password, boolean adminOnly) throws Exception {

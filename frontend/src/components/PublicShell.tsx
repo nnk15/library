@@ -1,6 +1,7 @@
 import { BookOpen, Clock, FolderTree, Home, Search, Star } from 'lucide-react';
 import Link from 'next/link';
 import { HeaderAuthBar } from './HeaderAuthBar';
+import { ResumeNoticeBanner } from './ResumeNoticeBanner';
 import { ThemeToggle } from './ThemeToggle';
 import styles from './PublicShell.module.css';
 
@@ -72,7 +73,10 @@ export function PublicShell({ children }: PublicShellProps) {
         </div>
       </header>
 
-      <main className={`container ${styles.main}`}>{children}</main>
+      <main className={`container ${styles.main}`}>
+        <ResumeNoticeBanner />
+        {children}
+      </main>
 
       <footer className={styles.footer}>
         <div className="container">

@@ -32,6 +32,9 @@ paths:
         - name: page
           in: query
           schema: { type: integer, minimum: 1, maximum: 10000, default: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 24, default: 12 }
       responses:
         "200":
           description: Danh sách sách phân trang
@@ -39,6 +42,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/PaginatedBooks" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Error" }
 
   /books/{bookSlug}:
     get:
@@ -72,6 +76,9 @@ paths:
         - name: page
           in: query
           schema: { type: integer, minimum: 1, maximum: 10000, default: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
       responses:
         "200":
           description: Danh sách chương công khai phân trang
@@ -85,6 +92,7 @@ paths:
                     items: { $ref: "#/components/schemas/PublicChapterItemDto" }
                   pagination: { $ref: "#/components/schemas/Pagination" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Error" }
 
   /books/{bookSlug}/chapters/{chapterSlug}:
     get:
@@ -137,6 +145,8 @@ paths:
     post:
       tags: [Auth]
       summary: Đăng ký tài khoản độc giả mới (role cố định reader, mật khẩu 8–128 ký tự)
+      security:
+        - csrfToken: []
       requestBody:
         required: true
         content:
@@ -158,6 +168,8 @@ paths:
     post:
       tags: [Auth]
       summary: Đăng nhập chung (Reader & Admin)
+      security:
+        - csrfToken: []
       requestBody:
         required: true
         content:
@@ -173,6 +185,8 @@ paths:
     post:
       tags: [Auth]
       summary: Cổng đăng nhập riêng cho Admin (từ chối Reader)
+      security:
+        - csrfToken: []
       requestBody:
         required: true
         content:
@@ -187,6 +201,9 @@ paths:
     post:
       tags: [Auth]
       summary: Đăng xuất & hủy phiên hiện tại
+      security:
+        - sessionCookie: []
+          csrfToken: []
       responses:
         "204": { description: Đăng xuất thành công }
 
@@ -194,6 +211,8 @@ paths:
     get:
       tags: [Auth]
       summary: Lấy thông tin phiên hiện tại (no-store)
+      security:
+        - sessionCookie: []
       responses:
         "200": { description: User DTO hiện tại }
         "401": { $ref: "#/components/responses/Error" }
@@ -202,27 +221,36 @@ paths:
     get:
       tags: [Reader]
       summary: Xem hồ sơ Reader
+      security:
+        - sessionCookie: []
       responses:
         "200": { description: Hồ sơ Reader }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
     patch:
       tags: [Reader]
       summary: Cập nhật tên hiển thị Reader
+      security:
+        - sessionCookie: []
+          csrfToken: []
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [displayName]
-              properties:
-                displayName: { type: string, minLength: 1, maxLength: 100 }
+            schema: { $ref: "#/components/schemas/UpdateProfileRequest" }
       responses:
         "200": { description: Đã cập nhật }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
 
   /account/password:
     post:
       tags: [Reader]
       summary: Đổi mật khẩu Reader & thu hồi toàn bộ phiên cũ (BR-14)
+      security:
+        - sessionCookie: []
+          csrfToken: []
       requestBody:
         required: true
         content:
@@ -231,16 +259,23 @@ paths:
       responses:
         "204": { description: Đổi mật khẩu thành công, đã thu hồi phiên }
         "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
         "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
 
   /account/bookmarks:
     get:
       tags: [Reader]
       summary: Danh sách tủ sách cá nhân (12/trang)
+      security:
+        - sessionCookie: []
       parameters:
         - name: page
           in: query
           schema: { type: integer, minimum: 1, maximum: 10000, default: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 12 }
       responses:
         "200":
           description: Danh sách bookmark phân trang
@@ -255,9 +290,13 @@ paths:
                   pagination: { $ref: "#/components/schemas/Pagination" }
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
     post:
       tags: [Reader]
       summary: Lưu sách vào tủ cá nhân (idempotent, chống trùng BR-04)
+      security:
+        - sessionCookie: []
+          csrfToken: []
       requestBody:
         required: true
         content:
@@ -290,6 +329,8 @@ paths:
     get:
       tags: [Reader]
       summary: Kiểm tra trạng thái đã lưu Bookmark cho một cuốn sách
+      security:
+        - sessionCookie: []
       parameters:
         - name: bookId
           in: path
@@ -309,6 +350,9 @@ paths:
     delete:
       tags: [Reader]
       summary: Bỏ lưu sách khỏi tủ cá nhân
+      security:
+        - sessionCookie: []
+          csrfToken: []
       parameters:
         - name: bookId
           in: path
@@ -316,15 +360,22 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         "204": { description: Đã bỏ lưu }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
 
   /account/history:
     get:
       tags: [Reader]
       summary: Danh sách lịch sử đọc cá nhân (12/trang)
+      security:
+        - sessionCookie: []
       parameters:
         - name: page
           in: query
           schema: { type: integer, minimum: 1, maximum: 10000, default: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 12 }
       responses:
         "200":
           description: Lịch sử đọc gần nhất phân trang
@@ -337,11 +388,17 @@ paths:
                     type: array
                     items: { $ref: "#/components/schemas/HistoryItemDto" }
                   pagination: { $ref: "#/components/schemas/Pagination" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
 
   /account/history/{bookId}:
     put:
       tags: [Reader]
       summary: Upsert chương truy cập gần nhất của sách (BR-12, rate limit 60/phút)
+      security:
+        - sessionCookie: []
+          csrfToken: []
       parameters:
         - name: bookId
           in: path
@@ -365,11 +422,16 @@ paths:
                 type: object
                 properties:
                   data: { $ref: "#/components/schemas/HistoryItemDto" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/NotFound" }
         "429": { $ref: "#/components/responses/Error" }
     delete:
       tags: [Reader]
       summary: Xóa lịch sử đọc của một cuốn sách (không xóa bookmark)
+      security:
+        - sessionCookie: []
+          csrfToken: []
       parameters:
         - name: bookId
           in: path
@@ -377,11 +439,15 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         "204": { description: Đã xóa lịch sử }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
 
   /account/history/{bookId}/resume:
     get:
       tags: [Reader]
       summary: Kiểm tra và trả đích điều hướng Đọc tiếp (BR-22)
+      security:
+        - sessionCookie: []
       parameters:
         - name: bookId
           in: path
@@ -396,12 +462,16 @@ paths:
                 type: object
                 properties:
                   data: { $ref: "#/components/schemas/ResumeReadingDto" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/NotFound" }
 
   /admin/dashboard:
     get:
       tags: [Admin]
       summary: Thống kê tổng quan (số sách theo trạng thái, tổng thể loại, tổng chương, tổng độc giả)
+      security:
+        - sessionCookie: []
       responses:
         "200":
           description: Dashboard DTO
@@ -418,18 +488,36 @@ paths:
     get:
       tags: [Admin]
       summary: Xem hồ sơ Admin
+      security:
+        - sessionCookie: []
       responses:
         "200": { description: Hồ sơ Admin }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
     patch:
       tags: [Admin]
       summary: Sửa tên hiển thị Admin
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateProfileRequest" }
       responses:
         "200": { description: Đã cập nhật }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
 
   /admin/password:
     post:
       tags: [Admin]
       summary: Đổi mật khẩu Admin & thu hồi phiên cũ
+      security:
+        - sessionCookie: []
+          csrfToken: []
       requestBody:
         required: true
         content:
@@ -437,11 +525,17 @@ paths:
             schema: { $ref: "#/components/schemas/ChangePasswordRequest" }
       responses:
         "204": { description: Đổi mật khẩu thành công }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
 
   /admin/categories:
     get:
       tags: [Admin]
       summary: Danh sách thể loại quản trị (kèm tổng số sách liên kết)
+      security:
+        - sessionCookie: []
       responses:
         "200":
           description: Danh sách thể loại quản trị
@@ -458,6 +552,9 @@ paths:
     post:
       tags: [Admin]
       summary: Tạo thể loại mới (tự sinh slug kèm hậu tố nếu để trống)
+      security:
+        - sessionCookie: []
+          csrfToken: []
       requestBody:
         required: true
         content:
@@ -481,6 +578,8 @@ paths:
     get:
       tags: [Admin]
       summary: Chi tiết thể loại quản trị
+      security:
+        - sessionCookie: []
       parameters:
         - name: id
           in: path
@@ -503,6 +602,9 @@ paths:
       summary: >
         Cập nhật một phần thể loại (trường bỏ qua được giữ nguyên;
         gửi description rỗng/null sẽ xóa mô tả; bỏ qua hoặc gửi slug rỗng sẽ giữ slug cũ)
+      security:
+        - sessionCookie: []
+          csrfToken: []
       parameters:
         - name: id
           in: path
@@ -530,6 +632,9 @@ paths:
     delete:
       tags: [Admin]
       summary: Xóa thể loại (409 CATEGORY_IN_USE nếu đang có sách liên kết — BR-15)
+      security:
+        - sessionCookie: []
+          csrfToken: []
       parameters:
         - name: id
           in: path
@@ -546,6 +651,8 @@ paths:
     get:
       tags: [Admin]
       summary: Danh sách sách quản trị (lọc kết hợp q, category, publishStatus, readingStatus, featured)
+      security:
+        - sessionCookie: []
       parameters:
         - name: q
           in: query
@@ -588,6 +695,9 @@ paths:
     post:
       tags: [Admin]
       summary: Tạo sách mới (mặc định publishStatus = draft theo BR-07; tự sinh slug kèm hậu tố nếu để trống)
+      security:
+        - sessionCookie: []
+          csrfToken: []
       requestBody:
         required: true
         content:
@@ -611,6 +721,8 @@ paths:
     get:
       tags: [Admin]
       summary: Chi tiết sách quản trị
+      security:
+        - sessionCookie: []
       parameters:
         - name: id
           in: path
@@ -634,6 +746,9 @@ paths:
         Cập nhật một phần metadata sách (partial PATCH: mọi trường bị bỏ qua giữ nguyên;
         không thay đổi publishStatus hoặc latestChapterAt; bỏ qua hoặc gửi slug rỗng giữ nguyên slug cũ;
         gửi authorName rỗng/null đặt lại "Khuyết danh" theo BR-06; gửi sourceNote/licenseInfo rỗng/null sẽ xóa)
+      security:
+        - sessionCookie: []
+          csrfToken: []
       parameters:
         - name: id
           in: path
@@ -661,6 +776,9 @@ paths:
     delete:
       tags: [Admin]
       summary: Xóa cứng sách (cascade chương, thể loại liên kết, bookmark, lịch sử — BR-16; xóa ảnh bìa sau khi commit)
+      security:
+        - sessionCookie: []
+          csrfToken: []
       parameters:
         - name: id
           in: path
@@ -676,6 +794,9 @@ paths:
     patch:
       tags: [Admin]
       summary: Đổi trạng thái xuất bản sách (kiểm tra BR-23 — công bố yêu cầu >= 1 chương published)
+      security:
+        - sessionCookie: []
+          csrfToken: []
       parameters:
         - name: id
           in: path
@@ -706,6 +827,9 @@ paths:
       summary: >
         Cập nhật ảnh bìa (multipart file JPEG/PNG/WebP <= 2 MiB & <= 12 MP giải mã + re-encode JPEG/PNG,
         rate limit 10/phút; HOẶC JSON HTTPS URL hiển thị trực tiếp phía client, không server-fetch)
+      security:
+        - sessionCookie: []
+          csrfToken: []
       parameters:
         - name: id
           in: path
@@ -745,6 +869,9 @@ paths:
     delete:
       tags: [Admin]
       summary: Xóa ảnh bìa (quay về Fallback Cover 2:3; xóa tệp lưu trữ sau commit)
+      security:
+        - sessionCookie: []
+          csrfToken: []
       parameters:
         - name: id
           in: path
@@ -779,6 +906,8 @@ paths:
     get:
       tags: [Admin]
       summary: Danh sách chương của sách (sắp xếp theo chapterNumber ASC, không trả nội dung)
+      security:
+        - sessionCookie: []
       parameters:
         - name: id
           in: path
@@ -801,6 +930,9 @@ paths:
     post:
       tags: [Admin]
       summary: Tạo chương mới (mặc định Draft, Plain text UTF-8 NFC/LF <= 512 KiB; không đổi latestChapterAt — BR-19)
+      security:
+        - sessionCookie: []
+          csrfToken: []
       parameters:
         - name: id
           in: path
@@ -830,6 +962,8 @@ paths:
     get:
       tags: [Admin]
       summary: Chi tiết chương quản trị (bao gồm Plain text content)
+      security:
+        - sessionCookie: []
       parameters:
         - name: id
           in: path
@@ -854,6 +988,9 @@ paths:
     patch:
       tags: [Admin]
       summary: Cập nhật một phần chương (partial PATCH; giữ nguyên chapterSlug, firstPublishedAt và book.latestChapterAt)
+      security:
+        - sessionCookie: []
+          csrfToken: []
       parameters:
         - name: id
           in: path
@@ -885,6 +1022,9 @@ paths:
     delete:
       tags: [Admin]
       summary: Xóa chương (SET NULL reading_histories.last_chapter_id theo BR-22 & tự Hidden sách nếu mất chương công bố cuối theo BR-23)
+      security:
+        - sessionCookie: []
+          csrfToken: []
       parameters:
         - name: id
           in: path
@@ -904,6 +1044,9 @@ paths:
     patch:
       tags: [Admin]
       summary: Đổi trạng thái xuất bản chương (khóa Book PESSIMISTIC_WRITE, cập nhật latestChapterAt BR-19 & tự Hidden sách BR-23)
+      security:
+        - sessionCookie: []
+          csrfToken: []
       parameters:
         - name: id
           in: path
@@ -936,6 +1079,9 @@ paths:
     post:
       tags: [Admin]
       summary: Đổi thứ tự chương lên/xuống (direction up|down trong transaction 3 bước, giữ nguyên id & chapterSlug)
+      security:
+        - sessionCookie: []
+          csrfToken: []
       parameters:
         - name: id
           in: path
@@ -974,6 +1120,8 @@ paths:
     get:
       tags: [Admin]
       summary: Danh sách tài khoản độc giả (chỉ Reader, hỗ trợ tìm theo tên/email & lọc trạng thái)
+      security:
+        - sessionCookie: []
       parameters:
         - name: q
           in: query
@@ -986,7 +1134,7 @@ paths:
           schema: { type: integer, minimum: 1, maximum: 10000, default: 1 }
         - name: pageSize
           in: query
-          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+          schema: { type: integer, minimum: 1, maximum: 50, default: 12 }
       responses:
         "200":
           description: Danh sách Reader phân trang
@@ -1007,6 +1155,9 @@ paths:
     patch:
       tags: [Admin]
       summary: Khóa / mở khóa tài khoản độc giả (khóa tăng auth_revision & thu hồi mọi phiên — BR-14; chặn tự khóa hoặc tác động Admin)
+      security:
+        - sessionCookie: []
+          csrfToken: []
       parameters:
         - name: id
           in: path
@@ -1036,7 +1187,31 @@ paths:
         "422": { $ref: "#/components/responses/Error" }
 
 components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: library_session
+      description: >
+        Cookie phiên Spring Session JDBC (HttpOnly, SameSite=Lax).
+        Trên Production HTTPS dùng tên `__Host-library_session` với cờ `Secure=true`.
+    csrfToken:
+      type: apiKey
+      in: header
+      name: X-CSRF-TOKEN
+      description: >
+        CSRF token bắt buộc cho mọi request ghi (POST/PUT/PATCH/DELETE), lấy từ `GET /api/v1/auth/csrf`
+        và cần lấy lại sau khi login/logout.
   schemas:
+    UpdateProfileRequest:
+      type: object
+      required: [displayName]
+      properties:
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Tên hiển thị người dùng (chuẩn hóa UTF-8 NFC, trim, 1–100 ký tự).
     LoginRequest:
       type: object
       required: [email, password]
@@ -1249,14 +1424,14 @@ components:
       type: object
       required: [title]
       properties:
-        chapterNumber: { type: [integer, "null"], minimum: 1 }
+        chapterNumber: { type: [integer, "null"], minimum: 1, maximum: 2147483646 }
         title: { type: string, minLength: 1, maxLength: 255 }
         chapterSlug: { type: [string, "null"], maxLength: 280, pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" }
         content: { type: [string, "null"], description: "Plain text UTF-8 NFC/LF <= 512 KiB" }
     UpdateChapterRequest:
       type: object
       properties:
-        chapterNumber: { type: integer, minimum: 1 }
+        chapterNumber: { type: integer, minimum: 1, maximum: 2147483646 }
         title: { type: string, minLength: 1, maxLength: 255 }
         content: { type: string, description: "Plain text UTF-8 NFC/LF <= 512 KiB" }
     PublicBookSummaryDto:

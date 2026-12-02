@@ -42,6 +42,7 @@ public class ChapterService {
     public static final int MAX_TITLE_LENGTH = 255;
     public static final int MAX_SLUG_LENGTH = 280;
     public static final int MAX_CONTENT_BYTES = 512 * 1024; // 512 KiB
+    public static final int MAX_CHAPTER_NUMBER = Integer.MAX_VALUE - 1; // Reserve MAX_VALUE for 3-step reorder temp slot
     private static final Pattern VALID_SLUG = Pattern.compile("^[a-z0-9]+(?:-[a-z0-9]+)*$");
 
     private final BookRepository bookRepository;
@@ -94,16 +95,16 @@ public class ChapterService {
         int chapterNumber;
         if (request.chapterNumber() == null) {
             int maxNum = chapterRepository.findMaxChapterNumber(bookId);
-            if (maxNum == Integer.MAX_VALUE) {
-                errors.put("chapterNumber", List.of("Số thứ tự chương đã đạt giới hạn tối đa."));
+            if (maxNum >= MAX_CHAPTER_NUMBER) {
+                errors.put("chapterNumber", List.of("Số thứ tự chương đã đạt giới hạn tối đa (" + MAX_CHAPTER_NUMBER + ")."));
                 chapterNumber = 1;
             } else {
                 chapterNumber = maxNum + 1;
             }
         } else {
             chapterNumber = request.chapterNumber();
-            if (chapterNumber <= 0) {
-                errors.put("chapterNumber", List.of("Số thứ tự chương phải là số nguyên dương lớn hơn 0."));
+            if (chapterNumber <= 0 || chapterNumber > MAX_CHAPTER_NUMBER) {
+                errors.put("chapterNumber", List.of("Số thứ tự chương phải nằm trong khoảng 1 đến " + MAX_CHAPTER_NUMBER + "."));
             }
         }
 
@@ -173,8 +174,10 @@ public class ChapterService {
 
         int targetNumber = chapter.getChapterNumber();
         if (request.isChapterNumberPresent()) {
-            if (request.getChapterNumber() == null || request.getChapterNumber() <= 0) {
-                errors.put("chapterNumber", List.of("Số thứ tự chương phải là số nguyên dương lớn hơn 0."));
+            if (request.getChapterNumber() == null
+                || request.getChapterNumber() <= 0
+                || request.getChapterNumber() > MAX_CHAPTER_NUMBER) {
+                errors.put("chapterNumber", List.of("Số thứ tự chương phải nằm trong khoảng 1 đến " + MAX_CHAPTER_NUMBER + "."));
             } else {
                 targetNumber = request.getChapterNumber();
             }
@@ -301,10 +304,10 @@ public class ChapterService {
         bookRepository.findByIdForUpdate(bookId)
             .orElseThrow(this::bookNotFound);
 
-        List<Chapter> chapters = chapterRepository.findByBookIdOrderByChapterNumberAsc(bookId);
+        List<ChapterRepository.ChapterOrderSlot> slots = chapterRepository.findOrderSlotsByBookId(bookId);
         int targetIndex = -1;
-        for (int i = 0; i < chapters.size(); i++) {
-            if (chapters.get(i).getId().equals(chapterId)) {
+        for (int i = 0; i < slots.size(); i++) {
+            if (slots.get(i).getId().equals(chapterId)) {
                 targetIndex = i;
                 break;
             }
@@ -314,7 +317,7 @@ public class ChapterService {
         }
 
         int neighborIndex = dir.equals("up") ? targetIndex - 1 : targetIndex + 1;
-        if (neighborIndex < 0 || neighborIndex >= chapters.size()) {
+        if (neighborIndex < 0 || neighborIndex >= slots.size()) {
             throw new ApiException(
                 HttpStatus.UNPROCESSABLE_CONTENT,
                 "REORDER_BOUNDARY",
@@ -324,7 +327,7 @@ public class ChapterService {
             );
         }
 
-        int maxChapterNumber = chapters.get(chapters.size() - 1).getChapterNumber();
+        int maxChapterNumber = slots.get(slots.size() - 1).getChapterNumber();
         if (maxChapterNumber == Integer.MAX_VALUE) {
             throw new ApiException(
                 HttpStatus.UNPROCESSABLE_CONTENT,
@@ -333,8 +336,8 @@ public class ChapterService {
             );
         }
 
-        Chapter target = chapters.get(targetIndex);
-        Chapter neighbor = chapters.get(neighborIndex);
+        ChapterRepository.ChapterOrderSlot target = slots.get(targetIndex);
+        ChapterRepository.ChapterOrderSlot neighbor = slots.get(neighborIndex);
         int targetNum = target.getChapterNumber();
         int neighborNum = neighbor.getChapterNumber();
         int tempNum = maxChapterNumber + 1;

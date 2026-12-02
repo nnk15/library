@@ -20,6 +20,7 @@ import com.library.security.PasswordPolicyValidator;
 import com.library.security.SessionRevocationService;
 import com.library.user.User;
 import com.library.user.UserRepository;
+import com.library.user.UserStatus;
 import java.sql.Timestamp;
 import java.text.Normalizer;
 import java.time.Duration;
@@ -129,7 +130,10 @@ public class AccountService {
         User snapshot = userRepository.findById(userId)
             .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "Không tìm thấy tài khoản."));
 
-        if (!passwordEncoder.matches(request.currentPassword(), snapshot.getPasswordHash())) {
+        String verifiedHash = snapshot.getPasswordHash();
+        long verifiedRevision = snapshot.getAuthRevision();
+
+        if (!passwordEncoder.matches(request.currentPassword(), verifiedHash)) {
             throw new ApiException(
                 HttpStatus.UNAUTHORIZED,
                 "INVALID_CURRENT_PASSWORD",
@@ -155,6 +159,20 @@ public class AccountService {
         requiresNewTx.executeWithoutResult(status -> {
             User locked = userRepository.findByIdForUpdate(userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "Không tìm thấy tài khoản."));
+            if (locked.getStatus() != UserStatus.ACTIVE) {
+                throw new ApiException(
+                    HttpStatus.FORBIDDEN,
+                    "ACCOUNT_LOCKED",
+                    "Tài khoản của bạn đã bị khóa."
+                );
+            }
+            if (!locked.getPasswordHash().equals(verifiedHash) || locked.getAuthRevision() != verifiedRevision) {
+                throw new ApiException(
+                    HttpStatus.UNAUTHORIZED,
+                    "INVALID_CURRENT_PASSWORD",
+                    "Mật khẩu hiện tại không chính xác hoặc đã bị thay đổi bởi một yêu cầu khác."
+                );
+            }
             locked.setPasswordHash(newHash);
             locked.incrementAuthRevision();
             userRepository.saveAndFlush(locked);

@@ -10,28 +10,28 @@
 
 | Hạng mục | Lệnh thực thi thực tế | Kết quả | Chi tiết |
 |---|---|---|---|
-| **Backend Build & Test Suite** | `.\mvnw.cmd clean verify` (Java 21 target, Spring Boot 4.1.3, Testcontainers PostgreSQL 16) | **PASS (34/34)** | `0 Failures, 0 Errors, 0 Skipped` trên 12 test class; đóng gói sạch `library-backend-0.0.1-SNAPSHOT.jar`. |
+| **Backend Build & Test Suite** | `.\mvnw.cmd clean verify` (Java 21 target, Spring Boot 4.1.3, Testcontainers PostgreSQL 16) | **PASS (36/36)** | `0 Failures, 0 Errors, 0 Skipped` trên 12 test class (gồm test race condition đổi mật khẩu đồng thời & giới hạn/đổi thứ tự chương nhẹ không nạp `content`); đóng gói sạch `library-backend-0.0.1-SNAPSHOT.jar`. |
 | **Frontend Lint & Typecheck** | `npm run lint` & `npm run typecheck` | **PASS** | `0 ESLint warnings/errors`, `tsc --noEmit` sạch lỗi. |
-| **Frontend Unit Tests** | `npm test` (`node --test` trên 7 file test) | **PASS (31/31)** | `api-client`, `api-proxy` (bao gồm cắt stream > 3 MiB), `auth`, `category`, `book`, `chapter`, `reading-prefs`. |
+| **Frontend Unit Tests** | `npm test` (`node --test` trên 9 file test) | **PASS (36/36)** | `api-client`, `api-proxy` (gồm cắt stream > 3 MiB), `auth`, `category`, `book`, `chapter`, `reading-prefs`, `resume-notice` (`BR-22` chuyển trang giữ thông báo), `sitemap-builder` (> 600 sách & fail-loud khi backend `503`). |
 | **Frontend Production Build** | `npm run build` (Next.js 15.5.29) | **PASS (32 routes)** | Tự động chạy `sync-assets.mjs`, build đủ 32 route gồm `/robots.txt` và `/sitemap.xml` động. |
 | **CLI Content Validator** | `--spring.profiles.active=cli,local --app.command=validate-content` | **PASS** | Xác nhận `12 categories, 12 books, 36 chapters` đạt quy tắc `DV-01..14` và ràng buộc PostgreSQL. |
 | **CLI Stress Seed (`T21`)** | `ALLOW_STRESS_SEED=true` trên DB `library_stress` (`seed-demo` + `seed-stress`) | **PASS** | Flyway `V1–V4` chạy mới trong `0.263s`; nạp tổng `112 books`, `12 categories`, `533 chapters` (`stress-001` có đúng `200` chương). |
 | **Live Cross-Stack Smoke Test** | Chạy thật Spring Boot JAR (`:8080`) + `next start` (`:3000`) + PostgreSQL 16 (`:5433`) | **PASS (21/21)** | SSR `200` các trang công khai, **HTTP `404` thật** trước streaming cho sách/chương không tồn tại, `robots.txt`, `sitemap.xml` động, `noindex` trên `/books?q=...`, `/admin`, `/account/bookshelf`, và Proxy RBAC `401`. |
-| **DB Backup & Restore (`NFR-11`)** | `scripts/backup-db.ps1` → `scripts/restore-db.ps1 -TargetDatabase library_restore -RecreateDatabase` | **PASS** | Backup `38,423 bytes` (`0.79s`), Restore `pg_restore --exit-on-error` + `DELETE FROM spring_session` (`2.30s` << ngưỡng `15 phút`), khớp 100% số dòng (`12 books, 12 categories, 36 chapters, 1 user, 0 sessions`). |
+| **DB Backup & Restore (`NFR-11`)** | `scripts/backup-db.ps1` → `scripts/restore-db.ps1` (atomic `--single-transaction --exit-on-error` + chốt chặn DB không rỗng) | **PASS** | Backup `39,444 bytes` (`0.62s`), Restore nguyên khối + `DELETE FROM spring_session` + kiểm tra `$LASTEXITCODE` (`2.13s` << ngưỡng `15 phút`), khớp 100% số dòng (`12 books, 12 categories, 36 chapters, 1 user, 0 sessions`) và chặn ghi đè DB không rỗng. |
 
-### Chi tiết 12 Backend Test Classes (`34/34 PASS`)
+### Chi tiết 12 Backend Test Classes (`36/36 PASS`)
 1. `AdminCompletionIntegrationTest` (`1/1`) — Dashboard khớp DB, tìm/lọc Reader, khóa/mở khóa Reader thu hồi phiên ngay (`BR-14`), chặn tự khóa/tác động Admin, hồ sơ & đổi mật khẩu Admin.
 2. `AuthSecurityIntegrationTest` (`9/9`) — Argon2id, CSRF + session rotation, absolute/idle session, cookie flags, `Origin` check, rate limiting, `auth_revision` revocation, `BR-14` lock/password revocation.
 3. `BookMediaIntegrationTest` (`4/4`) — Book CRUD, partial PATCH, batch chapter counts, `BR-05/06/07/16/23`, upload magic bytes/12 MP/re-encode/cleanup, external HTTPS URL.
 4. `CategoryCrudIntegrationTest` (`5/5`) — Category CRUD, partial PATCH, Unicode NFC/NFD, slug collision, `BR-15` chặn xóa thể loại đang sử dụng.
-5. `ChapterPublishingIntegrationTest` (`1/1`) — Plain text NFC/LF ≤ 512 KiB, unique `chapter_number` `409`, immutable `chapter_slug`, reorder 3 bước, `BR-19` `latest_chapter_at`, `BR-22` `ON DELETE SET NULL`, `BR-23` auto-hide sách khi ẩn/xóa chương công bố cuối.
+5. `ChapterPublishingIntegrationTest` (`2/2`) — Plain text NFC/LF ≤ 512 KiB, unique `chapter_number` `409`, giới hạn trần `2.147.483.646` khớp UI, immutable `chapter_slug`, reorder 3 bước nhẹ không nạp `content`, `BR-19` `latest_chapter_at`, `BR-22` `ON DELETE SET NULL`, `BR-23` auto-hide sách khi ẩn/xóa chương công bố cuối.
 6. `ContentSeedIntegrationTest` (`3/3`) — `validate-content`, `seed-demo` idempotent, `create-admin` (email `@Email`, mật khẩu yếu, chống leo thang Reader).
 7. `LibraryBackendApplicationTests` (`1/1`) — Boot context + `/actuator/health`.
 8. `CloudinaryCoverStorageTest` (`1/1`) — Ký `invalidate=true` và retry 3 lần khi xóa ảnh trên Cloudinary gặp lỗi tạm thời.
 9. `CoverImageProcessorTest` (`5/5`) — Magic bytes, giới hạn 2 MiB & 12 MP, xoay ảnh EXIF Orientation `1..8`, loại bỏ EXIF/payload.
 10. `PersistenceFoundationTest` (`2/2`) — Flyway `V1–V4`, JPA `ddl-auto: validate`, ràng buộc `CHECK`/`UNIQUE`/composite FK PostgreSQL 16.
 11. `PublicLibraryIntegrationTest` (`1/1`) — Tìm không dấu `q`, lọc `category`, `sort=latest|featured`, phân trang `12`/`50`, `404` out-of-range, `BR-09/10/11/23` chặn sách/chương Draft/Hidden và điều hướng bỏ qua chương không công khai.
-12. `ReaderAccountIntegrationTest` (`1/1`) — Reader profile/password revocation, idempotent bookmark (`201→200`, `BR-04`), history unconditional upsert (`BR-12`), `BR-22` resume (`READY|NOT_STARTED|CHAPTER_UNAVAILABLE|BOOK_UNAVAILABLE`), isolation giữa 2 Reader (`BR-17`).
+12. `ReaderAccountIntegrationTest` (`2/2`) — Reader profile/password revocation + chống race condition 2 request đổi mật khẩu đồng thời, idempotent bookmark (`201→200`, `BR-04`), history unconditional upsert (`BR-12`), `BR-22` resume (`READY|NOT_STARTED|CHAPTER_UNAVAILABLE|BOOK_UNAVAILABLE`), isolation giữa 2 Reader (`BR-17`).
 
 ---
 

@@ -65,10 +65,24 @@ public interface ChapterRepository extends JpaRepository<Chapter, UUID> {
         """, nativeQuery = true)
     List<AdminChapterSummaryRow> findAdminSummariesByBookId(@Param("bookId") UUID bookId);
 
+    @Query(value = """
+        SELECT c.id AS "id",
+               c.chapter_number AS "chapterNumber"
+        FROM chapters c
+        WHERE c.book_id = :bookId
+        ORDER BY c.chapter_number ASC, c.id ASC
+        """, nativeQuery = true)
+    List<ChapterOrderSlot> findOrderSlotsByBookId(@Param("bookId") UUID bookId);
+
     interface BookChapterCountRow {
         UUID getBookId();
         long getTotalCount();
         long getPublishedCount();
+    }
+
+    interface ChapterOrderSlot {
+        UUID getId();
+        int getChapterNumber();
     }
 
     interface AdminChapterSummaryRow {

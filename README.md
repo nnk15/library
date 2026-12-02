@@ -13,7 +13,7 @@ Dự án học tập và xây dựng Portfolio **phi thương mại**, hoàn thi
 - **Database & Migration:** PostgreSQL 16 + Flyway (`V1–V4`, `ddl-auto: validate`) + Spring Data JPA / JdbcTemplate
 - **Auth & Bảo mật:** Spring Security 7 + Spring Session JDBC + Argon2id + CSRF + Origin check + `auth_revision` session revocation + DB Rate Limiting (`HMAC-SHA256`)
 - **Upload ảnh:** Java ImageIO + TwelveMonkeys (magic bytes, ≤ 2 MiB, ≤ 12 MP, xoay EXIF Orientation `1..8`, re-encode sạch JPEG/PNG) + Local / Cloudinary Storage Adapter
-- **Kiểm thử:** JUnit 5, MockMvc, Testcontainers (PostgreSQL 16 thật — 34 test), Node test runner (`node --test` — 31 test)
+- **Kiểm thử:** JUnit 5, MockMvc, Testcontainers (PostgreSQL 16 thật — 36 test), Node test runner (`node --test` — 36 test)
 
 ## Hồ sơ tài liệu quy trình
 - **Bước 1 — SRS (v1.2):** [docs/01-research-and-discovery-srs.md](docs/01-research-and-discovery-srs.md)
@@ -96,11 +96,11 @@ Sau khi cả 2 đã khởi động, mở trình duyệt tại:
 
 ## Kiểm thử tự động
 ```powershell
-# Backend (34 test tích hợp & đơn vị trên PostgreSQL 16 Testcontainers)
+# Backend (36 test tích hợp & đơn vị trên PostgreSQL 16 Testcontainers)
 cd backend
 .\mvnw.cmd clean verify
 
-# Frontend (ESLint, TypeScript, 31 unit test, Production Build 32 routes)
+# Frontend (ESLint, TypeScript, 36 unit test, Production Build 32 routes)
 cd frontend
 npm run lint
 npm run typecheck
@@ -119,7 +119,7 @@ Luôn sao lưu trước mỗi lần chạy migration mới hoặc triển khai l
 # 2. Kiểm thử phục hồi an toàn vào DB phụ `library_restore` (tự động chạy DELETE FROM spring_session)
 .\scripts\restore-db.ps1 -BackupPath "backups\library-YYYYMMDD-HHMMSS.dump" -TargetDatabase "library_restore" -RecreateDatabase
 ```
-Với PostgreSQL từ xa (như **Neon**), truyền `-ConnectionUrl $env:PG_BACKUP_URL` (hoặc `$env:PG_RESTORE_URL`) bằng kết nối trực tiếp (không pooler). Chiến lược rollback schema/dữ liệu khi migration có sự cố là khôi phục từ bản `.dump` ngay trước thời điểm deploy và thu hồi toàn bộ `spring_session`.
+Với PostgreSQL từ xa (như **Neon**), hãy tạo sẵn một **database mới hoàn toàn trống**, truyền `-ConnectionUrl $env:PG_RESTORE_URL` (dùng kết nối trực tiếp, không pooler). Script chạy `pg_restore --single-transaction --exit-on-error` (tự rollback nếu có lỗi), thu hồi toàn bộ `spring_session`, kiểm tra nghiêm ngặt mã thoát và số dòng rồi mới chuyển `SPRING_DATASOURCE_URL` của ứng dụng sang DB đã xác minh. Script từ chối ghi đè trực tiếp lên DB đã có bảng để tránh trạng thái phục hồi dở dang.
 
 ---
 

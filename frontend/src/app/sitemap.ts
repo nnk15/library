@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { fetchBackendServer } from '@/lib/server-api';
 import type { PublicBookSummaryDto } from '@/lib/public-types';
+import { buildSitemapEntries } from '@/lib/sitemap-builder';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,40 +20,23 @@ function getSiteOrigin(): string {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = getSiteOrigin();
 
-  const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${origin}/`, changeFrequency: 'daily', priority: 1.0 },
-    { url: `${origin}/books`, changeFrequency: 'daily', priority: 0.9 },
-    { url: `${origin}/about`, changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${origin}/terms`, changeFrequency: 'monthly', priority: 0.3 },
-    { url: `${origin}/privacy`, changeFrequency: 'monthly', priority: 0.3 },
-    { url: `${origin}/credits`, changeFrequency: 'monthly', priority: 0.4 },
-  ];
-
-  const bookEntries: MetadataRoute.Sitemap = [];
-  const MAX_PAGES = 50;
-
-  for (let page = 1; page <= MAX_PAGES; page += 1) {
+  return buildSitemapEntries(origin, async (page, pageSize) => {
     const res = await fetchBackendServer<PublicBookSummaryDto[]>(
-      `/api/v1/books?sort=latest&page=${page}`,
-      5_000,
+      `/api/v1/books?sort=latest&page=${page}&pageSize=${pageSize}`,
+      10_000,
     );
     if (!res.ok) {
-      break;
+      return {
+        ok: false,
+        status: res.status,
+        code: res.code,
+        message: res.message,
+      };
     }
-
-    for (const book of res.data) {
-      bookEntries.push({
-        url: `${origin}/books/${encodeURIComponent(book.slug)}`,
-        lastModified: book.latestChapterAt ? new Date(book.latestChapterAt) : undefined,
-        changeFrequency: 'weekly',
-        priority: 0.8,
-      });
-    }
-
-    if (!res.pagination?.hasNextPage) {
-      break;
-    }
-  }
-
-  return [...staticRoutes, ...bookEntries];
+    return {
+      ok: true,
+      data: res.data.map((b) => ({ slug: b.slug, latestChapterAt: b.latestChapterAt })),
+      hasNextPage: Boolean(res.pagination?.hasNextPage),
+    };
+  });
 }

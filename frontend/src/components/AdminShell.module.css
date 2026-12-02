@@ -335,6 +335,12 @@
   border: 1px solid var(--color-success);
 }
 
+.alertWarning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  border: 1px solid var(--color-warning);
+}
+
 .form {
   display: flex;
   flex-direction: column;

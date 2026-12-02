@@ -11,7 +11,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "next lint",
-    "test": "node --test src/lib/api-client.test.ts src/lib/api-proxy.test.ts src/lib/auth.test.ts src/lib/category.test.ts src/lib/book.test.ts src/lib/chapter.test.ts src/lib/reading-prefs.test.ts"
+    "test": "node --test src/lib/api-client.test.ts src/lib/api-proxy.test.ts src/lib/auth.test.ts src/lib/category.test.ts src/lib/book.test.ts src/lib/chapter.test.ts src/lib/reading-prefs.test.ts src/lib/resume-notice.test.ts src/lib/sitemap-builder.test.ts"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",

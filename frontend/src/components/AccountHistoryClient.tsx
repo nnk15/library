@@ -12,6 +12,7 @@ import {
   type HistoryItemDto,
 } from '@/lib/account-client';
 import { ApiClientError, type PaginationMeta } from '@/lib/api-client';
+import { planResumeNavigation, saveResumeNotice } from '@/lib/resume-notice';
 import { AccountShell } from './AccountShell';
 import { BookCover } from './BookCover';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -53,16 +54,20 @@ export function AccountHistoryClient() {
     setError(null);
     try {
       const res = await resolveResumeReading(item.bookId);
-      if (res.status === 'READY') {
-        router.push(res.redirectUrl);
+      const plan = planResumeNavigation(res, '/account/history', {
+        chapterUnavailable: copy.ui_copy.exceptions['EX-12'],
+        bookUnavailable: copy.ui_copy.exceptions['EX-11'],
+      });
+      if (plan.action === 'navigate' && plan.url) {
+        if (plan.notice) {
+          saveResumeNotice(plan.notice, plan.url);
+        }
+        router.push(plan.url);
         return;
       }
-      if (res.status === 'CHAPTER_UNAVAILABLE') {
-        setNotice(res.message || copy.ui_copy.exceptions['EX-12']);
-        router.push(res.redirectUrl);
-        return;
+      if (plan.notice) {
+        setNotice(plan.notice);
       }
-      setNotice(res.message || copy.ui_copy.exceptions['EX-11']);
     } catch {
       setError('Không thể kiểm tra điểm đọc tiếp lúc này.');
     }
