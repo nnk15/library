@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import copy from '@/content/pages-and-copy.json';
+import { upsertHistory } from '@/lib/account-client';
+import { getSessionState } from '@/lib/auth-client';
 import type { PublicChapterReadDto } from '@/lib/public-types';
 import {
   DEFAULT_READING_FONT_SIZE,
@@ -32,6 +34,7 @@ export function ChapterReaderClient({ chapter, onChapterOpened }: ChapterReaderC
   const router = useRouter();
   const [fontSize, setFontSize] = useState(DEFAULT_READING_FONT_SIZE);
   const [storageWarning, setStorageWarning] = useState(false);
+  const [historyWarning, setHistoryWarning] = useState(false);
 
   useEffect(() => {
     const stored = readStoredFontSize();
@@ -43,6 +46,21 @@ export function ChapterReaderClient({ chapter, onChapterOpened }: ChapterReaderC
 
   useEffect(() => {
     onChapterOpened?.(chapter.bookId, chapter.id);
+    // Architecture v1.3 §2.3 & BR-12: Record reading history client-side after SSR render (Reader only, non-blocking)
+    let active = true;
+    getSessionState()
+      .then((session) => {
+        if (!active || session.status !== 'authenticated' || session.user?.role !== 'reader') {
+          return;
+        }
+        return upsertHistory(chapter.bookId, chapter.id).catch(() => {
+          if (active) setHistoryWarning(true);
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [chapter.bookId, chapter.id, onChapterOpened]);
 
   function adjustFont(delta: number) {
@@ -174,6 +192,12 @@ export function ChapterReaderClient({ chapter, onChapterOpened }: ChapterReaderC
       {storageWarning && (
         <div role="status" className={styles.notice}>
           {copy.ui_copy.exceptions['EX-25']}
+        </div>
+      )}
+
+      {historyWarning && (
+        <div role="status" className={styles.notice}>
+          Chưa lưu được tiến độ đọc lên máy chủ — bạn vẫn có thể tiếp tục đọc bình thường.
         </div>
       )}
 

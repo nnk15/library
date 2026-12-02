@@ -1,9 +1,10 @@
-import { BookOpen, ChevronLeft, ChevronRight, FileText, Info } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FileText, Info } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import copy from '@/content/pages-and-copy.json';
 import { BookCover } from '@/components/BookCover';
+import { BookDetailActions } from '@/components/BookDetailActions';
 import { PublicShell } from '@/components/PublicShell';
 import { LANGUAGE_LABELS, READING_STATUS_LABELS } from '@/lib/book-schemas';
 import type { PublicBookDetailDto, PublicChapterItemDto } from '@/lib/public-types';
@@ -232,29 +233,11 @@ export default async function BookDetailPage({
             </div>
           )}
 
-          {/* Primary Read Action (Reader bookmark & resume added in Slice 08) */}
-          <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', marginTop: 'var(--space-2)' }}>
-            {book.firstChapterSlug && (
-              <Link
-                href={`/books/${encodeURIComponent(book.slug)}/chapters/${encodeURIComponent(book.firstChapterSlug)}`}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  minHeight: 'var(--touch-target)',
-                  padding: '10px 20px',
-                  borderRadius: 'var(--radius-md)',
-                  background: 'var(--color-primary)',
-                  color: 'var(--color-on-primary)',
-                  fontWeight: 600,
-                  textDecoration: 'none',
-                }}
-              >
-                <BookOpen size={18} aria-hidden="true" />
-                <span>{copy.ui_copy.cta.read_from_start}</span>
-              </Link>
-            )}
-          </div>
+          <BookDetailActions
+            bookId={book.id}
+            bookSlug={book.slug}
+            firstChapterSlug={book.firstChapterSlug}
+          />
         </div>
       </section>
 
