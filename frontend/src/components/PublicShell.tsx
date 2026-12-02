@@ -1,5 +1,6 @@
-import { BookOpen, Clock, FolderTree, Home, Search, Star } from 'lucide-react';
+import { BookOpen, Clock, Home, Search, Star } from 'lucide-react';
 import Link from 'next/link';
+import { CategoryNavDropdown } from './CategoryNavDropdown';
 import { HeaderAuthBar } from './HeaderAuthBar';
 import { ResumeNoticeBanner } from './ResumeNoticeBanner';
 import { ThemeToggle } from './ThemeToggle';
@@ -26,11 +27,12 @@ export function PublicShell({ children }: PublicShellProps) {
               <Link href="/books" className={styles.navLink}>
                 Kho sách
               </Link>
+              <CategoryNavDropdown />
               <Link href="/books?sort=featured" className={styles.navLink}>
                 Nổi bật
               </Link>
-              <Link href="/about" className={styles.navLink}>
-                Giới thiệu
+              <Link href="/account/history" className={styles.navLink}>
+                Lịch sử
               </Link>
             </nav>
           </div>
@@ -139,10 +141,7 @@ export function PublicShell({ children }: PublicShellProps) {
           <BookOpen size={18} aria-hidden="true" />
           <span>Kho sách</span>
         </Link>
-        <Link href="/#categories" className={styles.mobileNavLink}>
-          <FolderTree size={18} aria-hidden="true" />
-          <span>Thể loại</span>
-        </Link>
+        <CategoryNavDropdown mobile />
         <Link href="/books?sort=featured" className={styles.mobileNavLink}>
           <Star size={18} aria-hidden="true" />
           <span>Nổi bật</span>

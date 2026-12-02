@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertCircle, Bookmark, Clock, LogIn, LogOut, RotateCcw, ShieldCheck, User, UserPlus } from 'lucide-react';
+import { AlertCircle, Bookmark, LogIn, LogOut, RotateCcw, ShieldCheck, User, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -118,10 +118,6 @@ export function HeaderAuthBar() {
                 <Link href="/account/bookshelf" style={buttonStyle}>
                   <Bookmark size={16} aria-hidden="true" />
                   <span>Tủ sách</span>
-                </Link>
-                <Link href="/account/history" style={buttonStyle}>
-                  <Clock size={16} aria-hidden="true" />
-                  <span>Lịch sử</span>
                 </Link>
                 <Link href="/account/profile" style={buttonStyle}>
                   <User size={16} aria-hidden="true" />
