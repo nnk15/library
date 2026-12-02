@@ -6,6 +6,7 @@ import copy from '@/content/pages-and-copy.json';
 import { BookCover } from '@/components/BookCover';
 import { BookDetailActions } from '@/components/BookDetailActions';
 import { PublicShell } from '@/components/PublicShell';
+import { slugifyAuthorName } from '@/lib/authors';
 import { LANGUAGE_LABELS, READING_STATUS_LABELS } from '@/lib/book-schemas';
 import type { PublicBookDetailDto, PublicChapterItemDto } from '@/lib/public-types';
 import { fetchBackendServer } from '@/lib/server-api';
@@ -138,7 +139,10 @@ export default async function BookDetailPage({
           <h1 style={{ margin: 0 }}>{book.title}</h1>
           <p style={{ margin: 0, color: 'var(--color-muted)' }}>
             Tác giả:{' '}
-            <Link href={`/books?q=${encodeURIComponent(book.authorName)}`} style={{ fontWeight: 600 }}>
+            <Link
+              href={`/authors/${encodeURIComponent(slugifyAuthorName(book.authorName))}`}
+              style={{ fontWeight: 600 }}
+            >
               {book.authorName}
             </Link>
           </p>

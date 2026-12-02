@@ -1,0 +1,891 @@
+[
+  {
+    "slug": "nam-cao",
+    "name": "Nam Cao",
+    "lifespan": "1915 – 1951",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Văn học hiện thực phê phán",
+    "bio": "Nam Cao (tên khai sinh Trần Hữu Tri) là cây bút hiện thực xuất sắc bậc nhất của văn học Việt Nam trước năm 1945. Bằng ngòi bút sắc lạnh mà chan chứa lòng nhân đạo, ông khắc họa sâu sắc bi kịch tha hóa của người nông dân nghèo và nỗi dằn vặt tinh thần của tầng lớp trí thức tiểu tư sản. Những sáng tác của ông luôn đề cao tuyên ngôn nghệ thuật vị nhân sinh và giá trị phẩm giá con người.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Portrait_of_Nam_Cao.jpg/500px-Portrait_of_Nam_Cao.jpg",
+    "notableWorks": [
+      "Lão Hạc",
+      "Chí Phèo",
+      "Đời thừa",
+      "Sống mòn"
+    ]
+  },
+  {
+    "slug": "thach-lam",
+    "name": "Thạch Lam",
+    "lifespan": "1910 – 1942",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Tự Lực văn đoàn · Lãng mạn trữ tình",
+    "bio": "Thạch Lam (tên thật Nguyễn Tường Vinh, sau đổi thành Nguyễn Tường Lân) là thành viên tiêu biểu của Tự Lực văn đoàn với lối viết truyện ngắn không có cốt truyện đầy tinh tế. Văn phong của ông trong trẻo, giàu chất thơ và thấm đẫm lòng trắc ẩn dành cho những mảnh đời nhỏ bé nơi phố huyện và Hà Nội xưa. Dù ra đi khi còn rất trẻ, ông để lại những trang văn đẹp bền bỉ cùng năm tháng.",
+    "portraitUrl": "https://upload.wikimedia.org/wikipedia/vi/5/5d/Nh%C3%A0_v%C4%83n_Th%E1%BA%A1ch_Lam.jpeg",
+    "notableWorks": [
+      "Gió lạnh đầu mùa",
+      "Hai đứa trẻ",
+      "Dưới bóng hoàng lan",
+      "Hà Nội băm sáu phố phường"
+    ]
+  },
+  {
+    "slug": "ngo-tat-to",
+    "name": "Ngô Tất Tố",
+    "lifespan": "1893 – 1954",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Văn học hiện thực · Phóng sự",
+    "bio": "Ngô Tất Tố là nhà văn, nhà báo, nhà nghiên cứu và dịch giả uyên bác xuất thân từ nền Hán học cổ điển. Ông nổi tiếng với tiểu thuyết hiện thực và các thiên phóng sự sắc bén phơi bày cảnh sưu cao thuế nặng cùng những hủ tục đè nặng lên làng quê Bắc Bộ trước Cách mạng tháng Tám. Ngòi bút của ông vừa chân thực, giàu tư liệu xã hội vừa đậm tinh thần bênh vực người nông dân lương thiện.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Portrait_of_writer_Ng%C3%B4_T%E1%BA%A5t_T%E1%BB%91_%28cropped%29.jpg/500px-Portrait_of_writer_Ng%C3%B4_T%E1%BA%A5t_T%E1%BB%91_%28cropped%29.jpg",
+    "notableWorks": [
+      "Tắt đèn",
+      "Việc làng",
+      "Lều chõng",
+      "Tập án cái đình"
+    ]
+  },
+  {
+    "slug": "vu-trong-phung",
+    "name": "Vũ Trọng Phụng",
+    "lifespan": "1912 – 1939",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Văn học hiện thực trào phúng · Phóng sự",
+    "bio": "Vũ Trọng Phụng được mệnh danh là \"ông vua phóng sự đất Bắc\" và là bậc thầy của nghệ thuật trào phúng trong văn học Việt Nam hiện đại. Chỉ trong khoảng một thập kỷ cầm bút ngắn ngủi, ông để lại khối lượng tác phẩm đồ sộ vạch trần sự lố lăng, giả dối của xã hội tư sản thành thị và nỗi cùng cực của tầng lớp bình dân. Văn chương của ông sắc sảo, giàu kịch tính và mang sức sống mạnh mẽ.",
+    "portraitUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Vu_Trong_Phung.jpg",
+    "notableWorks": [
+      "Số đỏ",
+      "Giông tố",
+      "Kỹ nghệ lấy Tây",
+      "Cơm thầy cơm cô"
+    ]
+  },
+  {
+    "slug": "tan-da",
+    "name": "Tản Đà",
+    "lifespan": "1889 – 1939",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Thơ văn giao thời · Lãng mạn cổ điển",
+    "bio": "Tản Đà (tên thật Nguyễn Khắc Hiếu) là thi sĩ tài hoa đứng ở vị trí cầu nối giữa văn học trung đại và phong trào Thơ Mới Việt Nam. Sáng tác của ông nổi bật với cái tôi phóng khoáng, ngông nghênh mà giàu cảm xúc trữ tình, đồng thời thể hiện nỗi đau đáu với vận mệnh nước nhà. Ông cũng là chủ bút của An Nam Tạp Chí và để lại nhiều áng văn vần, tản văn giàu nhạc điệu.",
+    "portraitUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cb/TanDaNguyenKhacHieu.jpg",
+    "notableWorks": [
+      "Hầu trời",
+      "Khối tình con",
+      "Giấc mộng con",
+      "Thề non nước"
+    ]
+  },
+  {
+    "slug": "phan-boi-chau",
+    "name": "Phan Bội Châu",
+    "lifespan": "1867 – 1940",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Văn học yêu nước đầu thế kỷ XX",
+    "bio": "Phan Bội Châu (hiệu Sào Nam) là nhà cách mạng lỗi lạc, lãnh tụ phong trào Đông Du và là cây bút văn thơ yêu nước tiêu biểu đầu thế kỷ XX. Thơ văn của ông mang âm hưởng hào sảng, bi tráng, tràn đầy nhiệt huyết thức tỉnh lòng dân và cổ vũ tinh thần tự cường dân tộc. Di sản văn chương của cụ kết hợp chặt chẽ giữa truyền thống Hán học uyên thâm và tư tưởng duy tân tiến bộ.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Mr._Phan_Boi_Chau.jpg/500px-Mr._Phan_Boi_Chau.jpg",
+    "notableWorks": [
+      "Việt Nam vong quốc sử",
+      "Hải ngoại huyết thư",
+      "Ngục trung thư",
+      "Văn tế Trần Quý Cáp"
+    ]
+  },
+  {
+    "slug": "pham-duy-ton",
+    "name": "Phạm Duy Tốn",
+    "lifespan": "1883 – 1924",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Truyện ngắn hiện đại đầu thế kỷ XX",
+    "bio": "Phạm Duy Tốn là một trong những nhà văn tiên phong đặt nền móng cho thể loại truyện ngắn hiện đại viết bằng chữ Quốc ngữ ở Việt Nam. Các sáng tác của ông đăng trên Nam Phong tạp chí gây tiếng vang nhờ nghệ thuật tương phản sắc sảo và tiếng nói phê phán thói vô cảm của tầng lớp quan lại phong kiến. Ông mở đường cho khuynh hướng văn học hiện thực phát triển rực rỡ về sau.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Portrait_of_Ph%E1%BA%A1m_Duy_T%E1%BB%91n_%28cropped%29.jpg/500px-Portrait_of_Ph%E1%BA%A1m_Duy_T%E1%BB%91n_%28cropped%29.jpg",
+    "notableWorks": [
+      "Sống chết mặc bay",
+      "Nước đời lắm nỗi",
+      "Con người Sở Khanh"
+    ]
+  },
+  {
+    "slug": "khuyet-danh",
+    "name": "Khuyết danh",
+    "lifespan": "Truyền thống dân gian",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Văn học dân gian · Truyền thuyết & Cổ tích",
+    "bio": "Kho tàng văn học dân gian Việt Nam do nhiều thế hệ nhân dân sáng tạo, truyền miệng và bồi đắp qua hàng nghìn năm lịch sử dựng nước và giữ nước. Từ các truyền thuyết thời Hùng Vương đến truyện cổ tích, thần thoại và ca dao, những tác phẩm khuyết danh này lưu giữ ký ức cội nguồn, lòng yêu nước và ước mơ công bằng, nhân ái của người Việt.",
+    "portraitUrl": null,
+    "notableWorks": [
+      "Sơn Tinh Thủy Tinh",
+      "Thánh Gióng",
+      "Tấm Cám",
+      "Sự tích Hồ Gươm"
+    ]
+  },
+  {
+    "slug": "ambrose-bierce",
+    "name": "Ambrose Bierce",
+    "lifespan": "1842 – 1914?",
+    "nationality": "Mỹ",
+    "language": "en",
+    "eraOrStyle": "Truyện ngắn hiện thực · Châm biếm",
+    "bio": "Ambrose Bierce là nhà văn, nhà báo và cựu binh Nội chiến Hoa Kỳ nổi tiếng với giọng văn sắc lạnh, giàu tính châm biếm và những cú ngoặt tâm lý bất ngờ. Kinh nghiệm chiến trường đã giúp ông viết nên những truyện ngắn chiến tranh chân thực bậc nhất văn học Mỹ. Ông cũng nổi danh qua cuốn từ điển trào phúng The Devil's Dictionary và các tập ngụ ngôn châm biếm xã hội.",
+    "portraitUrl": "https://upload.wikimedia.org/wikipedia/commons/5/57/Abierce.jpg",
+    "notableWorks": [
+      "An Occurrence at Owl Creek Bridge",
+      "Fantastic Fables",
+      "The Devil's Dictionary"
+    ]
+  },
+  {
+    "slug": "andrew-lang",
+    "name": "Andrew Lang",
+    "lifespan": "1844 – 1912",
+    "nationality": "Scotland",
+    "language": "en",
+    "eraOrStyle": "Văn học dân gian · Tuyển tập cổ tích",
+    "bio": "Andrew Lang là nhà thơ, nhà phê bình văn học và nhà nghiên cứu văn hóa dân gian người Scotland. Cùng vợ mình là Leonora Blanche Alleyne, ông biên soạn bộ tuyển tập 12 cuốn Fairy Books theo màu sắc — bắt đầu bằng The Blue Fairy Book (1889) — đưa hàng trăm truyện cổ tích thế giới đến với nhiều thế hệ độc giả nói tiếng Anh.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Andrew_Lang.jpg/500px-Andrew_Lang.jpg",
+    "notableWorks": [
+      "The Blue Fairy Book",
+      "The Red Fairy Book",
+      "Myth, Ritual and Religion"
+    ]
+  },
+  {
+    "slug": "anna-sewell",
+    "name": "Anna Sewell",
+    "lifespan": "1820 – 1878",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Văn học thiếu nhi · Nhân đạo",
+    "bio": "Anna Sewell là nữ nhà văn người Anh chỉ xuất bản duy nhất một cuốn tiểu thuyết trong đời, nhưng tác phẩm Black Beauty (1877) đã trở thành một trong những cuốn sách bán chạy và có ảnh hưởng xã hội lớn nhất lịch sử. Được kể từ góc nhìn của chính chú ngựa, cuốn sách đã góp phần thay đổi sâu sắc nhận thức và luật bảo vệ động vật tại Anh và Mỹ.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Anna_Sewell%2C_author_of_Black_Beauty.jpg/500px-Anna_Sewell%2C_author_of_Black_Beauty.jpg",
+    "notableWorks": [
+      "Black Beauty"
+    ]
+  },
+  {
+    "slug": "arthur-conan-doyle",
+    "name": "Arthur Conan Doyle",
+    "lifespan": "1859 – 1930",
+    "nationality": "Scotland · Anh",
+    "language": "en",
+    "eraOrStyle": "Trinh thám cổ điển · Phiêu lưu",
+    "bio": "Sir Arthur Conan Doyle là bác sĩ và nhà văn người Scotland, cha đẻ của thám tử lừng danh Sherlock Holmes và bác sĩ John Watson. Bằng tư duy suy luận logic sắc bén kết hợp bầu không khí London thời Victoria đầy bí ẩn, loạt truyện Sherlock Holmes của ông đã định hình chuẩn mực cho toàn bộ dòng văn học trinh thám hiện đại.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Arthur_Conan_Doyle_by_Walter_Benington%2C_1914.png/500px-Arthur_Conan_Doyle_by_Walter_Benington%2C_1914.png",
+    "notableWorks": [
+      "The Adventures of Sherlock Holmes",
+      "A Study in Scarlet",
+      "The Hound of the Baskervilles"
+    ]
+  },
+  {
+    "slug": "beatrix-potter",
+    "name": "Beatrix Potter",
+    "lifespan": "1866 – 1943",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Văn học thiếu nhi · Minh họa",
+    "bio": "Beatrix Potter là nhà văn, họa sĩ minh họa và nhà bảo tồn thiên nhiên người Anh nổi tiếng với loạt truyện thiếu nhi về thế giới loài vật mang nét tinh nghịch đáng yêu. Bắt đầu từ The Tale of Peter Rabbit (1902), những câu chuyện ngắn gọn kết hợp tranh màu nước tinh tế của bà đã gắn bó với tuổi thơ độc giả khắp thế giới suốt hơn một thế kỷ.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Beatrix_Potter_by_King_cropped.jpg/500px-Beatrix_Potter_by_King_cropped.jpg",
+    "notableWorks": [
+      "The Tale of Peter Rabbit",
+      "The Tale of Squirrel Nutkin",
+      "The Tale of Jemima Puddle-Duck"
+    ]
+  },
+  {
+    "slug": "booker-t-washington",
+    "name": "Booker T. Washington",
+    "lifespan": "1856 – 1915",
+    "nationality": "Mỹ",
+    "language": "en",
+    "eraOrStyle": "Tự truyện · Giáo dục & Xã hội",
+    "bio": "Booker T. Washington là nhà giáo dục, diễn giả và lãnh đạo cộng đồng người Mỹ gốc Phi xuất thân từ kiếp nô lệ. Ông là người sáng lập và hiệu trưởng đầu tiên của Học viện Tuskegee, đồng thời để lại cuốn tự truyện kinh điển Up from Slavery (1901) truyền cảm hứng mạnh mẽ về ý chí tự học, lao động và nghị lực vượt lên số phận.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Booker_T_Washington_retouched_flattened-crop.jpg/500px-Booker_T_Washington_retouched_flattened-crop.jpg",
+    "notableWorks": [
+      "Up from Slavery",
+      "The Future of the American Negro"
+    ]
+  },
+  {
+    "slug": "bram-stoker",
+    "name": "Bram Stoker",
+    "lifespan": "1847 – 1912",
+    "nationality": "Ireland",
+    "language": "en",
+    "eraOrStyle": "Văn học Gothic · Kinh dị",
+    "bio": "Bram Stoker là nhà văn người Ireland và từng là quản lý Nhà hát Lyceum ở London trong gần ba thập kỷ. Tác phẩm bất hủ Dracula (1897) được ông viết theo hình thức thư từ và nhật ký đã khai sinh hình tượng ma cà rồng hiện đại, trở thành cột mốc không thể thay thế của dòng văn học Gothic và kinh dị thế giới.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Bram_Stoker_1906.jpg/500px-Bram_Stoker_1906.jpg",
+    "notableWorks": [
+      "Dracula",
+      "The Jewel of Seven Stars",
+      "The Lair of the White Worm"
+    ]
+  },
+  {
+    "slug": "charles-darwin",
+    "name": "Charles Darwin",
+    "lifespan": "1809 – 1882",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Khoa học tự nhiên · Hồi ký",
+    "bio": "Charles Darwin là nhà tự nhiên học và sinh học vĩ đại người Anh, tác giả học thuyết tiến hóa qua chọn lọc tự nhiên làm thay đổi căn bản nhận thức khoa học nhân loại. Bên cạnh công trình Nguồn gốc các loài, cuốn Tự truyện ông viết riêng cho gia đình vào cuối đời hé lộ chân dung một nhà khoa học khiêm nhường, giàu lòng tò mò và tận tụy.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Charles_Darwin_seated_crop.jpg/500px-Charles_Darwin_seated_crop.jpg",
+    "notableWorks": [
+      "On the Origin of Species",
+      "The Voyage of the Beagle",
+      "The Autobiography of Charles Darwin"
+    ]
+  },
+  {
+    "slug": "charles-dickens",
+    "name": "Charles Dickens",
+    "lifespan": "1812 – 1870",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Văn học hiện thực thời Victoria",
+    "bio": "Charles Dickens là tiểu thuyết gia vĩ đại nhất thời đại Victoria với khả năng xây dựng những nhân vật sống động khó quên và cốt truyện giàu cảm xúc. Xuất thân từ tuổi thơ cơ cực, ông dùng văn chương để bênh vực người nghèo, phê phán bất công xã hội và thắp lên niềm tin vào lòng nhân ái trong những tác phẩm như A Christmas Carol và A Tale of Two Cities.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Dickens_Gurney_head.jpg/500px-Dickens_Gurney_head.jpg",
+    "notableWorks": [
+      "A Tale of Two Cities",
+      "A Christmas Carol",
+      "Oliver Twist",
+      "Great Expectations"
+    ]
+  },
+  {
+    "slug": "charlotte-bronte",
+    "name": "Charlotte Brontë",
+    "lifespan": "1816 – 1855",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Lãng mạn · Hiện thực tâm lý",
+    "bio": "Charlotte Brontë là chị cả trong ba chị em nhà văn lừng danh họ Brontë vùng Yorkshire. Xuất bản dưới bút danh Currer Bell, kiệt tác Jane Eyre (1847) của bà đã tạo nên cuộc cách mạng trong tiểu thuyết thế kỷ XIX với giọng kể ngôi thứ nhất đầy nội lực và hình mẫu nữ nhân vật độc lập, giàu lòng tự trọng.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Charlotte_Bront%C3%AB_by_Patrick_Branwell_Bront%C3%AB_restored.jpg/500px-Charlotte_Bront%C3%AB_by_Patrick_Branwell_Bront%C3%AB_restored.jpg",
+    "notableWorks": [
+      "Jane Eyre",
+      "Shirley",
+      "Villette"
+    ]
+  },
+  {
+    "slug": "e-m-forster",
+    "name": "E. M. Forster",
+    "lifespan": "1879 – 1970",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Tiểu thuyết hiện đại · Nhân văn",
+    "bio": "Edward Morgan Forster là tiểu thuyết gia và nhà tiểu luận người Anh nổi tiếng với cái nhìn tinh tế, dí dỏm về sự đối lập giữa quy chuẩn giai cấp khắt khe thời Edward và khát vọng sống chân thật của con tim. Những tác phẩm như A Room with a View và Howards End luôn đề cao sự thấu cảm và kết nối giữa người với người.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/E._M._Forster_von_Dora_Carrington%2C_1924-25.jpg/500px-E._M._Forster_von_Dora_Carrington%2C_1924-25.jpg",
+    "notableWorks": [
+      "A Room with a View",
+      "Howards End",
+      "A Passage to India"
+    ]
+  },
+  {
+    "slug": "edith-wharton",
+    "name": "Edith Wharton",
+    "lifespan": "1862 – 1937",
+    "nationality": "Mỹ",
+    "language": "en",
+    "eraOrStyle": "Hiện thực xã hội · Tâm lý",
+    "bio": "Edith Wharton là nữ nhà văn đầu tiên giành giải Pulitzer cho hạng mục Tiểu thuyết với kiệt tác The Age of Innocence (1920). Trưởng thành trong giới thượng lưu New York thế kỷ XIX, bà am hiểu sâu sắc và châm biếm tinh tế những lễ nghi ngột ngạt cùng cái giá phải trả của cá nhân khi đối đầu với định kiến xã hội.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Edith_Newbold_Jones_Wharton_%28cropped_02%29.jpg/500px-Edith_Newbold_Jones_Wharton_%28cropped_02%29.jpg",
+    "notableWorks": [
+      "The Age of Innocence",
+      "The House of Mirth",
+      "Ethan Frome"
+    ]
+  },
+  {
+    "slug": "elizabeth-gaskell",
+    "name": "Elizabeth Gaskell",
+    "lifespan": "1810 – 1865",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Tiểu thuyết xã hội · Tiểu sử",
+    "bio": "Elizabeth Gaskell là tiểu thuyết gia, tác giả truyện ngắn và nhà viết tiểu sử nổi bật thời Victoria. Bên cạnh các tiểu thuyết phản ánh đời sống công nhân và xã hội công nghiệp Anh, bà còn là bạn thân và tác giả cuốn tiểu sử kinh điển The Life of Charlotte Brontë (1857) đầy chân thực và cảm động.",
+    "portraitUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Elizabeth_Gaskell_1832.jpg",
+    "notableWorks": [
+      "The Life of Charlotte Brontë",
+      "North and South",
+      "Cranford"
+    ]
+  },
+  {
+    "slug": "emily-bronte",
+    "name": "Emily Brontë",
+    "lifespan": "1818 – 1848",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Lãng mạn Gothic",
+    "bio": "Emily Brontë sống phần lớn cuộc đời kín đáo giữa vùng đồng hoang gió lộng Yorkshire nhưng đã để lại cho nhân loại một kiệt tác rực cháy cảm xúc: Đồi gió hú (Wuthering Heights, 1847). Cuốn tiểu thuyết duy nhất của bà gây choáng ngợp bởi cấu trúc tường thuật táo bạo và chiều sâu dữ dội của tình yêu, thù hận và khát vọng tự do.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Emily_Bront%C3%AB_by_Patrick_Branwell_Bront%C3%AB_restored.jpg/500px-Emily_Bront%C3%AB_by_Patrick_Branwell_Bront%C3%AB_restored.jpg",
+    "notableWorks": [
+      "Wuthering Heights"
+    ]
+  },
+  {
+    "slug": "f-scott-fitzgerald",
+    "name": "F. Scott Fitzgerald",
+    "lifespan": "1896 – 1940",
+    "nationality": "Mỹ",
+    "language": "en",
+    "eraOrStyle": "Chủ nghĩa hiện đại · Thời đại Jazz",
+    "bio": "Francis Scott Fitzgerald là biểu tượng văn chương của \"Thời đại Jazz\" nước Mỹ thập niên 1920. Với văn phong giàu chất thơ và cái nhìn sâu sắc về phù hoa lẫn tan vỡ, kiệt tác The Great Gatsby (1925) của ông khắc họa sắc nét ánh hào quang và mặt trái bi kịch của Giấc mơ Mỹ.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/F._Scott_Fitzgerald_%281921_portrait_-_crop%29_Retouched.jpg/500px-F._Scott_Fitzgerald_%281921_portrait_-_crop%29_Retouched.jpg",
+    "notableWorks": [
+      "The Great Gatsby",
+      "Tender Is the Night",
+      "This Side of Paradise"
+    ]
+  },
+  {
+    "slug": "frances-hodgson-burnett",
+    "name": "Frances Hodgson Burnett",
+    "lifespan": "1849 – 1924",
+    "nationality": "Anh · Mỹ",
+    "language": "en",
+    "eraOrStyle": "Văn học thiếu nhi kinh điển",
+    "bio": "Frances Hodgson Burnett là nữ nhà văn gốc Anh trưởng thành tại Mỹ, nổi tiếng toàn cầu qua những tác phẩm thiếu nhi giàu tình yêu thương và niềm tin vào sự hồi sinh của tâm hồn. Kiệt tác The Secret Garden (1911) của bà ca ngợi sức mạnh chữa lành của thiên nhiên, tình bạn và sự sẻ chia.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Frances_Burnett.jpg/500px-Frances_Burnett.jpg",
+    "notableWorks": [
+      "The Secret Garden",
+      "A Little Princess",
+      "Little Lord Fauntleroy"
+    ]
+  },
+  {
+    "slug": "francis-bacon",
+    "name": "Francis Bacon",
+    "lifespan": "1561 – 1626",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Triết học Phục Hưng · Tiểu luận",
+    "bio": "Francis Bacon là triết gia, chính khách và nhà tư tưởng lớn thời Phục Hưng Anh, người đặt nền móng cho phương pháp khoa học thực nghiệm hiện đại. Tập Essays cô đọng, giàu châm ngôn sâu sắc của ông về sự thật, tình bạn, học vấn và trị quốc đã khai sinh truyền thống tiểu luận tiếng Anh.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Somer_Francis_Bacon.jpg/500px-Somer_Francis_Bacon.jpg",
+    "notableWorks": [
+      "Essays",
+      "Novum Organum",
+      "The Advancement of Learning"
+    ]
+  },
+  {
+    "slug": "frederick-douglass",
+    "name": "Frederick Douglass",
+    "lifespan": "1818 – 1895",
+    "nationality": "Mỹ",
+    "language": "en",
+    "eraOrStyle": "Tự truyện · Phong trào bãi nô",
+    "bio": "Frederick Douglass là nhà hùng biện kiệt xuất, nhà báo, chính khách và lãnh đạo phong trào xóa bỏ chế độ nô lệ tại Hoa Kỳ sau khi tự mình thoát khỏi kiếp nô lệ. Cuốn hồi ký Narrative of the Life of Frederick Douglass (1845) với lời văn đanh thép và giàu nhân phẩm đã trở thành văn bản nền tảng của văn học Mỹ về tự do và nhân quyền.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Frederick_Douglass_%28circa_1879%29_%28cropped%29.jpg/500px-Frederick_Douglass_%28circa_1879%29_%28cropped%29.jpg",
+    "notableWorks": [
+      "Narrative of the Life of Frederick Douglass",
+      "My Bondage and My Freedom"
+    ]
+  },
+  {
+    "slug": "g-k-chesterton",
+    "name": "G. K. Chesterton",
+    "lifespan": "1874 – 1936",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Trinh thám · Tiểu luận nghịch lý",
+    "bio": "Gilbert Keith Chesterton là nhà văn, nhà phê bình và nhà tiểu luận tài hoa người Anh được mệnh danh là \"ông hoàng của những nghịch lý\". Ông nổi tiếng qua loạt truyện trinh thám Cha Brown (Father Brown) đậm chiều sâu tâm lý cùng hàng loạt bài tiểu luận dí dỏm khám phá vẻ kỳ diệu ẩn sau những điều bình dị hằng ngày.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Gilbert_Chesterton.jpg/500px-Gilbert_Chesterton.jpg",
+    "notableWorks": [
+      "The Innocence of Father Brown",
+      "Tremendous Trifles",
+      "The Man Who Was Thursday"
+    ]
+  },
+  {
+    "slug": "george-macdonald",
+    "name": "George MacDonald",
+    "lifespan": "1824 – 1905",
+    "nationality": "Scotland",
+    "language": "en",
+    "eraOrStyle": "Kỳ ảo (Fantasy) · Cổ tích",
+    "bio": "George MacDonald là nhà văn, nhà thơ người Scotland được tôn vinh là người khai phá dòng văn học kỳ ảo hiện đại, truyền cảm hứng trực tiếp cho J. R. R. Tolkien, C. S. Lewis và Lewis Carroll. Những truyện cổ tích giàu chất thơ và biểu tượng như The Princess and the Goblin kết hợp trí tưởng tượng bay bổng với thông điệp đạo đức ấm áp.",
+    "portraitUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0d/George_MacDonald_1860s.jpg",
+    "notableWorks": [
+      "The Princess and the Goblin",
+      "Phantastes",
+      "At the Back of the North Wind"
+    ]
+  },
+  {
+    "slug": "h-g-wells",
+    "name": "H. G. Wells",
+    "lifespan": "1866 – 1946",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Khoa học viễn tưởng tiên phong",
+    "bio": "Herbert George Wells là một trong những \"cha đẻ của khoa học viễn tưởng\" hiện đại bên cạnh Jules Verne. Bằng tư duy khoa học táo bạo kết hợp nhãn quan phê phán xã hội sắc bén, các tác phẩm như The Time Machine (1895) và The War of the Worlds đã mở ra những khái niệm kinh điển như du hành thời gian và tương lai tiến hóa của nhân loại.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/H.G._Wells_by_Beresford.jpg/500px-H.G._Wells_by_Beresford.jpg",
+    "notableWorks": [
+      "The Time Machine",
+      "The War of the Worlds",
+      "The Invisible Man"
+    ]
+  },
+  {
+    "slug": "helen-keller",
+    "name": "Helen Keller",
+    "lifespan": "1880 – 1968",
+    "nationality": "Mỹ",
+    "language": "en",
+    "eraOrStyle": "Tự truyện · Truyền cảm hứng",
+    "bio": "Helen Keller mất cả thị giác lẫn thính giác từ lúc 19 tháng tuổi nhưng nhờ nghị lực phi thường cùng sự dìu dắt của cô giáo Anne Sullivan, bà đã trở thành người khiếm thị - khiếm thính đầu tiên tốt nghiệp đại học và là nhà hoạt động xã hội nổi tiếng toàn cầu. Cuốn tự truyện The Story of My Life (1903) là bản hùng ca về ý chí vươn tới ánh sáng tri thức.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Helen_Keller_%28circa_1904%29.jpg/500px-Helen_Keller_%28circa_1904%29.jpg",
+    "notableWorks": [
+      "The Story of My Life",
+      "The World I Live In"
+    ]
+  },
+  {
+    "slug": "henry-david-thoreau",
+    "name": "Henry David Thoreau",
+    "lifespan": "1817 – 1862",
+    "nationality": "Mỹ",
+    "language": "en",
+    "eraOrStyle": "Chủ nghĩa Siêu nghiệm · Triết lý sống",
+    "bio": "Henry David Thoreau là nhà văn, triết gia và nhà tự nhiên học tiêu biểu của phong trào Siêu nghiệm Mỹ (Transcendentalism). Hai năm sống giản dị trong căn nhà gỗ bên hồ Walden đã kết tinh thành kiệt tác Walden (1854), còn tiểu luận Bất tuân dân sự (Civil Disobedience) của ông đã ảnh hưởng sâu rộng tới Gandhi và Martin Luther King Jr.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Benjamin_D._Maxham_-_Henry_David_Thoreau_-_Restored.jpg/500px-Benjamin_D._Maxham_-_Henry_David_Thoreau_-_Restored.jpg",
+    "notableWorks": [
+      "Walden",
+      "Civil Disobedience"
+    ]
+  },
+  {
+    "slug": "henry-james",
+    "name": "Henry James",
+    "lifespan": "1843 – 1916",
+    "nationality": "Mỹ · Anh",
+    "language": "en",
+    "eraOrStyle": "Hiện thực tâm lý · Gothic",
+    "bio": "Henry James là bậc thầy của tiểu thuyết tâm lý hiện đại, nổi tiếng với kỹ thuật trần thuật tinh vi theo điểm nhìn nội tâm và sự giao thoa văn hóa giữa Mỹ và châu Âu. Truyện vừa kinh điển The Turn of the Screw (1898) của ông là mẫu mực của nỗi ám ảnh mơ hồ giữa thế giới siêu nhiên và tâm lý con người.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Henry_James_by_John_Singer_Sargent_cleaned.jpg/500px-Henry_James_by_John_Singer_Sargent_cleaned.jpg",
+    "notableWorks": [
+      "The Turn of the Screw",
+      "The Portrait of a Lady",
+      "Daisy Miller"
+    ]
+  },
+  {
+    "slug": "j-m-barrie",
+    "name": "J. M. Barrie",
+    "lifespan": "1860 – 1937",
+    "nationality": "Scotland · Anh",
+    "language": "en",
+    "eraOrStyle": "Kịch & Văn học thiếu nhi kỳ ảo",
+    "bio": "Sir James Matthew Barrie là nhà viết kịch và tiểu thuyết gia người Scotland, người sáng tạo ra nhân vật bất tử Peter Pan — cậu bé không bao giờ chịu lớn. Kết hợp giữa niềm vui phiêu lưu hồn nhiên và nỗi bâng khuâng trước sự trôi đi của tuổi thơ, Peter Pan đã trở thành biểu tượng văn hóa toàn cầu.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/James_Matthew_Barrie00.jpg/500px-James_Matthew_Barrie00.jpg",
+    "notableWorks": [
+      "Peter Pan",
+      "The Admirable Crichton"
+    ]
+  },
+  {
+    "slug": "jack-london",
+    "name": "Jack London",
+    "lifespan": "1876 – 1916",
+    "nationality": "Mỹ",
+    "language": "en",
+    "eraOrStyle": "Phiêu lưu · Chủ nghĩa tự nhiên",
+    "bio": "Jack London là nhà văn phiêu lưu nổi tiếng bậc nhất nước Mỹ, từng trải qua cuộc sống thủy thủ, thợ đào vàng vùng Klondike và phóng viên chiến trường. Những tiểu thuyết kinh điển như Tiếng gọi nơi hoang dã (The Call of the Wild) và Nanh trắng (White Fang) ca ngợi bản năng sinh tồn mãnh liệt, lòng quả cảm và vẻ đẹp khắc nghiệt của thiên nhiên phương Bắc.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Jack_London_young.jpg/500px-Jack_London_young.jpg",
+    "notableWorks": [
+      "The Call of the Wild",
+      "White Fang",
+      "Martin Eden"
+    ]
+  },
+  {
+    "slug": "james-joyce",
+    "name": "James Joyce",
+    "lifespan": "1882 – 1941",
+    "nationality": "Ireland",
+    "language": "en",
+    "eraOrStyle": "Chủ nghĩa hiện đại",
+    "bio": "James Joyce là một trong những nhà văn có ảnh hưởng sâu rộng nhất của văn học hiện đại thế kỷ XX. Dù sống phần lớn cuộc đời xa xứ tại châu Âu, toàn bộ thế giới nghệ thuật của ông vẫn xoay quanh thành phố quê hương Dublin — mở đầu bằng tập truyện ngắn tinh tế Dubliners (1914) đầy những khoảnh khắc \"bừng ngộ\" nội tâm.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Revolutionary_Joyce_Better_Contrast.jpg/500px-Revolutionary_Joyce_Better_Contrast.jpg",
+    "notableWorks": [
+      "Dubliners",
+      "A Portrait of the Artist as a Young Man",
+      "Ulysses"
+    ]
+  },
+  {
+    "slug": "jane-austen",
+    "name": "Jane Austen",
+    "lifespan": "1775 – 1817",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Tiểu thuyết phong tục · Lãng mạn châm biếm",
+    "bio": "Jane Austen là một trong những tiểu thuyết gia được yêu mến nhất mọi thời đại của văn học Anh. Qua sáu cuốn tiểu thuyết hoàn chỉnh như Kiêu hãnh và định kiến, Emma và Thuyết phục, bà khắc họa tinh tế xã hội quý tộc nông thôn thời Nhiếp chính bằng giọng văn hóm hỉnh, sắc sảo và cái nhìn sâu sắc về hôn nhân, giai cấp và nhân cách.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/CassandraAusten-JaneAusten%28c.1810%29_hires.jpg/500px-CassandraAusten-JaneAusten%28c.1810%29_hires.jpg",
+    "notableWorks": [
+      "Pride and Prejudice",
+      "Emma",
+      "Persuasion",
+      "Sense and Sensibility"
+    ]
+  },
+  {
+    "slug": "john-g-nicolay",
+    "name": "John G. Nicolay",
+    "lifespan": "1832 – 1901",
+    "nationality": "Mỹ",
+    "language": "en",
+    "eraOrStyle": "Lịch sử · Tiểu sử",
+    "bio": "John George Nicolay là thư ký riêng thân cận của Tổng thống Abraham Lincoln suốt giai đoạn Nhà Trắng và cuộc Nội chiến Hoa Kỳ. Dựa trên tư liệu gốc quý giá và trải nghiệm trực tiếp bên cạnh Lincoln, ông cùng John Hay biên soạn bộ tiểu sử lịch sử đồ sộ và ấn bản rút gọn A Short Life of Abraham Lincoln giàu giá trị sử học.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/John_G._Nicolay_Brady_Portrait_Crop.jpg/500px-John_G._Nicolay_Brady_Portrait_Crop.jpg",
+    "notableWorks": [
+      "A Short Life of Abraham Lincoln",
+      "Abraham Lincoln: A History"
+    ]
+  },
+  {
+    "slug": "john-stuart-mill",
+    "name": "John Stuart Mill",
+    "lifespan": "1806 – 1873",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Triết học chính trị · Chủ nghĩa tự do",
+    "bio": "John Stuart Mill là triết gia, nhà kinh tế chính trị và nghị sĩ người Anh có tầm ảnh hưởng sâu rộng bậc nhất thế kỷ XIX. Các tác phẩm kinh điển như Bàn về tự do (On Liberty), Chủ nghĩa vị lợi (Utilitarianism) và Sự khuất phục của phụ nữ đã đặt nền tảng lý luận vững chắc cho tự do ngôn luận, nhân quyền và bình đẳng giới hiện đại.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/John_Stuart_Mill_by_London_Stereoscopic_Company%2C_c1870.jpg/500px-John_Stuart_Mill_by_London_Stereoscopic_Company%2C_c1870.jpg",
+    "notableWorks": [
+      "On Liberty",
+      "Utilitarianism",
+      "The Subjection of Women",
+      "Autobiography"
+    ]
+  },
+  {
+    "slug": "jonathan-swift",
+    "name": "Jonathan Swift",
+    "lifespan": "1667 – 1745",
+    "nationality": "Ireland · Anh",
+    "language": "en",
+    "eraOrStyle": "Văn học châm biếm thế kỷ XVIII",
+    "bio": "Jonathan Swift là nhà văn, nhà thơ và giáo sĩ gốc Anh sinh tại Dublin, được xem là bậc thầy trào phúng lớn nhất của văn xuôi tiếng Anh. Bên cạnh tiểu thuyết lừng danh Gulliver du ký, bài tiểu luận châm biếm A Modest Proposal (1729) của ông gây chấn động lịch sử văn học nhờ lối mỉa mai sắc lẹm lên án sự vô cảm trước nạn đói ở Ireland.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Jonathan_Swift_by_Charles_Jervas.jpg/500px-Jonathan_Swift_by_Charles_Jervas.jpg",
+    "notableWorks": [
+      "A Modest Proposal",
+      "Gulliver's Travels"
+    ]
+  },
+  {
+    "slug": "joseph-conrad",
+    "name": "Joseph Conrad",
+    "lifespan": "1857 – 1924",
+    "nationality": "Ba Lan · Anh",
+    "language": "en",
+    "eraOrStyle": "Tiền hiện đại · Tâm lý & Phiêu lưu",
+    "bio": "Joseph Conrad sinh ra tại Ba Lan và chỉ học tiếng Anh khi đã trưởng thành trong thời gian làm thuyền trưởng viễn dương, nhưng lại trở thành một trong những bậc thầy văn xuôi tiếng Anh vĩ đại nhất. Tác phẩm Heart of Darkness (1899) của ông đào sâu vào bóng tối đạo đức con người và phê phán mạnh mẽ chủ nghĩa thực dân.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Joseph_Conrad-remastered_to_black_and_white.png/500px-Joseph_Conrad-remastered_to_black_and_white.png",
+    "notableWorks": [
+      "Heart of Darkness",
+      "Lord Jim",
+      "Nostromo"
+    ]
+  },
+  {
+    "slug": "kenneth-grahame",
+    "name": "Kenneth Grahame",
+    "lifespan": "1859 – 1932",
+    "nationality": "Scotland · Anh",
+    "language": "en",
+    "eraOrStyle": "Văn học thiếu nhi · Đồng thoại",
+    "bio": "Kenneth Grahame là nhà văn người Scotland từng làm thư ký Ngân hàng Anh nhưng nổi tiếng nhờ thế giới đồng thoại ấm áp ven sông nước vùng nông thôn Anh. Khởi nguồn từ những câu chuyện kể cho con trai trước giờ đi ngủ, Gió qua rặng liễu (The Wind in the Willows, 1908) tôn vinh tình bạn thủy chung, sự thanh bình và niềm vui phiêu lưu.",
+    "portraitUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fb/KennethGrahame.jpg",
+    "notableWorks": [
+      "The Wind in the Willows",
+      "The Golden Age"
+    ]
+  },
+  {
+    "slug": "l-frank-baum",
+    "name": "L. Frank Baum",
+    "lifespan": "1856 – 1919",
+    "nationality": "Mỹ",
+    "language": "en",
+    "eraOrStyle": "Cổ tích hiện đại · Kỳ ảo",
+    "bio": "Lyman Frank Baum là nhà văn Mỹ tiên phong sáng tạo ra dòng truyện cổ tích hiện đại mang đậm tinh thần nước Mỹ. Kiệt tác Phù thủy xứ Oz (The Wonderful Wizard of Oz, 1900) cùng 13 phần tiếp theo đã mở ra một thế giới kỳ diệu đầy màu sắc, ca ngợi lòng dũng cảm, trí tuệ, trái tim nhân hậu và tình yêu mái ấm gia đình.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/L._Frank_Baum_%281911%29.jpg/500px-L._Frank_Baum_%281911%29.jpg",
+    "notableWorks": [
+      "The Wonderful Wizard of Oz",
+      "The Marvelous Land of Oz"
+    ]
+  },
+  {
+    "slug": "lewis-carroll",
+    "name": "Lewis Carroll",
+    "lifespan": "1832 – 1898",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Văn học phi lý · Kỳ ảo thiếu nhi",
+    "bio": "Lewis Carroll (bút danh của nhà toán học Charles Lutwidge Dodgson tại Đại học Oxford) là bậc thầy của văn học kỳ ảo và nghệ thuật chơi chữ giàu trí tưởng tượng. Cuốn Alice ở xứ sở thần tiên (1865) đã phá vỡ mọi khuôn mẫu giáo huấn khô khan của sách thiếu nhi thời Victoria và trở thành di sản văn hóa bất hủ.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/LewisCarrollSelfPhoto.jpg/500px-LewisCarrollSelfPhoto.jpg",
+    "notableWorks": [
+      "Alice's Adventures in Wonderland",
+      "Through the Looking-Glass"
+    ]
+  },
+  {
+    "slug": "louisa-may-alcott",
+    "name": "Louisa May Alcott",
+    "lifespan": "1832 – 1888",
+    "nationality": "Mỹ",
+    "language": "en",
+    "eraOrStyle": "Tiểu thuyết trưởng thành · Gia đình",
+    "bio": "Louisa May Alcott là nữ nhà văn Mỹ trưởng thành trong môi trường tri thức tiến bộ vùng New England và tích cực ủng hộ phong trào bãi nô, quyền phụ nữ. Lấy cảm hứng từ chính cuộc sống bên ba người chị em gái, kiệt tác Những người phụ nữ bé nhỏ (Little Women, 1868) đã làm lay động trái tim hàng triệu độc giả suốt hơn một thế kỷ.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Louisa_May_Alcott%2C_c._1870_-_Warren%27s_Portraits%2C_Boston.jpg/500px-Louisa_May_Alcott%2C_c._1870_-_Warren%27s_Portraits%2C_Boston.jpg",
+    "notableWorks": [
+      "Little Women",
+      "Little Men",
+      "Jo's Boys"
+    ]
+  },
+  {
+    "slug": "lucy-maud-montgomery",
+    "name": "Lucy Maud Montgomery",
+    "lifespan": "1874 – 1942",
+    "nationality": "Canada",
+    "language": "en",
+    "eraOrStyle": "Tiểu thuyết trưởng thành · Lãng mạn",
+    "bio": "Lucy Maud Montgomery là nhà văn nổi tiếng bậc nhất của Canada, gắn liền với vẻ đẹp thơ mộng của Đảo Hoàng tử Edward. Cuốn tiểu thuyết đầu tay Anne tóc đỏ dưới chái nhà xanh (Anne of Green Gables, 1908) với cô bé mồ côi giàu trí tưởng tượng và tâm hồn trong sáng đã chinh phục độc giả mọi lứa tuổi trên toàn thế giới.",
+    "portraitUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1d/LMM_signed_photo.jpg",
+    "notableWorks": [
+      "Anne of Green Gables",
+      "Anne of Avonlea",
+      "Emily of New Moon"
+    ]
+  },
+  {
+    "slug": "lytton-strachey",
+    "name": "Lytton Strachey",
+    "lifespan": "1880 – 1932",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Tiểu sử văn học · Nhóm Bloomsbury",
+    "bio": "Giles Lytton Strachey là nhà viết tiểu sử, nhà phê bình và thành viên chủ chốt của nhóm văn nghệ sĩ Bloomsbury tại Anh. Với hai kiệt tác Eminent Victorians (1918) và Queen Victoria (1921), ông đã cách mạng hóa nghệ thuật viết tiểu sử hiện đại bằng lối phân tích tâm lý sắc bén, văn phong tao nhã và tinh thần châm biếm tinh tế.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Carrington_-_Strachey.jpg/500px-Carrington_-_Strachey.jpg",
+    "notableWorks": [
+      "Eminent Victorians",
+      "Queen Victoria"
+    ]
+  },
+  {
+    "slug": "mark-twain",
+    "name": "Mark Twain",
+    "lifespan": "1835 – 1910",
+    "nationality": "Mỹ",
+    "language": "en",
+    "eraOrStyle": "Hiện thực Mỹ · Hài hước & Phiêu lưu",
+    "bio": "Mark Twain (tên thật Samuel Langhorne Clemens) được tôn vinh là \"cha đẻ của văn học Mỹ hiện đại\", từng làm hoa tiêu tàu hơi nước trên sông Mississippi trước khi nổi danh toàn cầu. Các tác phẩm như Những cuộc phiêu lưu của Tom Sawyer, Life on the Mississippi và Roughing It tràn ngập tiếng cười dí dỏm, hơi thở bình dân và tinh thần tự do.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Mark_Twain_by_AF_Bradley_%28cropped_2%29.jpg/500px-Mark_Twain_by_AF_Bradley_%28cropped_2%29.jpg",
+    "notableWorks": [
+      "The Adventures of Tom Sawyer",
+      "Life on the Mississippi",
+      "Roughing It",
+      "Adventures of Huckleberry Finn"
+    ]
+  },
+  {
+    "slug": "mary-shelley",
+    "name": "Mary Shelley",
+    "lifespan": "1797 – 1851",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Văn học Gothic · Khoa học viễn tưởng",
+    "bio": "Mary Shelley là nữ nhà văn Anh sớm bộc lộ thiên tài khi khởi thảo kiệt tác Frankenstein lúc mới 18 tuổi bên bờ hồ Geneva. Xuất bản năm 1818, cuốn tiểu thuyết đặt ra những câu hỏi triết học sâu sắc về trách nhiệm khoa học, sự cô độc và nhân tính, được xem là tác phẩm khoa học viễn tưởng đầu tiên của nhân loại.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Mary_Wollstonecraft_Shelley_Rothwell.tif/lossy-page1-500px-Mary_Wollstonecraft_Shelley_Rothwell.tif.jpg",
+    "notableWorks": [
+      "Frankenstein; or, The Modern Prometheus",
+      "The Last Man"
+    ]
+  },
+  {
+    "slug": "mary-wollstonecraft",
+    "name": "Mary Wollstonecraft",
+    "lifespan": "1759 – 1797",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Triết học Khai sáng · Nữ quyền tiên phong",
+    "bio": "Mary Wollstonecraft là nhà văn, triết gia người Anh và là mẹ của nhà văn Mary Shelley. Cuốn tiểu luận Biện minh cho quyền của phụ nữ (A Vindication of the Rights of Woman, 1792) của bà mạnh mẽ đòi quyền tiếp cận giáo dục bình đẳng cho phụ nữ, trở thành một trong những văn bản khai sinh của triết học nữ quyền hiện đại.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Mary_Wollstonecraft_Portrait.jpg/500px-Mary_Wollstonecraft_Portrait.jpg",
+    "notableWorks": [
+      "A Vindication of the Rights of Woman",
+      "A Vindication of the Rights of Men"
+    ]
+  },
+  {
+    "slug": "milo-winter",
+    "name": "Milo Winter",
+    "lifespan": "1888 – 1956",
+    "nationality": "Mỹ",
+    "language": "en",
+    "eraOrStyle": "Minh họa sách thiếu nhi · Ngụ ngôn",
+    "bio": "Milo Winter là họa sĩ minh họa sách thiếu nhi lừng danh của Mỹ trong thời kỳ hoàng kim của sách in minh họa đầu thế kỷ XX. Ấn bản The Aesop for Children (1919) gắn liền với tên tuổi ông đã mang hơn một trăm truyện ngụ ngôn Aesop đến gần độc giả trẻ bằng lối kể trong sáng và mỹ thuật tinh tế.",
+    "portraitUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Brushtail_the_Fox_-_Milo_Winter_-_Project_Gutenberg_eText_18667.jpg",
+    "notableWorks": [
+      "The Aesop for Children (1919)"
+    ]
+  },
+  {
+    "slug": "nathaniel-hawthorne",
+    "name": "Nathaniel Hawthorne",
+    "lifespan": "1804 – 1864",
+    "nationality": "Mỹ",
+    "language": "en",
+    "eraOrStyle": "Lãng mạn đen tối (Dark Romanticism)",
+    "bio": "Nathaniel Hawthorne là một trong những cây bút lớn nhất của thời kỳ Phục Hưng văn học Mỹ thế kỷ XIX. Sinh ra tại Salem (Massachusetts), ông thường khai thác sâu sắc lịch sử Thanh giáo, mặc cảm tội lỗi và bản chất thiện ác trong Chữ A màu đỏ (The Scarlet Letter), đồng thời viết nên những tập thần thoại Hy Lạp đầy chất thơ cho thiếu nhi.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Nathaniel_Hawthorne_by_Brady%2C_1860-64.jpg/500px-Nathaniel_Hawthorne_by_Brady%2C_1860-64.jpg",
+    "notableWorks": [
+      "The Scarlet Letter",
+      "A Wonder Book for Girls and Boys",
+      "The House of the Seven Gables"
+    ]
+  },
+  {
+    "slug": "oscar-wilde",
+    "name": "Oscar Wilde",
+    "lifespan": "1854 – 1900",
+    "nationality": "Ireland",
+    "language": "en",
+    "eraOrStyle": "Chủ nghĩa Duy mỹ · Kịch & Cổ tích",
+    "bio": "Oscar Wilde là nhà văn, nhà viết kịch và thi sĩ lừng danh người Ireland với trí tuệ sắc sảo, tài ứng biến bậc thầy và những câu châm ngôn bất hủ. Từ tiểu thuyết Gothic Bức chân dung của Dorian Gray đến tập cổ tích trữ tình Hoàng tử Hạnh Phúc, tác phẩm của ông hòa quyện giữa vẻ đẹp lộng lẫy, chất châm biếm và lòng trắc ẩn sâu xa.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Oscar_Wilde_by_Napoleon_Sarony._Three-quarter-length_photograph%2C_seated_%28cropped%29.jpg/500px-Oscar_Wilde_by_Napoleon_Sarony._Three-quarter-length_photograph%2C_seated_%28cropped%29.jpg",
+    "notableWorks": [
+      "The Picture of Dorian Gray",
+      "The Happy Prince, and Other Tales",
+      "The Importance of Being Earnest"
+    ]
+  },
+  {
+    "slug": "ralph-waldo-emerson",
+    "name": "Ralph Waldo Emerson",
+    "lifespan": "1803 – 1882",
+    "nationality": "Mỹ",
+    "language": "en",
+    "eraOrStyle": "Triết học Siêu nghiệm · Tiểu luận",
+    "bio": "Ralph Waldo Emerson là nhà tiểu luận, diễn giả, thi sĩ và linh hồn của phong trào Siêu nghiệm Mỹ thế kỷ XIX. Hai tập Essays (First & Second Series) với các bài viết kinh điển như Self-Reliance, Nature và Friendship đã khơi dậy tinh thần độc lập tư duy, tin vào trực giác cá nhân và tôn trọng sự hài hòa với thiên nhiên.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Ralph_Waldo_Emerson_by_Josiah_Johnson_Hawes_1857.jpg/500px-Ralph_Waldo_Emerson_by_Josiah_Johnson_Hawes_1857.jpg",
+    "notableWorks": [
+      "Essays — First Series",
+      "Essays — Second Series",
+      "Nature"
+    ]
+  },
+  {
+    "slug": "robert-louis-stevenson",
+    "name": "Robert Louis Stevenson",
+    "lifespan": "1850 – 1894",
+    "nationality": "Scotland",
+    "language": "en",
+    "eraOrStyle": "Phiêu lưu · Gothic · Du ký",
+    "bio": "Robert Louis Stevenson là nhà văn đa tài người Scotland với khả năng kể chuyện lôi cuốn ở nhiều thể loại từ phiêu lưu, kinh dị tâm lý đến du ký và tiểu luận. Dù mang bệnh phổi suốt đời, ông vẫn đi khắp châu Âu tới tận Nam Thái Bình Dương và để lại những kiệt tác bất hủ như Đảo giấu vàng và Bác sĩ Jekyll và ông Hyde.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Robert_Louis_Stevenson_by_Henry_Walter_Barnett_bw.jpg/500px-Robert_Louis_Stevenson_by_Henry_Walter_Barnett_bw.jpg",
+    "notableWorks": [
+      "Treasure Island",
+      "The Strange Case of Dr. Jekyll and Mr. Hyde",
+      "Travels with a Donkey in the Cévennes"
+    ]
+  },
+  {
+    "slug": "rudyard-kipling",
+    "name": "Rudyard Kipling",
+    "lifespan": "1865 – 1936",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Truyện ngắn · Văn học thiếu nhi",
+    "bio": "Rudyard Kipling sinh tại Bombay (Ấn Độ) và là nhà văn nói tiếng Anh đầu tiên giành giải Nobel Văn học năm 1907. Ông nổi tiếng với tài kể chuyện sống động, nhịp điệu giàu nhạc tính và trí tưởng tượng phong phú trong các tác phẩm thiếu nhi kinh điển như Chuyện rừng xanh và Just So Stories.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Rudyard_Kipling_%28portrait%29.jpg/500px-Rudyard_Kipling_%28portrait%29.jpg",
+    "notableWorks": [
+      "Just So Stories",
+      "The Jungle Book",
+      "Kim"
+    ]
+  },
+  {
+    "slug": "saki",
+    "name": "Saki",
+    "lifespan": "1870 – 1916",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Truyện ngắn trào phúng thời Edward",
+    "bio": "Saki là bút danh của nhà văn người Anh Hector Hugh Munro, bậc thầy của thể loại truyện ngắn châm biếm gọn ghẽ, sắc lạnh và đầy bất ngờ. Tập The Chronicles of Clovis (1911) mang đậm nét hài hước tinh quái chế giễu sự trưởng giả và khuôn phép của giới thượng lưu Anh thời Edward.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Hector_Hugh_Munro_aka_Saki%2C_by_E_O_Hoppe%2C_1913.jpg/500px-Hector_Hugh_Munro_aka_Saki%2C_by_E_O_Hoppe%2C_1913.jpg",
+    "notableWorks": [
+      "The Chronicles of Clovis",
+      "Beasts and Super-Beasts"
+    ]
+  },
+  {
+    "slug": "thomas-hardy",
+    "name": "Thomas Hardy",
+    "lifespan": "1840 – 1928",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Hiện thực · Chủ nghĩa tự nhiên",
+    "bio": "Thomas Hardy là tiểu thuyết gia và thi sĩ lớn người Anh gắn liền với miền quê hư cấu Wessex đậm chất bi kịch và trữ tình. Các tiểu thuyết như Tess of the d'Urbervilles (1891) cảm thông sâu sắc với thân phận con người trước định mệnh nghiệt ngã và sự hà khắc của đạo đức xã hội thời Victoria.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Thomas_Hardy_Restored_Portrait_1910%E2%80%931915_%283x4_cropped%29.jpg/500px-Thomas_Hardy_Restored_Portrait_1910%E2%80%931915_%283x4_cropped%29.jpg",
+    "notableWorks": [
+      "Tess of the d'Urbervilles",
+      "Far from the Madding Crowd",
+      "Jude the Obscure"
+    ]
+  },
+  {
+    "slug": "thomas-malory",
+    "name": "Thomas Malory",
+    "lifespan": "khoảng 1415 – 1471",
+    "nationality": "Anh",
+    "language": "en",
+    "eraOrStyle": "Văn học Trung cổ · Truyền thuyết hiệp sĩ",
+    "bio": "Sir Thomas Malory là hiệp sĩ và nhà văn Anh thế kỷ XV, tác giả bộ sử thi văn xuôi kinh điển Le Morte d'Arthur được William Caxton in lần đầu năm 1485. Tác phẩm tổng hợp và tái sáng tạo trọn vẹn huyền thoại Vua Arthur, các Hiệp sĩ Bàn Tròn, phù thủy Merlin và hành trình tìm kiếm Chén Thánh.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/1485_malory_thomas_le_morte_darthur-image.png/500px-1485_malory_thomas_le_morte_darthur-image.png",
+    "notableWorks": [
+      "Le Morte d'Arthur"
+    ]
+  },
+  {
+    "slug": "thomas-paine",
+    "name": "Thomas Paine",
+    "lifespan": "1737 – 1809",
+    "nationality": "Anh · Mỹ",
+    "language": "en",
+    "eraOrStyle": "Chính luận Khai sáng",
+    "bio": "Thomas Paine là nhà tư tưởng, nhà cách mạng và cây bút chính luận lừng danh thời Khai sáng. Tập tiểu luận ngắn gọn, sắc bén Common Sense (1776) của ông viết bằng ngôn ngữ dễ hiểu cho mọi tầng lớp nhân dân đã thổi bùng khát vọng độc lập và góp phần quan trọng vào sự ra đời của Hợp chúng quốc Hoa Kỳ.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Laurent_Dabos_%E2%80%93_Thomas_Paine_%E2%80%93_Google_Art_Project.jpg/500px-Laurent_Dabos_%E2%80%93_Thomas_Paine_%E2%80%93_Google_Art_Project.jpg",
+    "notableWorks": [
+      "Common Sense",
+      "Rights of Man",
+      "The Age of Reason"
+    ]
+  },
+  {
+    "slug": "washington-irving",
+    "name": "Washington Irving",
+    "lifespan": "1783 – 1859",
+    "nationality": "Mỹ",
+    "language": "en",
+    "eraOrStyle": "Lãng mạn · Truyện ngắn Mỹ sơ khai",
+    "bio": "Washington Irving là nhà văn Mỹ đầu tiên đạt danh tiếng rộng khắp tại châu Âu, được xem là người khai sinh truyền thống truyện ngắn hiện đại Hoa Kỳ. Trong tập The Sketch Book of Geoffrey Crayon, Gent., ông tạo nên hai huyền thoại bất tử của văn hóa Mỹ là Rip Van Winkle và Truyền thuyết thung lũng Sleepy Hollow.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Portrait_of_Washington_Irving_attr._to_Charles_Robert_Leslie.jpg/500px-Portrait_of_Washington_Irving_attr._to_Charles_Robert_Leslie.jpg",
+    "notableWorks": [
+      "The Legend of Sleepy Hollow",
+      "The Sketch Book of Geoffrey Crayon, Gent.",
+      "Rip Van Winkle"
+    ]
+  }
+]

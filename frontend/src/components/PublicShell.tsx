@@ -1,4 +1,4 @@
-import { BookOpen, Flame, History, Home, Search } from 'lucide-react';
+import { BookOpen, Flame, History, Home, Search, Users } from 'lucide-react';
 import Link from 'next/link';
 import { CategoryNavDropdown } from './CategoryNavDropdown';
 import { HeaderAuthBar } from './HeaderAuthBar';
@@ -55,6 +55,9 @@ export function PublicShell({ children }: PublicShellProps) {
                 Kho sách
               </Link>
               <CategoryNavDropdown />
+              <Link href="/authors" className={styles.navLink}>
+                Tác giả
+              </Link>
               <Link href="/books?sort=featured" className={styles.navLink}>
                 Nổi bật
               </Link>
@@ -79,6 +82,9 @@ export function PublicShell({ children }: PublicShellProps) {
               <BookOpen size={18} aria-hidden="true" />
             </Link>
             <CategoryNavDropdown mobile />
+            <Link href="/authors" className={styles.mobileNavLink} aria-label="Tác giả">
+              <Users size={18} aria-hidden="true" />
+            </Link>
             <Link href="/books?sort=featured" className={styles.mobileNavLink} aria-label="Nổi bật">
               <Flame size={18} aria-hidden="true" />
             </Link>
@@ -116,6 +122,9 @@ export function PublicShell({ children }: PublicShellProps) {
                 </li>
                 <li>
                   <Link href="/books">Kho sách</Link>
+                </li>
+                <li>
+                  <Link href="/authors">Tác giả</Link>
                 </li>
                 <li>
                   <Link href="/books?sort=featured">Sách nổi bật</Link>
