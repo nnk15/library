@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { categoryFormSchema, slugifyCategoryName } from './category-schemas.ts';
+import {
+  buildCategoryPatchPayload,
+  categoryFormSchema,
+  slugifyCategoryName,
+} from './category-schemas.ts';
 
 test('slugifyCategoryName normalizes Vietnamese diacritics and symbols consistently', () => {
   assert.equal(slugifyCategoryName('Tiểu thuyết'), 'tieu-thuyet');
@@ -78,4 +82,36 @@ test('categoryFormSchema normalizes Unicode NFC/NFD before enforcing 100-char li
     categoryFormSchema.safeParse({ name: nfd101, slug: '', description: '' }).success,
     false,
   );
+});
+
+test('buildCategoryPatchPayload emits only changed fields to avoid two-tab overwrite', () => {
+  const initial = {
+    name: 'Tiểu thuyết',
+    slug: 'tieu-thuyet',
+    description: 'Mô tả ban đầu',
+  };
+
+  // Tab B only changes name -> description & slug are omitted so Tab A description edit is preserved
+  const nameOnlyPatch = buildCategoryPatchPayload(initial, {
+    name: 'Tiểu thuyết Việt',
+    slug: 'tieu-thuyet',
+    description: 'Mô tả ban đầu',
+  });
+  assert.deepEqual(nameOnlyPatch, { name: 'Tiểu thuyết Việt' });
+
+  // Explicitly clearing description sends empty string
+  const clearDescPatch = buildCategoryPatchPayload(initial, {
+    name: 'Tiểu thuyết',
+    slug: 'tieu-thuyet',
+    description: '',
+  });
+  assert.deepEqual(clearDescPatch, { description: '' });
+
+  // Equivalent NFD input produces empty diff
+  const noOpPatch = buildCategoryPatchPayload(initial, {
+    name: 'Tiểu thuyết'.normalize('NFD'),
+    slug: 'tieu-thuyet',
+    description: 'Mô tả ban đầu'.normalize('NFD'),
+  });
+  assert.deepEqual(noOpPatch, {});
 });

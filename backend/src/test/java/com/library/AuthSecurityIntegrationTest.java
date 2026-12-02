@@ -1,6 +1,7 @@
 package com.library;
 
 import com.library.security.ClientIpResolver;
+import com.library.security.DatabaseRateLimiter;
 import com.library.security.SessionRevocationService;
 import com.library.security.SessionValidationFilter;
 import com.library.user.User;
@@ -61,6 +62,9 @@ class AuthSecurityIntegrationTest {
 
     @Autowired
     private ClientIpResolver clientIpResolver;
+
+    @Autowired
+    private DatabaseRateLimiter databaseRateLimiter;
 
     @Autowired
     private FindByIndexNameSessionRepository<? extends Session> sessionRepository;
@@ -422,6 +426,25 @@ class AuthSecurityIntegrationTest {
         } finally {
             pool.shutdownNow();
         }
+    }
+
+    @Test
+    void purgeExpiredBucketsRemovesOnlyExpiredRateLimitRows() {
+        jdbcTemplate.update(
+            "INSERT INTO rate_limits (key, request_count, reset_at) VALUES (?, 3, NOW() - INTERVAL '10 minutes')",
+            "expired_test_key"
+        );
+        jdbcTemplate.update(
+            "INSERT INTO rate_limits (key, request_count, reset_at) VALUES (?, 2, NOW() + INTERVAL '10 minutes')",
+            "active_test_key"
+        );
+
+        int purged = databaseRateLimiter.purgeExpiredBuckets();
+        assertThat(purged).isGreaterThanOrEqualTo(1);
+
+        List<String> remaining = jdbcTemplate.queryForList("SELECT key FROM rate_limits", String.class);
+        assertThat(remaining).contains("active_test_key");
+        assertThat(remaining).doesNotContain("expired_test_key");
     }
 
     private User createUser(String email, String rawPassword, String displayName, UserRole role, UserStatus status) {

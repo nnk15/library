@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ApiClientError } from './api-client.ts';
-import { formatLogoutError } from './auth-client.ts';
+import { formatLogoutError, getSessionState } from './auth-client.ts';
 import { safeNextPath } from './auth-redirect.ts';
 import { loginSchema, registerSchema } from './auth-schemas.ts';
 
@@ -89,4 +89,36 @@ test('formatLogoutError returns actionable retry guidance on failure (UF-06)', (
   const networkMsg = formatLogoutError(new TypeError('Failed to fetch'));
   assert.match(networkMsg, /thử lại/i);
   assert.match(networkMsg, /chưa bị hủy/i);
+});
+
+test('getSessionState distinguishes 503 backend outages from 401 guest state', async () => {
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify({
+          error: { code: 'SERVICE_UNAVAILABLE', message: 'Backend tạm gián đoạn.' },
+        }),
+        { status: 503, headers: { 'content-type': 'application/json' } },
+      )) as unknown as typeof fetch;
+
+    const unavailable = await getSessionState();
+    assert.equal(unavailable.status, 'unavailable');
+    assert.equal(unavailable.user, null);
+    assert.match(unavailable.errorMessage ?? '', /Backend tạm gián đoạn/);
+
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify({
+          error: { code: 'UNAUTHENTICATED', message: 'Chưa đăng nhập.' },
+        }),
+        { status: 401, headers: { 'content-type': 'application/json' } },
+      )) as unknown as typeof fetch;
+
+    const guest = await getSessionState();
+    assert.equal(guest.status, 'guest');
+    assert.equal(guest.errorMessage, null);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

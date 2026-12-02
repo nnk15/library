@@ -42,8 +42,10 @@ export function AuthForm({ mode }: AuthFormProps) {
         if (!active) return;
         if (state.lockedNotice) {
           setFormError(state.lockedNotice);
+        } else if (state.status === 'unavailable' && state.errorMessage) {
+          setFormError(state.errorMessage);
         }
-        if (state.user) {
+        if (state.status === 'authenticated' && state.user) {
           if (mode === 'admin-login' && state.user.role !== 'admin') {
             setWrongPortalUser(state.user);
             setCheckingSession(false);

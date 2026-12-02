@@ -47,3 +47,39 @@ export const categoryFormSchema = z.object({
 });
 
 export type CategoryFormValues = z.infer<typeof categoryFormSchema>;
+
+export interface CategoryPatchPayload {
+  name?: string;
+  slug?: string;
+  description?: string;
+}
+
+/**
+ * Builds a minimal partial PATCH payload containing only fields modified from initial values,
+ * preventing concurrent edits in another tab from being overwritten.
+ */
+export function buildCategoryPatchPayload(
+  initial: CategoryFormValues,
+  next: CategoryFormValues,
+): CategoryPatchPayload {
+  const payload: CategoryPatchPayload = {};
+  const initName = normalizeNfcTrim(initial.name);
+  const nextName = normalizeNfcTrim(next.name);
+  if (nextName !== initName) {
+    payload.name = nextName;
+  }
+
+  const initSlug = normalizeNfcTrim(initial.slug);
+  const nextSlug = normalizeNfcTrim(next.slug);
+  if (nextSlug.length > 0 && nextSlug !== initSlug) {
+    payload.slug = nextSlug;
+  }
+
+  const initDesc = normalizeNfcTrim(initial.description);
+  const nextDesc = normalizeNfcTrim(next.description);
+  if (nextDesc !== initDesc) {
+    payload.description = nextDesc;
+  }
+
+  return payload;
+}

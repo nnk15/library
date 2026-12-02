@@ -16,9 +16,13 @@ export interface CsrfTokenDto {
   parameterName: string;
 }
 
+export type SessionStatus = 'authenticated' | 'guest' | 'locked' | 'unavailable';
+
 export interface SessionState {
+  status: SessionStatus;
   user: UserDto | null;
   lockedNotice: string | null;
+  errorMessage: string | null;
 }
 
 let cachedCsrf: CsrfTokenDto | null = null;
@@ -80,18 +84,29 @@ export async function apiMutate<T>(
 export async function getSessionState(): Promise<SessionState> {
   try {
     const res = await apiFetch<UserDto>('/api/v1/auth/me', { method: 'GET' });
-    return { user: res.data, lockedNotice: null };
+    return { status: 'authenticated', user: res.data, lockedNotice: null, errorMessage: null };
   } catch (err) {
     if (err instanceof ApiClientError) {
       if (err.status === 401) {
-        return { user: null, lockedNotice: null };
+        return { status: 'guest', user: null, lockedNotice: null, errorMessage: null };
       }
       if (err.status === 403 && err.code === 'ACCOUNT_LOCKED') {
         clearCsrfCache();
-        return { user: null, lockedNotice: err.message };
+        return { status: 'locked', user: null, lockedNotice: err.message, errorMessage: null };
       }
+      return {
+        status: 'unavailable',
+        user: null,
+        lockedNotice: null,
+        errorMessage: err.message || 'Không thể kiểm tra trạng thái phiên lúc này.',
+      };
     }
-    return { user: null, lockedNotice: null };
+    return {
+      status: 'unavailable',
+      user: null,
+      lockedNotice: null,
+      errorMessage: 'Không thể kết nối tới máy chủ để kiểm tra phiên đăng nhập.',
+    };
   }
 }
 

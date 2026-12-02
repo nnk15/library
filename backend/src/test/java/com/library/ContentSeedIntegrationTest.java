@@ -71,6 +71,14 @@ class ContentSeedIntegrationTest {
         userRepository.saveAndFlush(new User(null, "reader@library.test", passwordEncoder.encode("ReaderPass123!"), "Reader", UserRole.READER));
         assertThatThrownBy(() -> seedService.createAdmin("reader@library.test", "NewPass123!", "Hack"))
             .isInstanceOf(IllegalStateException.class);
+
+        // create-admin phải từ chối email sai định dạng @Email (như form login) và mật khẩu yếu (BR-02)
+        assertThatThrownBy(() -> seedService.createAdmin("admin@", "StrongPass123!", "Bad Email"))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("@Email");
+        assertThatThrownBy(() -> seedService.createAdmin("weakadmin@library.test", "12345678", "Weak Pw"))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("password");
     }
 
     @Test
@@ -104,5 +112,43 @@ class ContentSeedIntegrationTest {
             .isInstanceOf(IllegalStateException.class)
             .hasMessageContaining("DV-03")
             .hasMessageContaining("DV-08");
+    }
+
+    @Test
+    void shouldRejectCaseInsensitiveDuplicateCategoriesAndDraftChapterWithNullContent(@TempDir Path tempDir) throws Exception {
+        Path sourceDir = Path.of("../content").toAbsolutePath().normalize();
+        Files.createDirectories(tempDir.resolve("demo"));
+        Files.createDirectories(tempDir.resolve("system"));
+        Files.copy(sourceDir.resolve("demo/books.json"), tempDir.resolve("demo/books.json"));
+        Files.copy(sourceDir.resolve("system/pages-and-copy.json"), tempDir.resolve("system/pages-and-copy.json"));
+        Files.copy(sourceDir.resolve("rights-register.json"), tempDir.resolve("rights-register.json"));
+
+        // Hai thể loại khác slug nhưng trùng tên không phân biệt hoa/thường (vi phạm uq_categories_lower_name)
+        String dupCategories = """
+            [
+              { "slug": "tieu-thuyet", "name": "Tiểu thuyết", "description": "A" },
+              { "slug": "tieu-thuyet-2", "name": "TIỂU THUYẾT", "description": "B" }
+            ]
+            """;
+        Files.writeString(tempDir.resolve("categories.json"), dupCategories, StandardCharsets.UTF_8);
+
+        // Chương Draft bị thiếu trường content (null -> vi phạm chapters.content NOT NULL)
+        String nullContentDraft = """
+            [
+              {
+                "book_slug": "vuon-chu-ben-song",
+                "chapter_number": 1,
+                "chapter_slug": "chuong-1-nhap",
+                "title": "Chương 1 nháp",
+                "publish_status": "draft"
+              }
+            ]
+            """;
+        Files.writeString(tempDir.resolve("demo/chapters.json"), nullContentDraft, StandardCharsets.UTF_8);
+
+        assertThatThrownBy(() -> validationService.validateAll(tempDir))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("DV-02: Duplicate category name")
+            .hasMessageContaining("DV-11: Missing chapter content");
     }
 }

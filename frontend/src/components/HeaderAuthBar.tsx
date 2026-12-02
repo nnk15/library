@@ -3,29 +3,43 @@
 import { AlertCircle, LogIn, LogOut, RotateCcw, ShieldCheck, User, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { formatLogoutError, getSessionState, logoutUser, type UserDto } from '@/lib/auth-client';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  formatLogoutError,
+  getSessionState,
+  logoutUser,
+  type SessionStatus,
+  type UserDto,
+} from '@/lib/auth-client';
 
 export function HeaderAuthBar() {
   const router = useRouter();
+  const [status, setStatus] = useState<SessionStatus | 'loading'>('loading');
   const [user, setUser] = useState<UserDto | null>(null);
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
+  const [sessionError, setSessionError] = useState<string | null>(null);
   const [logoutError, setLogoutError] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+
+  const checkSession = useCallback(async () => {
+    setStatus('loading');
+    setSessionError(null);
+    const state = await getSessionState();
+    setStatus(state.status);
+    setUser(state.user);
+    setLockedNotice(state.lockedNotice);
+    setSessionError(state.errorMessage);
+  }, []);
 
   useEffect(() => {
     let active = true;
-    getSessionState()
-      .then((state) => {
-        if (!active) return;
-        setUser(state.user);
-        setLockedNotice(state.lockedNotice);
-        setLoaded(true);
-      })
-      .catch(() => {
-        if (active) setLoaded(true);
-      });
+    getSessionState().then((state) => {
+      if (!active) return;
+      setStatus(state.status);
+      setUser(state.user);
+      setLockedNotice(state.lockedNotice);
+      setSessionError(state.errorMessage);
+    });
     return () => {
       active = false;
     };
@@ -37,6 +51,7 @@ export function HeaderAuthBar() {
     try {
       await logoutUser();
       setUser(null);
+      setStatus('guest');
       router.refresh();
     } catch (err) {
       // UF-06: Keep current session state and inform user to retry instead of faking success
@@ -70,12 +85,12 @@ export function HeaderAuthBar() {
     fontWeight: 600,
   };
 
-  const alertMessage = logoutError ?? lockedNotice;
+  const alertMessage = logoutError ?? lockedNotice ?? sessionError;
 
   return (
     <>
       <nav aria-label="Tài khoản" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-        {!loaded ? null : user ? (
+        {status === 'loading' ? null : status === 'authenticated' && user ? (
           <>
             <span
               style={{
@@ -115,6 +130,15 @@ export function HeaderAuthBar() {
               <span>{loggingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}</span>
             </button>
           </>
+        ) : status === 'unavailable' ? (
+          <button
+            type="button"
+            onClick={() => void checkSession()}
+            style={buttonStyle}
+          >
+            <RotateCcw size={16} aria-hidden="true" />
+            <span>Thử kết nối lại</span>
+          </button>
         ) : (
           <>
             <Link href="/login" style={buttonStyle}>
@@ -152,7 +176,7 @@ export function HeaderAuthBar() {
             <AlertCircle size={16} style={{ flexShrink: 0 }} aria-hidden="true" />
             <span>{alertMessage}</span>
           </span>
-          {logoutError && user && (
+          {logoutError && user ? (
             <button
               type="button"
               onClick={handleLogout}
@@ -174,7 +198,28 @@ export function HeaderAuthBar() {
               <RotateCcw size={14} aria-hidden="true" />
               <span>Thử lại</span>
             </button>
-          )}
+          ) : status === 'unavailable' ? (
+            <button
+              type="button"
+              onClick={() => void checkSession()}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                minHeight: '36px',
+                padding: '6px 12px',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid var(--color-danger)',
+                background: 'var(--color-surface)',
+                color: 'var(--color-danger)',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+              <span>Thử lại</span>
+            </button>
+          ) : null}
         </div>
       )}
     </>

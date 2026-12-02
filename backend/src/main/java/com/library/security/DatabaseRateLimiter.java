@@ -10,8 +10,11 @@ import java.util.List;
 import java.util.Locale;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -27,6 +30,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class DatabaseRateLimiter {
 
+    private static final Logger log = LoggerFactory.getLogger(DatabaseRateLimiter.class);
     private static final String HMAC_ALGORITHM = "HmacSHA256";
 
     private static final String UPSERT_SQL = """
@@ -51,6 +55,7 @@ public class DatabaseRateLimiter {
         """;
 
     private static final String DELETE_SQL = "DELETE FROM rate_limits WHERE key = ?";
+    private static final String PURGE_EXPIRED_SQL = "DELETE FROM rate_limits WHERE reset_at <= NOW()";
 
     private final JdbcTemplate jdbcTemplate;
     private final TransactionTemplate requiresNewTx;
@@ -97,6 +102,23 @@ public class DatabaseRateLimiter {
     public void reset(String scope, String rawIdentifier) {
         String key = hashKey(scope, rawIdentifier);
         requiresNewTx.executeWithoutResult(status -> jdbcTemplate.update(DELETE_SQL, key));
+    }
+
+    /**
+     * Periodically purges expired rate_limits rows (utilizing ix_rate_limits_reset_at)
+     * so stale one-off keys do not accumulate over time.
+     */
+    @Scheduled(
+        fixedDelayString = "${app.security.rate-limit-cleanup-ms:3600000}",
+        initialDelayString = "${app.security.rate-limit-cleanup-ms:3600000}"
+    )
+    public int purgeExpiredBuckets() {
+        Integer deleted = requiresNewTx.execute(status -> jdbcTemplate.update(PURGE_EXPIRED_SQL));
+        int count = deleted == null ? 0 : deleted;
+        if (count > 0) {
+            log.debug("Purged {} expired rate_limits rows", count);
+        }
+        return count;
     }
 
     private BucketState increment(String scope, String rawIdentifier, Duration window) {

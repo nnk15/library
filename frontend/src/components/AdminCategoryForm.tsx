@@ -11,9 +11,11 @@ import {
   updateAdminCategory,
 } from '@/lib/category-client';
 import {
+  buildCategoryPatchPayload,
   categoryFormSchema,
   normalizeNfcTrim,
   slugifyCategoryName,
+  type CategoryFormValues,
 } from '@/lib/category-schemas';
 import { AdminShell } from './AdminShell';
 import styles from './AdminShell.module.css';
@@ -36,6 +38,7 @@ function CategoryFormInner({ mode, categoryId }: AdminCategoryFormProps) {
   const [slug, setSlug] = useState('');
   const [originalSlug, setOriginalSlug] = useState('');
   const [description, setDescription] = useState('');
+  const [initialValues, setInitialValues] = useState<CategoryFormValues | null>(null);
 
   const [loading, setLoading] = useState(isEdit);
   const [loadError, setLoadError] = useState<LoadErrorState>(null);
@@ -49,10 +52,16 @@ function CategoryFormInner({ mode, categoryId }: AdminCategoryFormProps) {
     setLoadError(null);
     try {
       const cat = await getAdminCategory(categoryId);
-      setName(cat.name);
-      setSlug(cat.slug);
-      setOriginalSlug(cat.slug);
-      setDescription(cat.description ?? '');
+      const loaded: CategoryFormValues = {
+        name: cat.name,
+        slug: cat.slug,
+        description: cat.description ?? '',
+      };
+      setName(loaded.name);
+      setSlug(loaded.slug);
+      setOriginalSlug(loaded.slug);
+      setDescription(loaded.description);
+      setInitialValues(loaded);
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 404) {
         setLoadError({ kind: 'not-found', message: 'Không tìm thấy thể loại yêu cầu.' });
@@ -98,8 +107,15 @@ function CategoryFormInner({ mode, categoryId }: AdminCategoryFormProps) {
     setSubmitting(true);
     try {
       if (isEdit && categoryId) {
-        await updateAdminCategory(categoryId, parsed.data);
-        router.push('/admin/categories?status=updated');
+        const patch = initialValues
+          ? buildCategoryPatchPayload(initialValues, parsed.data)
+          : parsed.data;
+        if (Object.keys(patch).length > 0) {
+          await updateAdminCategory(categoryId, patch);
+          router.push('/admin/categories?status=updated');
+        } else {
+          router.push('/admin/categories');
+        }
       } else {
         await createAdminCategory(parsed.data);
         router.push('/admin/categories?status=created');

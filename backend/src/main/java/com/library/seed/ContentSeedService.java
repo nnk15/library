@@ -9,6 +9,7 @@ import com.library.chapter.ChapterRepository;
 import com.library.common.enums.BookLanguage;
 import com.library.common.enums.PublishStatus;
 import com.library.common.enums.ReadingStatus;
+import com.library.security.PasswordPolicyValidator;
 import com.library.seed.ContentDtos.BookSeed;
 import com.library.seed.ContentDtos.CategorySeed;
 import com.library.seed.ContentDtos.ChapterSeed;
@@ -16,6 +17,10 @@ import com.library.seed.ContentDtos.ValidatedBundle;
 import com.library.user.User;
 import com.library.user.UserRepository;
 import com.library.user.UserRole;
+import jakarta.validation.Validator;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -41,6 +46,8 @@ public class ContentSeedService {
     private final ChapterRepository chapterRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final PasswordPolicyValidator passwordPolicyValidator;
+    private final Validator validator;
 
     private final String appEnv;
     private final boolean allowStressSeed;
@@ -53,6 +60,8 @@ public class ContentSeedService {
         ChapterRepository chapterRepository,
         UserRepository userRepository,
         PasswordEncoder passwordEncoder,
+        PasswordPolicyValidator passwordPolicyValidator,
+        Validator validator,
         @Value("${app.env:local}") String appEnv,
         @Value("${app.seed.allow-stress:false}") boolean allowStressSeed,
         @Value("${spring.datasource.url:}") String datasourceUrl
@@ -63,6 +72,8 @@ public class ContentSeedService {
         this.chapterRepository = chapterRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.passwordPolicyValidator = passwordPolicyValidator;
+        this.validator = validator;
         this.appEnv = appEnv;
         this.allowStressSeed = allowStressSeed;
         this.datasourceUrl = datasourceUrl;
@@ -233,15 +244,17 @@ public class ContentSeedService {
 
     /**
      * Khởi tạo tài khoản Admin an toàn qua CLI (không tự nâng quyền tài khoản Reader có sẵn).
+     * Dùng đúng quy tắc @Email (như LoginRequest) và PasswordPolicyValidator (BR-02).
      */
     @Transactional
     public User createAdmin(String rawEmail, String rawPassword, String displayName) {
         String email = User.normalizeEmail(rawEmail);
-        if (email == null || !email.contains("@")) {
-            throw new IllegalArgumentException("Invalid admin email.");
+        if (email == null || !validator.validate(new AdminEmailCheck(email)).isEmpty()) {
+            throw new IllegalArgumentException("Invalid admin email format: must satisfy login @Email validation.");
         }
-        if (rawPassword == null || rawPassword.length() < 8 || rawPassword.length() > 128) {
-            throw new IllegalArgumentException("Admin password must be between 8 and 128 characters.");
+        List<String> passwordErrors = passwordPolicyValidator.validate(rawPassword, email);
+        if (!passwordErrors.isEmpty()) {
+            throw new IllegalArgumentException("Invalid admin password: " + String.join(" ", passwordErrors));
         }
 
         Optional<User> existing = userRepository.findByEmail(email);
@@ -256,5 +269,13 @@ public class ContentSeedService {
         String hash = passwordEncoder.encode(rawPassword);
         String name = (displayName == null || displayName.isBlank()) ? "Quản trị viên" : displayName.trim();
         return userRepository.save(new User(null, email, hash, name, UserRole.ADMIN));
+    }
+
+    private record AdminEmailCheck(
+        @NotBlank
+        @Email
+        @Size(max = 254)
+        String email
+    ) {
     }
 }

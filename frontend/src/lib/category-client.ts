@@ -1,6 +1,6 @@
 import { apiFetch } from './api-client.ts';
 import { apiMutate } from './auth-client.ts';
-import type { CategoryFormValues } from './category-schemas.ts';
+import type { CategoryFormValues, CategoryPatchPayload } from './category-schemas.ts';
 
 export interface PublicCategoryDto {
   id: string;
@@ -50,15 +50,11 @@ export async function createAdminCategory(payload: CategoryFormValues): Promise<
 
 export async function updateAdminCategory(
   id: string,
-  payload: CategoryFormValues,
+  payload: CategoryPatchPayload,
 ): Promise<AdminCategoryDto> {
   return apiMutate<AdminCategoryDto>(`/api/v1/admin/categories/${encodeURIComponent(id)}`, {
     method: 'PATCH',
-    body: {
-      name: payload.name,
-      slug: payload.slug || undefined,
-      description: payload.description,
-    },
+    body: payload,
   });
 }
 

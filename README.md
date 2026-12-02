@@ -30,8 +30,15 @@ library/
 └── .env.example       # Mẫu biến môi trường (không chứa bí mật thật)
 ```
 
-## Khởi chạy nhanh trên máy Local (Slice 01 Foundation đã sẵn sàng)
-1. Copy `.env.example` thành `.env` (cả `compose.yaml` và `application-local.yml` đều tự động nạp `../.env` và dùng chung mật khẩu local mặc định `library_local_dev_pw` ở cổng PostgreSQL Docker **`5433`** để tránh trùng cổng `5432` trên Windows).
+## Khởi chạy nhanh trên máy Local
+1. Tạo file biến môi trường cho **cả Backend lẫn Frontend**:
+   ```powershell
+   Copy-Item .env.example .env
+   Copy-Item frontend\.env.local.example frontend\.env.local
+   ```
+   - `compose.yaml` và `application-local.yml` tự động nạp `../.env` (cổng PostgreSQL Docker **`5433`** để tránh trùng cổng `5432` trên Windows).
+   - `frontend/.env.local` bắt buộc có `BACKEND_URL=http://localhost:8080` để Next.js Thin Proxy chuyển tiếp `/api/v1/*` sang Spring Boot (nếu thiếu, proxy trả `503`), và `PROXY_SHARED_SECRET` phải khớp với Backend để ký header `X-Library-Client-IP`.
+   - *(Ghi chú triển khai tự host ngoài Vercel: cấu hình reverse proxy biên ghi đè `X-Real-IP` từ `$remote_addr` trước khi Next.js ký header IP.)*
 2. Khởi chạy PostgreSQL 16 (`library` & `library_stress`):
    ```powershell
    docker compose up -d --wait

@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import org.springframework.stereotype.Service;
@@ -72,14 +73,17 @@ public class ContentValidationService {
             Files.readString(rightsPath, StandardCharsets.UTF_8), RightsRegister.class
         );
 
-        // DV-02..04: Categories unique slugs & names
+        // DV-02..04: Categories unique slugs & case-insensitive names (matches uq_categories_lower_name)
         Set<String> catSlugs = new HashSet<>();
+        Set<String> catLowerNames = new HashSet<>();
         for (CategorySeed c : categories) {
             if (c.slug() == null || c.slug().isBlank() || !catSlugs.add(c.slug())) {
                 errors.add("DV-02: Invalid or duplicate category slug: " + c.slug());
             }
             if (c.name() == null || c.name().isBlank()) {
                 errors.add("DV-02: Blank category name for slug: " + c.slug());
+            } else if (!catLowerNames.add(c.name().trim().toLowerCase(Locale.ROOT))) {
+                errors.add("DV-02: Duplicate category name (case-insensitive): " + c.name());
             }
         }
 
@@ -165,7 +169,9 @@ public class ContentValidationService {
             if (ch.chapterSlug() == null || ch.chapterSlug().isBlank() || !chSlugKeys.add(ch.bookSlug() + ":" + ch.chapterSlug())) {
                 errors.add("DV-07: Invalid or duplicate chapter_slug: " + ch.bookSlug() + "/" + ch.chapterSlug());
             }
-            if (ch.content() != null && ch.content().getBytes(StandardCharsets.UTF_8).length > 512 * 1024) {
+            if (ch.content() == null) {
+                errors.add("DV-11: Missing chapter content (must be non-null): " + ch.bookSlug() + "/" + ch.chapterSlug());
+            } else if (ch.content().getBytes(StandardCharsets.UTF_8).length > 512 * 1024) {
                 errors.add("DV-11: Chapter content exceeds 512 KiB limit: " + ch.bookSlug() + "/" + ch.chapterSlug());
             }
             if (ch.publishStatus() == null || ch.publishStatus().isBlank()) {
