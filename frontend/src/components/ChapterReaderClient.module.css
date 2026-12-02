@@ -72,6 +72,30 @@
   color: var(--color-muted);
 }
 
+@media (max-width: 639.98px) {
+  .readerSurface {
+    padding-block: var(--space-4);
+  }
+
+  .toolbar {
+    gap: var(--space-2);
+    padding: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+
+  .fontControls {
+    gap: var(--space-1);
+  }
+
+  .fontControls .toolBtn {
+    padding-inline: 6px;
+  }
+
+  .fontReadout {
+    min-width: 32px;
+  }
+}
+
 .article {
   max-width: var(--reading-max-width);
   margin-inline: auto;

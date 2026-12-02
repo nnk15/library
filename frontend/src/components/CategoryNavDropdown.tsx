@@ -2,15 +2,14 @@
 
 import { ChevronDown, FolderTree } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { listPublicCategories, type PublicCategoryDto } from '@/lib/category-client';
 import styles from './PublicShell.module.css';
+import { useHeaderDisclosure } from './useHeaderDisclosure';
 
 export function CategoryNavDropdown({ mobile = false }: { mobile?: boolean }) {
   const panelId = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, rootRef, triggerRef } = useHeaderDisclosure();
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [categories, setCategories] = useState<PublicCategoryDto[]>([]);
 
@@ -23,33 +22,6 @@ export function CategoryNavDropdown({ mobile = false }: { mobile?: boolean }) {
       setStatus('error');
     }
   }
-
-  useEffect(() => {
-    if (!open) return;
-
-    function closeFromOutside(event: Event) {
-      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) {
-        setOpen(false);
-      }
-    }
-
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    }
-
-    document.addEventListener('pointerdown', closeFromOutside);
-    document.addEventListener('focusin', closeFromOutside);
-    document.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.removeEventListener('pointerdown', closeFromOutside);
-      document.removeEventListener('focusin', closeFromOutside);
-      document.removeEventListener('keydown', closeOnEscape);
-    };
-  }, [open]);
 
   function toggleDropdown() {
     setOpen(!open);
@@ -69,11 +41,11 @@ export function CategoryNavDropdown({ mobile = false }: { mobile?: boolean }) {
         onClick={toggleDropdown}
       >
         {mobile && <FolderTree size={18} aria-hidden="true" />}
-        <span>Thể loại</span>
+        <span className={mobile ? 'sr-only' : undefined}>Thể loại</span>
         {!mobile && <ChevronDown size={14} className={styles.categoryChevron} aria-hidden="true" />}
       </button>
 
-      <div id={panelId} hidden={!open} className={styles.categoryPanel}>
+      <div id={panelId} hidden={!open} className={styles.headerPopover}>
         <ul className={styles.categoryList}>
           <li>
             <Link href="/books" className={styles.categoryAll} onClick={() => setOpen(false)}>

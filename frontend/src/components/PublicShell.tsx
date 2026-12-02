@@ -1,4 +1,4 @@
-import { BookOpen, Clock, Home, Search, Star } from 'lucide-react';
+import { BookOpen, Flame, History, Home, Search } from 'lucide-react';
 import Link from 'next/link';
 import { CategoryNavDropdown } from './CategoryNavDropdown';
 import { HeaderAuthBar } from './HeaderAuthBar';
@@ -8,6 +8,33 @@ import styles from './PublicShell.module.css';
 
 interface PublicShellProps {
   children: React.ReactNode;
+}
+
+function HeaderSearch({ mobile = false }: { mobile?: boolean }) {
+  const inputId = mobile ? 'mobile-book-search' : 'header-book-search';
+
+  return (
+    <form
+      action="/books"
+      method="GET"
+      role="search"
+      className={`${styles.searchForm} ${mobile ? styles.mobileSearch : styles.desktopSearch}`}
+    >
+      <label htmlFor={inputId} className="sr-only">
+        Tìm kiếm sách hoặc tác giả
+      </label>
+      <input
+        id={inputId}
+        name="q"
+        type="search"
+        placeholder="Tìm tên sách, tác giả…"
+        className={styles.searchInput}
+      />
+      <button type="submit" aria-label="Tìm kiếm" className={styles.searchSubmit}>
+        <Search size={16} aria-hidden="true" />
+      </button>
+    </form>
+  );
 }
 
 export function PublicShell({ children }: PublicShellProps) {
@@ -37,41 +64,32 @@ export function PublicShell({ children }: PublicShellProps) {
             </nav>
           </div>
 
-          <form action="/books" method="GET" role="search" className={styles.searchForm}>
-            <label htmlFor="header-book-search" className="sr-only">
-              Tìm kiếm sách hoặc tác giả
-            </label>
-            <input
-              id="header-book-search"
-              name="q"
-              type="search"
-              placeholder="Tìm tên sách, tác giả…"
-              className={styles.searchInput}
-            />
-            <button
-              type="submit"
-              aria-label="Tìm kiếm"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                minWidth: '40px',
-                minHeight: '40px',
-                borderRadius: 'var(--radius-pill)',
-                border: '1px solid var(--color-border)',
-                background: 'var(--color-surface-alt)',
-                color: 'var(--color-text)',
-                cursor: 'pointer',
-              }}
-            >
-              <Search size={16} aria-hidden="true" />
-            </button>
-          </form>
+          <HeaderSearch />
 
           <div className={styles.rightGroup}>
             <HeaderAuthBar />
-            <ThemeToggle />
+            <div className={styles.desktopTheme}>
+              <ThemeToggle />
+            </div>
           </div>
+
+          <nav aria-label="Điều hướng di động" className={styles.mobileNav}>
+            <Link href="/" className={styles.mobileNavLink} aria-label="Trang chủ">
+              <Home size={18} aria-hidden="true" />
+            </Link>
+            <Link href="/books" className={styles.mobileNavLink} aria-label="Kho sách">
+              <BookOpen size={18} aria-hidden="true" />
+            </Link>
+            <CategoryNavDropdown mobile />
+            <Link href="/books?sort=featured" className={styles.mobileNavLink} aria-label="Nổi bật">
+              <Flame size={18} aria-hidden="true" />
+            </Link>
+            <Link href="/account/history" className={styles.mobileNavLink} aria-label="Lịch sử">
+              <History size={18} aria-hidden="true" />
+            </Link>
+          </nav>
+
+          <HeaderSearch mobile />
         </div>
       </header>
 
@@ -131,26 +149,6 @@ export function PublicShell({ children }: PublicShellProps) {
           </div>
         </div>
       </footer>
-
-      <nav aria-label="Điều hướng di động" className={styles.mobileNav}>
-        <Link href="/" className={styles.mobileNavLink}>
-          <Home size={18} aria-hidden="true" />
-          <span>Trang chủ</span>
-        </Link>
-        <Link href="/books" className={styles.mobileNavLink}>
-          <BookOpen size={18} aria-hidden="true" />
-          <span>Kho sách</span>
-        </Link>
-        <CategoryNavDropdown mobile />
-        <Link href="/books?sort=featured" className={styles.mobileNavLink}>
-          <Star size={18} aria-hidden="true" />
-          <span>Nổi bật</span>
-        </Link>
-        <Link href="/account/history" className={styles.mobileNavLink}>
-          <Clock size={18} aria-hidden="true" />
-          <span>Lịch sử</span>
-        </Link>
-      </nav>
     </div>
   );
 }
