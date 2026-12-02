@@ -56,5 +56,10 @@ app:
   storage:
     driver: ${STORAGE_DRIVER:local}
     local-dir: ${LOCAL_UPLOAD_DIR:../storage/uploads}
+    cloudinary:
+      cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+      api-key: ${CLOUDINARY_API_KEY:}
+      api-secret: ${CLOUDINARY_API_SECRET:}
+      folder: ${CLOUDINARY_FOLDER:library/local}
   seed:
     allow-stress: ${ALLOW_STRESS_SEED:false}

@@ -23,6 +23,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
@@ -80,6 +82,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleTooLarge(MaxUploadSizeExceededException ex) {
         return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE)
             .body(ApiErrorResponse.of("FILE_TOO_LARGE", "Tệp tải lên vượt quá dung lượng cho phép (2 MB).", requestId()));
+    }
+
+    @ExceptionHandler({MissingServletRequestPartException.class, MultipartException.class})
+    public ResponseEntity<ApiErrorResponse> handleBadMultipart(Exception ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body(ApiErrorResponse.of("BAD_REQUEST", "Dữ liệu tải tệp lên không hợp lệ hoặc thiếu trường file.", requestId()));
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)

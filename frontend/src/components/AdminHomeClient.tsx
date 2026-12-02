@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, FolderTree } from 'lucide-react';
+import { ArrowRight, BookOpen, FolderTree } from 'lucide-react';
 import Link from 'next/link';
 import { AdminShell } from './AdminShell';
 import styles from './AdminShell.module.css';
@@ -19,7 +19,12 @@ export function AdminHomeClient() {
           </p>
 
           <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
-            <Link href="/admin/categories" className={styles.btnPrimary}>
+            <Link href="/admin/books" className={styles.btnPrimary}>
+              <BookOpen size={16} aria-hidden="true" />
+              <span>Quản lý sách</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+            <Link href="/admin/categories" className={styles.btnSecondary}>
               <FolderTree size={16} aria-hidden="true" />
               <span>Quản lý thể loại</span>
               <ArrowRight size={16} aria-hidden="true" />

@@ -15,8 +15,10 @@ const ALLOWED_RESPONSE_HEADERS = [
   'retry-after',
   'cache-control',
   'allow',
+  'x-content-type-options',
 ] as const;
 
+const MAX_REQUEST_BODY_BYTES = 3 * 1024 * 1024; // 3 MiB (matches Spring multipart max-request-size & Vercel limit)
 const INVALID_SEGMENT_RE = /(\.\.|\\|[\u0000-\u001F\u007F])/;
 const VALID_IP_RE = /^[0-9a-f:.]{3,45}$/;
 
@@ -98,7 +100,26 @@ export async function forwardApiRequest(
   }
 
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
-  const body = hasBody ? await request.arrayBuffer() : undefined;
+  let body: ArrayBuffer | undefined;
+  if (hasBody) {
+    const contentLengthHeader = request.headers.get('content-length');
+    const declaredLength = contentLengthHeader ? Number(contentLengthHeader) : NaN;
+    if (Number.isFinite(declaredLength) && declaredLength > MAX_REQUEST_BODY_BYTES) {
+      return buildErrorJson(
+        413,
+        'FILE_TOO_LARGE',
+        'Dữ liệu gửi lên vượt quá giới hạn tối đa cho phép (3 MB).',
+      );
+    }
+    body = await request.arrayBuffer();
+    if (body.byteLength > MAX_REQUEST_BODY_BYTES) {
+      return buildErrorJson(
+        413,
+        'FILE_TOO_LARGE',
+        'Dữ liệu gửi lên vượt quá giới hạn tối đa cho phép (3 MB).',
+      );
+    }
+  }
 
   try {
     const upstream = await fetch(targetUrl, {

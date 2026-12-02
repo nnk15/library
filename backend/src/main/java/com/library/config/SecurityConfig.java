@@ -159,7 +159,7 @@ public class SecurityConfig {
                     "/api/v1/auth/login",
                     "/api/v1/auth/admin/login"
                 ).permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/v1/books/**", "/api/v1/categories/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/books/**", "/api/v1/categories/**", "/api/v1/media/covers/**").permitAll()
                 .requestMatchers("/api/v1/auth/me", "/api/v1/auth/logout").authenticated()
                 .requestMatchers("/api/v1/account/**").hasRole("READER")
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")

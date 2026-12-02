@@ -148,4 +148,42 @@ describe('forwardApiRequest (thin API proxy)', () => {
     await forwardApiRequest(reqVercel, ['system', 'ping']);
     assert.equal((capturedHeaders as unknown as Headers).get('x-library-client-ip'), '198.51.100.77');
   });
+
+  it('rejects oversized bodies (> 3 MiB) with 413 FILE_TOO_LARGE and passes nosniff for media', async () => {
+    process.env.BACKEND_URL = 'http://localhost:8080';
+
+    let fetchCalled = false;
+    globalThis.fetch = (async () => {
+      fetchCalled = true;
+      return {
+        status: 200,
+        headers: new Headers({
+          'content-type': 'image/jpeg',
+          'x-content-type-options': 'nosniff',
+          'cache-control': 'public, max-age=31536000, immutable',
+        }),
+        arrayBuffer: async () => new Uint8Array([0xff, 0xd8, 0xff, 0xe0]).buffer,
+      };
+    }) as unknown as typeof fetch;
+
+    const oversizedReq = new Request('http://localhost:3000/api/v1/admin/books/1/cover', {
+      method: 'PUT',
+      headers: { 'content-length': String(3 * 1024 * 1024 + 1) },
+      body: 'stub',
+    });
+    const tooLargeRes = await forwardApiRequest(oversizedReq, ['admin', 'books', '1', 'cover']);
+    assert.equal(tooLargeRes.status, 413);
+    assert.equal(fetchCalled, false);
+    const tooLargeBody = (await tooLargeRes.json()) as { error: { code: string } };
+    assert.equal(tooLargeBody.error.code, 'FILE_TOO_LARGE');
+
+    const mediaReq = new Request('http://localhost:3000/api/v1/media/covers/test.jpg', {
+      method: 'GET',
+    });
+    const mediaRes = await forwardApiRequest(mediaReq, ['media', 'covers', 'test.jpg']);
+    assert.equal(mediaRes.status, 200);
+    assert.equal(mediaRes.headers.get('content-type'), 'image/jpeg');
+    assert.equal(mediaRes.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(mediaRes.headers.get('cache-control'), 'public, max-age=31536000, immutable');
+  });
 });

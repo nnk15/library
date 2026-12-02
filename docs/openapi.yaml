@@ -443,14 +443,67 @@ paths:
   /admin/books:
     get:
       tags: [Admin]
-      summary: Danh sách sách quản trị (lọc kết hợp q, category, publishStatus, readingStatus)
+      summary: Danh sách sách quản trị (lọc kết hợp q, category, publishStatus, readingStatus, featured)
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+          description: Tìm kiếm không dấu theo tên sách hoặc tác giả (`search_text`).
+        - name: category
+          in: query
+          schema: { type: string }
+          description: Lọc theo slug thể loại.
+        - name: publishStatus
+          in: query
+          schema: { type: string, enum: [draft, published, hidden] }
+        - name: readingStatus
+          in: query
+          schema: { type: string, enum: [ongoing, completed, hiatus] }
+        - name: featured
+          in: query
+          schema: { type: boolean }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 12 }
       responses:
-        "200": { description: Danh sách sách quản trị phân trang }
+        "200":
+          description: Danh sách sách quản trị phân trang
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/AdminBookSummaryDto" }
+                  pagination: { $ref: "#/components/schemas/Pagination" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
     post:
       tags: [Admin]
-      summary: Tạo sách mới (mặc định publishStatus = draft)
+      summary: Tạo sách mới (mặc định publishStatus = draft theo BR-07; tự sinh slug kèm hậu tố nếu để trống)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateBookRequest" }
       responses:
-        "201": { description: Đã tạo sách Draft }
+        "201":
+          description: Đã tạo sách Draft
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/AdminBookDetailDto" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
 
   /admin/books/{id}:
     get:
@@ -462,20 +515,50 @@ paths:
           required: true
           schema: { type: string, format: uuid }
       responses:
-        "200": { description: Admin Book DTO }
+        "200":
+          description: Admin Book Detail DTO
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/AdminBookDetailDto" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
     patch:
       tags: [Admin]
-      summary: Cập nhật metadata sách (không đổi publishStatus)
+      summary: >
+        Cập nhật một phần metadata sách (partial PATCH: mọi trường bị bỏ qua giữ nguyên;
+        không thay đổi publishStatus hoặc latestChapterAt; bỏ qua hoặc gửi slug rỗng giữ nguyên slug cũ;
+        gửi authorName rỗng/null đặt lại "Khuyết danh" theo BR-06; gửi sourceNote/licenseInfo rỗng/null sẽ xóa)
       parameters:
         - name: id
           in: path
           required: true
           schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateBookRequest" }
       responses:
-        "200": { description: Đã cập nhật }
+        "200":
+          description: Đã cập nhật sách
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/AdminBookDetailDto" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
     delete:
       tags: [Admin]
-      summary: Xóa cứng sách (cascade chương, bookmark, lịch sử — BR-16)
+      summary: Xóa cứng sách (cascade chương, thể loại liên kết, bookmark, lịch sử — BR-16; xóa ảnh bìa sau khi commit)
       parameters:
         - name: id
           in: path
@@ -483,36 +566,83 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         "204": { description: Đã xóa sách }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
 
   /admin/books/{id}/status:
     patch:
       tags: [Admin]
-      summary: Đổi trạng thái xuất bản sách (kiểm tra BR-23)
+      summary: Đổi trạng thái xuất bản sách (kiểm tra BR-23 — công bố yêu cầu >= 1 chương published)
       parameters:
         - name: id
           in: path
           required: true
           schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateBookStatusRequest" }
       responses:
-        "200": { description: Đã đổi trạng thái }
+        "200":
+          description: Đã đổi trạng thái xuất bản
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/AdminBookDetailDto" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
         "422": { $ref: "#/components/responses/Error" }
 
   /admin/books/{id}/cover:
     put:
       tags: [Admin]
-      summary: Cập nhật ảnh bìa (multipart file JPEG/PNG/WebP <= 2MB HOẶC JSON HTTPS URL)
+      summary: >
+        Cập nhật ảnh bìa (multipart file JPEG/PNG/WebP <= 2 MiB & <= 12 MP giải mã + re-encode JPEG/PNG,
+        rate limit 10/phút; HOẶC JSON HTTPS URL hiển thị trực tiếp phía client, không server-fetch)
       parameters:
         - name: id
           in: path
           required: true
           schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Tệp ảnh JPEG, PNG hoặc WebP <= 2 MiB và <= 12 megapixel.
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateBookCoverUrlRequest" }
       responses:
-        "200": { description: Đã cập nhật ảnh bìa }
+        "200":
+          description: Đã cập nhật ảnh bìa
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/AdminBookDetailDto" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
         "413": { $ref: "#/components/responses/Error" }
         "415": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
     delete:
       tags: [Admin]
-      summary: Xóa ảnh bìa (quay về Fallback Cover 2:3)
+      summary: Xóa ảnh bìa (quay về Fallback Cover 2:3; xóa tệp lưu trữ sau commit)
       parameters:
         - name: id
           in: path
@@ -520,6 +650,28 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         "204": { description: Đã gỡ ảnh bìa }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /media/covers/{filename}:
+    get:
+      tags: [Public]
+      summary: Tải ảnh bìa đã xử lý từ lưu trữ cục bộ (Dev/Local, immutable UUID JPEG/PNG, nosniff)
+      parameters:
+        - name: filename
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(jpg|png)$"
+      responses:
+        "200":
+          description: Nội dung ảnh JPEG hoặc PNG sạch metadata
+          content:
+            image/jpeg: {}
+            image/png: {}
+        "404": { $ref: "#/components/responses/NotFound" }
 
   /admin/books/{id}/chapters:
     get:
@@ -726,6 +878,119 @@ components:
         description:
           type: [string, "null"]
           maxLength: 1000
+    BookCategoryRefDto:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, maxLength: 100 }
+        slug: { type: string, maxLength: 120 }
+    AdminBookSummaryDto:
+      type: object
+      required:
+        - id
+        - title
+        - slug
+        - authorName
+        - language
+        - coverSource
+        - readingStatus
+        - publishStatus
+        - featured
+        - categories
+        - totalChapterCount
+        - publishedChapterCount
+        - createdAt
+        - updatedAt
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string, maxLength: 255 }
+        slug: { type: string, maxLength: 280 }
+        authorName: { type: string, maxLength: 150 }
+        language: { type: string, enum: [vi, en] }
+        coverImageUrl: { type: [string, "null"] }
+        coverSource: { type: string, enum: [uploaded, external_url, none] }
+        readingStatus: { type: string, enum: [ongoing, completed, hiatus] }
+        publishStatus: { type: string, enum: [draft, published, hidden] }
+        featured: { type: boolean }
+        categories:
+          type: array
+          items: { $ref: "#/components/schemas/BookCategoryRefDto" }
+        totalChapterCount: { type: integer, minimum: 0 }
+        publishedChapterCount: { type: integer, minimum: 0 }
+        latestChapterAt: { type: [string, "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    AdminBookDetailDto:
+      allOf:
+        - $ref: "#/components/schemas/AdminBookSummaryDto"
+        - type: object
+          required: [description]
+          properties:
+            description: { type: string, maxLength: 5000 }
+            sourceNote: { type: [string, "null"], maxLength: 1000 }
+            licenseInfo: { type: [string, "null"], maxLength: 1000 }
+    CreateBookRequest:
+      type: object
+      required: [title, language, description, categoryIds]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 255 }
+        slug:
+          type: [string, "null"]
+          maxLength: 280
+          pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          description: Tùy chọn. Để trống sẽ tự sinh slug không dấu kèm hậu tố -2, -3 nếu trùng.
+        authorName:
+          type: [string, "null"]
+          maxLength: 150
+          description: Tùy chọn. Bỏ trống sẽ mặc định "Khuyết danh" (BR-06).
+        language: { type: string, enum: [vi, en] }
+        description: { type: string, minLength: 1, maxLength: 5000 }
+        categoryIds:
+          type: array
+          minItems: 1
+          items: { type: string, format: uuid }
+        readingStatus: { type: string, enum: [ongoing, completed, hiatus], default: ongoing }
+        featured: { type: boolean, default: false }
+        sourceNote: { type: [string, "null"], maxLength: 1000 }
+        licenseInfo: { type: [string, "null"], maxLength: 1000 }
+        coverImageUrl:
+          type: [string, "null"]
+          maxLength: 2048
+          format: uri
+          description: Tùy chọn URL https:// hiển thị trực tiếp phía client (không server-fetch).
+    UpdateBookRequest:
+      type: object
+      description: >
+        Cập nhật một phần (partial PATCH): mọi trường bỏ qua khỏi JSON sẽ giữ nguyên.
+        Không thay đổi publishStatus hoặc latestChapterAt.
+      properties:
+        title: { type: string, minLength: 1, maxLength: 255 }
+        slug:
+          type: [string, "null"]
+          maxLength: 280
+          pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        authorName: { type: [string, "null"], maxLength: 150 }
+        language: { type: string, enum: [vi, en] }
+        description: { type: string, minLength: 1, maxLength: 5000 }
+        categoryIds:
+          type: array
+          minItems: 1
+          items: { type: string, format: uuid }
+        readingStatus: { type: string, enum: [ongoing, completed, hiatus] }
+        featured: { type: boolean }
+        sourceNote: { type: [string, "null"], maxLength: 1000 }
+        licenseInfo: { type: [string, "null"], maxLength: 1000 }
+    UpdateBookStatusRequest:
+      type: object
+      required: [publishStatus]
+      properties:
+        publishStatus: { type: string, enum: [draft, published, hidden] }
+    UpdateBookCoverUrlRequest:
+      type: object
+      required: [coverImageUrl]
+      properties:
+        coverImageUrl: { type: string, format: uri, maxLength: 2048 }
     Pagination:
       type: object
       properties:

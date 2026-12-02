@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertCircle, FolderTree, LayoutDashboard, LogOut, RotateCcw, ShieldCheck } from 'lucide-react';
+import { AlertCircle, BookOpen, FolderTree, LayoutDashboard, LogOut, RotateCcw, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -21,6 +21,7 @@ interface AdminShellProps {
 
 const ADMIN_NAV_ITEMS = [
   { href: '/admin', label: 'Tổng quan', icon: LayoutDashboard, exact: true },
+  { href: '/admin/books', label: 'Sách', icon: BookOpen, exact: false },
   { href: '/admin/categories', label: 'Thể loại', icon: FolderTree, exact: false },
 ] as const;
 

@@ -1,0 +1,132 @@
+.frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-surface-alt);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+
+.thumb {
+  width: 48px;
+  border-radius: var(--radius-sm);
+}
+
+.preview {
+  width: 168px;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fallback {
+  width: 100%;
+  height: 100%;
+  padding: 10%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(
+    160deg,
+    var(--color-surface) 0%,
+    var(--color-surface-alt) 100%
+  );
+  color: var(--color-text);
+}
+
+.fallbackInner {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.langTag {
+  align-self: flex-start;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.titleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-block: auto;
+}
+
+.fallbackTitle {
+  font-family: var(--font-lora), var(--font-reading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.fallbackAuthor {
+  font-size: 0.72rem;
+  color: var(--color-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.brandMark {
+  font-family: var(--font-lora), var(--font-reading);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  border-top: 1px solid var(--color-border-subtle);
+  padding-top: 4px;
+}
+
+/* Compact 48x72px thumbnail adjustments */
+.thumb .fallback {
+  padding: 4px;
+}
+
+.thumb .fallbackInner {
+  padding: 4px;
+  gap: 2px;
+}
+
+.thumb .langTag {
+  font-size: 8px;
+  padding: 1px 4px;
+}
+
+.thumb .fallbackTitle {
+  font-size: 8px;
+  line-height: 1.2;
+  -webkit-line-clamp: 2;
+}
+
+.thumb .fallbackAuthor,
+.thumb .brandMark {
+  display: none;
+}
