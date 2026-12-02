@@ -489,10 +489,18 @@ export function AdminBookForm({ mode, bookId }: AdminBookFormProps) {
                   : 'Cập nhật thông tin metadata (không làm thay đổi thời điểm chương mới nhất — BR-19), ảnh bìa và trạng thái xuất bản.'}
               </p>
             </div>
-            <Link href="/admin/books" className={styles.btnSecondary}>
-              <ArrowLeft size={16} aria-hidden="true" />
-              <span>Quay lại danh sách</span>
-            </Link>
+            <div className={styles.rowActions}>
+              {mode === 'edit' && bookId && (
+                <Link href={`/admin/books/${bookId}/chapters`} className={styles.btnPrimary}>
+                  <FileText size={16} aria-hidden="true" />
+                  <span>Quản lý chương</span>
+                </Link>
+              )}
+              <Link href="/admin/books" className={styles.btnSecondary}>
+                <ArrowLeft size={16} aria-hidden="true" />
+                <span>Quay lại danh sách</span>
+              </Link>
+            </div>
           </div>
 
           {loading ? (

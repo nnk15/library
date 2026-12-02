@@ -464,6 +464,14 @@ export function AdminBooksList() {
                             <td>
                               <div className={styles.rowActions}>
                                 <Link
+                                  href={`/admin/books/${book.id}/chapters`}
+                                  className={styles.btnSecondary}
+                                >
+                                  <FileText size={14} aria-hidden="true" />
+                                  <span>Chương</span>
+                                </Link>
+
+                                <Link
                                   href={`/admin/books/${book.id}/edit`}
                                   className={styles.btnSecondary}
                                 >

@@ -676,30 +676,58 @@ paths:
   /admin/books/{id}/chapters:
     get:
       tags: [Admin]
-      summary: Danh sách chương của sách
+      summary: Danh sách chương của sách (sắp xếp theo chapterNumber ASC, không trả nội dung)
       parameters:
         - name: id
           in: path
           required: true
           schema: { type: string, format: uuid }
       responses:
-        "200": { description: Danh sách chương }
+        "200":
+          description: Danh sách chương quản trị
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/AdminChapterSummaryDto" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
     post:
       tags: [Admin]
-      summary: Tạo chương mới (mặc định Draft, nội dung <= 512 KiB)
+      summary: Tạo chương mới (mặc định Draft, Plain text UTF-8 NFC/LF <= 512 KiB; không đổi latestChapterAt — BR-19)
       parameters:
         - name: id
           in: path
           required: true
           schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateChapterRequest" }
       responses:
-        "201": { description: Đã tạo chương }
+        "201":
+          description: Đã tạo chương Draft
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/AdminChapterDetailDto" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
 
   /admin/books/{id}/chapters/{chapterId}:
     get:
       tags: [Admin]
-      summary: Chi tiết chương quản trị
+      summary: Chi tiết chương quản trị (bao gồm Plain text content)
       parameters:
         - name: id
           in: path
@@ -710,10 +738,20 @@ paths:
           required: true
           schema: { type: string, format: uuid }
       responses:
-        "200": { description: Admin Chapter DTO }
+        "200":
+          description: Admin Chapter Detail DTO
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/AdminChapterDetailDto" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
     patch:
       tags: [Admin]
-      summary: Sửa chương (không đổi chapterSlug)
+      summary: Cập nhật một phần chương (partial PATCH; giữ nguyên chapterSlug, firstPublishedAt và book.latestChapterAt)
       parameters:
         - name: id
           in: path
@@ -723,11 +761,28 @@ paths:
           in: path
           required: true
           schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateChapterRequest" }
       responses:
-        "200": { description: Đã cập nhật chương }
+        "200":
+          description: Đã cập nhật chương
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/AdminChapterDetailDto" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
     delete:
       tags: [Admin]
-      summary: Xóa chương (SET NULL lịch sử & tự Hidden sách nếu mất chương cuối)
+      summary: Xóa chương (SET NULL reading_histories.last_chapter_id theo BR-22 & tự Hidden sách nếu mất chương công bố cuối theo BR-23)
       parameters:
         - name: id
           in: path
@@ -739,11 +794,14 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         "204": { description: Đã xóa chương }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
 
   /admin/books/{id}/chapters/{chapterId}/status:
     patch:
       tags: [Admin]
-      summary: Đổi trạng thái xuất bản chương (transaction cập nhật latest_chapter_at & BR-23)
+      summary: Đổi trạng thái xuất bản chương (khóa Book PESSIMISTIC_WRITE, cập nhật latestChapterAt BR-19 & tự Hidden sách BR-23)
       parameters:
         - name: id
           in: path
@@ -753,13 +811,29 @@ paths:
           in: path
           required: true
           schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateBookStatusRequest" }
       responses:
-        "200": { description: Đã cập nhật trạng thái chương }
+        "200":
+          description: Trạng thái mới của chương & sách (kèm cờ bookAutoHidden)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/ChapterStatusChangeDto" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Error" }
 
   /admin/books/{id}/chapters/{chapterId}/reorder:
     post:
       tags: [Admin]
-      summary: Đổi thứ tự chương lên/xuống (direction up|down trong transaction 3 bước)
+      summary: Đổi thứ tự chương lên/xuống (direction up|down trong transaction 3 bước, giữ nguyên id & chapterSlug)
       parameters:
         - name: id
           in: path
@@ -779,7 +853,19 @@ paths:
               properties:
                 direction: { type: string, enum: [up, down] }
       responses:
-        "200": { description: Thứ tự mới của chương }
+        "200":
+          description: Danh sách chương sau khi đổi thứ tự
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/AdminChapterSummaryDto" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
         "422": { $ref: "#/components/responses/Error" }
 
   /admin/users:
@@ -991,6 +1077,49 @@ components:
       required: [coverImageUrl]
       properties:
         coverImageUrl: { type: string, format: uri, maxLength: 2048 }
+    AdminChapterSummaryDto:
+      type: object
+      required: [id, bookId, chapterNumber, chapterSlug, title, publishStatus, contentBytes, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        bookId: { type: string, format: uuid }
+        chapterNumber: { type: integer, minimum: 1 }
+        chapterSlug: { type: string, maxLength: 280 }
+        title: { type: string, maxLength: 255 }
+        publishStatus: { type: string, enum: [draft, published, hidden] }
+        firstPublishedAt: { type: [string, "null"], format: date-time }
+        contentBytes: { type: integer, minimum: 0 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    AdminChapterDetailDto:
+      allOf:
+        - $ref: "#/components/schemas/AdminChapterSummaryDto"
+        - type: object
+          required: [content]
+          properties:
+            content: { type: string }
+    ChapterStatusChangeDto:
+      type: object
+      required: [chapter, bookPublishStatus, bookAutoHidden]
+      properties:
+        chapter: { $ref: "#/components/schemas/AdminChapterDetailDto" }
+        bookPublishStatus: { type: string, enum: [draft, published, hidden] }
+        bookAutoHidden: { type: boolean }
+        bookLatestChapterAt: { type: [string, "null"], format: date-time }
+    CreateChapterRequest:
+      type: object
+      required: [title]
+      properties:
+        chapterNumber: { type: [integer, "null"], minimum: 1 }
+        title: { type: string, minLength: 1, maxLength: 255 }
+        chapterSlug: { type: [string, "null"], maxLength: 280, pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" }
+        content: { type: [string, "null"], description: "Plain text UTF-8 NFC/LF <= 512 KiB" }
+    UpdateChapterRequest:
+      type: object
+      properties:
+        chapterNumber: { type: integer, minimum: 1 }
+        title: { type: string, minLength: 1, maxLength: 255 }
+        content: { type: string, description: "Plain text UTF-8 NFC/LF <= 512 KiB" }
     Pagination:
       type: object
       properties:
