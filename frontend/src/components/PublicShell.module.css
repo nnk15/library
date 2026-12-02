@@ -94,6 +94,10 @@
   .searchForm {
     display: flex;
   }
+
+  .rightGroup {
+    margin-inline-start: auto;
+  }
 }
 
 .searchInput {

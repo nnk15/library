@@ -27,7 +27,7 @@ interface ChapterReaderClientProps {
 /**
  * Reading Experience UI (Slice 07 — FR-02, BR-11, BR-13, EX-13, EX-25, NFR-03):
  * - Renders Plain text strictly as React text nodes (NEVER dangerouslySetInnerHTML -> XSS-safe)
- * - 680px reading column, Lora serif, 14–30px font size + Light/Dark saved in localStorage
+ * - Full container width on desktop, Lora serif, 14–30px font size + Light/Dark saved in localStorage
  * - Prev / Quick Select / TOC / Next navigation restricted to Published chapters
  */
 export function ChapterReaderClient({ chapter, onChapterOpened }: ChapterReaderClientProps) {
