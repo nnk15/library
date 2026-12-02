@@ -90,4 +90,28 @@ public final class PublicBookDtos {
         Instant firstPublishedAt
     ) {
     }
+
+    public record PublicChapterNavDto(
+        int chapterNumber,
+        String chapterSlug,
+        String title
+    ) {
+    }
+
+    public record PublicChapterReadDto(
+        UUID id,
+        UUID bookId,
+        String bookTitle,
+        String bookSlug,
+        String authorName,
+        int chapterNumber,
+        String chapterSlug,
+        String title,
+        String content,
+        Instant firstPublishedAt,
+        PublicChapterNavDto previousChapter,
+        PublicChapterNavDto nextChapter,
+        List<PublicChapterNavDto> tocChapters
+    ) {
+    }
 }

@@ -84,11 +84,21 @@ class PublicLibraryIntegrationTest {
         hiddenCh.setPublishStatus(PublishStatus.HIDDEN);
         chapterRepository.saveAndFlush(hiddenCh);
 
-        // Hidden book & Draft book must NEVER appear publicly (BR-09 / BR-10)
+        Chapter pubCh4 = new Chapter(null, pubBook, 4, "chuong-4", "Chương 4 Công Bố",
+            "Đoạn văn chứa <script>alert('xss')</script> phải hiển thị nguyên văn.");
+        pubCh4.setPublishStatus(PublishStatus.PUBLISHED);
+        pubCh4.setFirstPublishedAt(Instant.parse("2026-11-21T08:00:00Z"));
+        chapterRepository.saveAndFlush(pubCh4);
+
+        // Hidden book with a PUBLISHED chapter must still block reading (BR-23)
         Book hiddenBook = new Book(null, "Sách Đã Ẩn " + suffix, "sach-da-an-" + suffix, "Ẩn danh", BookLanguage.VI, "Ẩn");
         hiddenBook.setCategories(Set.of(cat));
         hiddenBook.setPublishStatus(PublishStatus.HIDDEN);
-        bookRepository.saveAndFlush(hiddenBook);
+        hiddenBook = bookRepository.saveAndFlush(hiddenBook);
+        Chapter pubInHiddenBook = new Chapter(null, hiddenBook, 1, "chuong-1-an", "Chương 1", "Bí mật");
+        pubInHiddenBook.setPublishStatus(PublishStatus.PUBLISHED);
+        pubInHiddenBook.setFirstPublishedAt(Instant.parse("2026-11-20T08:00:00Z"));
+        chapterRepository.saveAndFlush(pubInHiddenBook);
 
         Book draftBook = new Book(null, "Sách Nháp " + suffix, "sach-nhap-" + suffix, "Ẩn danh", BookLanguage.VI, "Nháp");
         draftBook.setCategories(Set.of(cat));
@@ -102,7 +112,7 @@ class PublicLibraryIntegrationTest {
         JsonNode searchData = json(searchRes).path("data");
         assertThat(searchData.size()).isEqualTo(1);
         assertThat(searchData.get(0).path("slug").asString()).isEqualTo(pubBook.getSlug());
-        assertThat(searchData.get(0).path("publishedChapterCount").asLong()).isEqualTo(1L);
+        assertThat(searchData.get(0).path("publishedChapterCount").asLong()).isEqualTo(2L);
 
         // 2. Unknown category -> 404 CATEGORY_NOT_FOUND
         assertThat(get("/api/v1/books?category=khong-ton-tai-" + suffix).statusCode()).isEqualTo(404);
@@ -120,16 +130,37 @@ class PublicLibraryIntegrationTest {
         assertThat(detailRes.statusCode()).isEqualTo(200);
         JsonNode detail = json(detailRes).path("data");
         assertThat(detail.path("firstChapterSlug").asString()).isEqualTo("chuong-1");
-        assertThat(detail.path("publishedChapterCount").asLong()).isEqualTo(1L);
+        assertThat(detail.path("publishedChapterCount").asLong()).isEqualTo(2L);
 
         // 6. Published book TOC returns ONLY published chapters (no content leaked)
         HttpResponse<String> tocRes = get("/api/v1/books/" + pubBook.getSlug() + "/chapters?page=1&pageSize=50");
         assertThat(tocRes.statusCode()).isEqualTo(200);
         JsonNode toc = json(tocRes).path("data");
-        assertThat(toc.size()).isEqualTo(1);
+        assertThat(toc.size()).isEqualTo(2);
         assertThat(toc.get(0).path("chapterSlug").asString()).isEqualTo("chuong-1");
+        assertThat(toc.get(1).path("chapterSlug").asString()).isEqualTo("chuong-4");
         assertThat(toc.get(0).has("content")).isFalse();
         assertThat(get("/api/v1/books/" + pubBook.getSlug() + "/chapters?page=2").statusCode()).isEqualTo(404);
+
+        // 7. Slice 07: Reading chapter 1 skips draft/hidden chapters 2 & 3 -> nextChapter is chuong-4 (BR-11)
+        HttpResponse<String> readCh1 = get("/api/v1/books/" + pubBook.getSlug() + "/chapters/chuong-1");
+        assertThat(readCh1.statusCode()).isEqualTo(200);
+        JsonNode ch1Data = json(readCh1).path("data");
+        assertThat(ch1Data.path("previousChapter").isNull()).isTrue();
+        assertThat(ch1Data.path("nextChapter").path("chapterSlug").asString()).isEqualTo("chuong-4");
+        assertThat(ch1Data.path("tocChapters").size()).isEqualTo(2);
+
+        HttpResponse<String> readCh4 = get("/api/v1/books/" + pubBook.getSlug() + "/chapters/chuong-4");
+        assertThat(readCh4.statusCode()).isEqualTo(200);
+        JsonNode ch4Data = json(readCh4).path("data");
+        assertThat(ch4Data.path("previousChapter").path("chapterSlug").asString()).isEqualTo("chuong-1");
+        assertThat(ch4Data.path("nextChapter").isNull()).isTrue();
+        assertThat(ch4Data.path("content").asString()).contains("<script>alert('xss')</script>");
+
+        // Direct URL access to Draft/Hidden chapter OR Published chapter of Hidden book -> 404 (BR-10 / BR-23)
+        assertThat(get("/api/v1/books/" + pubBook.getSlug() + "/chapters/chuong-2-draft").statusCode()).isEqualTo(404);
+        assertThat(get("/api/v1/books/" + pubBook.getSlug() + "/chapters/chuong-3-hidden").statusCode()).isEqualTo(404);
+        assertThat(get("/api/v1/books/" + hiddenBook.getSlug() + "/chapters/chuong-1-an").statusCode()).isEqualTo(404);
     }
 
     private HttpResponse<String> get(String path) throws Exception {

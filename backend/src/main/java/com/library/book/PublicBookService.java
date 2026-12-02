@@ -3,7 +3,10 @@ package com.library.book;
 import com.library.book.PublicBookDtos.PublicBookDetailDto;
 import com.library.book.PublicBookDtos.PublicBookSummaryDto;
 import com.library.book.PublicBookDtos.PublicChapterItemDto;
+import com.library.book.PublicBookDtos.PublicChapterNavDto;
+import com.library.book.PublicBookDtos.PublicChapterReadDto;
 import com.library.category.CategoryRepository;
+import com.library.chapter.Chapter;
 import com.library.chapter.ChapterRepository;
 import com.library.common.TextNormalizer;
 import com.library.common.api.ApiException;
@@ -232,6 +235,66 @@ public class PublicBookService {
         return ApiResponse.of(items, pagination);
     }
 
+    /**
+     * Slice 07 — Public Chapter Reading (FR-02, BR-01, BR-09, BR-10, BR-11, BR-23):
+     * Strictly requires BOTH book and chapter to be PUBLISHED (else 404).
+     * Previous/Next & TOC navigation include ONLY PUBLISHED chapters ordered by chapter_number ASC.
+     */
+    public PublicChapterReadDto getPublicChapter(String bookSlug, String chapterSlug) {
+        Book book = findPublishedBookOrThrow(bookSlug);
+        if (chapterSlug == null || chapterSlug.isBlank()) {
+            throw chapterNotFound();
+        }
+        Chapter chapter = chapterRepository
+            .findByBookIdAndChapterSlugAndPublishStatus(
+                book.getId(),
+                chapterSlug.trim().toLowerCase(Locale.ROOT),
+                PublishStatus.PUBLISHED
+            )
+            .orElseThrow(this::chapterNotFound);
+
+        List<PublicChapterNavDto> toc = jdbcTemplate.query(
+            """
+            SELECT chapter_number, chapter_slug, title
+            FROM chapters
+            WHERE book_id = :bookId AND publish_status = 'published'
+            ORDER BY chapter_number ASC, id ASC
+            """,
+            new MapSqlParameterSource("bookId", book.getId()),
+            (rs, rowNum) -> new PublicChapterNavDto(
+                rs.getInt("chapter_number"),
+                rs.getString("chapter_slug"),
+                rs.getString("title")
+            )
+        );
+
+        PublicChapterNavDto prev = null;
+        PublicChapterNavDto next = null;
+        for (int i = 0; i < toc.size(); i++) {
+            if (toc.get(i).chapterSlug().equals(chapter.getChapterSlug())) {
+                if (i > 0) prev = toc.get(i - 1);
+                if (i + 1 < toc.size()) next = toc.get(i + 1);
+                break;
+            }
+        }
+
+        return new PublicChapterReadDto(
+            chapter.getId(),
+            book.getId(),
+            book.getTitle(),
+            book.getSlug(),
+            book.getAuthorName(),
+            chapter.getChapterNumber(),
+            chapter.getChapterSlug(),
+            chapter.getTitle(),
+            chapter.getContent(),
+            chapter.getFirstPublishedAt(),
+            prev,
+            next,
+            toc
+        );
+    }
+
     Book findPublishedBookOrThrow(String bookSlug) {
         if (bookSlug == null || bookSlug.isBlank()) {
             throw bookNotFound();
@@ -253,5 +316,9 @@ public class PublicBookService {
 
     private ApiException bookNotFound() {
         return new ApiException(HttpStatus.NOT_FOUND, "BOOK_NOT_FOUND", "Không tìm thấy sách hoặc sách không còn công khai.");
+    }
+
+    private ApiException chapterNotFound() {
+        return new ApiException(HttpStatus.NOT_FOUND, "CHAPTER_NOT_FOUND", "Không tìm thấy chương hoặc chương không còn công khai.");
     }
 }

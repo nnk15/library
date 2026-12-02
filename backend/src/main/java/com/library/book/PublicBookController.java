@@ -3,6 +3,7 @@ package com.library.book;
 import com.library.book.PublicBookDtos.PublicBookDetailDto;
 import com.library.book.PublicBookDtos.PublicBookSummaryDto;
 import com.library.book.PublicBookDtos.PublicChapterItemDto;
+import com.library.book.PublicBookDtos.PublicChapterReadDto;
 import com.library.common.api.ApiResponse;
 import java.util.List;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
@@ -56,5 +57,15 @@ public class PublicBookController {
         return ResponseEntity.ok()
             .header(HttpHeaders.CACHE_CONTROL, "no-store")
             .body(publicBookService.listPublicChapters(bookSlug, page, pageSize));
+    }
+
+    @GetMapping("/{bookSlug}/chapters/{chapterSlug}")
+    public ResponseEntity<ApiResponse<PublicChapterReadDto>> readChapter(
+        @PathVariable("bookSlug") String bookSlug,
+        @PathVariable("chapterSlug") String chapterSlug
+    ) {
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CACHE_CONTROL, "no-store")
+            .body(ApiResponse.of(publicBookService.getPublicChapter(bookSlug, chapterSlug)));
     }
 }
