@@ -103,14 +103,27 @@ class ContentSeedIntegrationTest {
                 "reading_status": "completed",
                 "publish_status": "published",
                 "is_featured": true
+              },
+              {
+                "demo_code": "D02",
+                "title": "%s",
+                "slug": "sach-qua-dai",
+                "author_name": "Minh An",
+                "language": "vi",
+                "categories": ["tieu-thuyet"],
+                "description": "Mô tả",
+                "reading_status": "completed",
+                "publish_status": "draft",
+                "is_featured": false
               }
             ]
-            """;
+            """.formatted("A".repeat(256));
         Files.writeString(tempDir.resolve("demo/books.json"), badBooks, StandardCharsets.UTF_8);
 
         assertThatThrownBy(() -> validationService.validateAll(tempDir))
             .isInstanceOf(IllegalStateException.class)
-            .hasMessageContaining("DV-03")
+            .hasMessageContaining("DV-03: Missing or blank book title")
+            .hasMessageContaining("DV-03: Book title exceeds 255 chars")
             .hasMessageContaining("DV-08");
     }
 

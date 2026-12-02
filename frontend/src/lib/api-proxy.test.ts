@@ -9,6 +9,7 @@ describe('forwardApiRequest (thin API proxy)', () => {
     globalThis.fetch = originalFetch;
     delete process.env.BACKEND_URL;
     delete process.env.PROXY_SHARED_SECRET;
+    delete process.env.VERCEL;
   });
 
   it('returns 504 JSON when timeout occurs while reading response body', async () => {
@@ -110,5 +111,41 @@ describe('forwardApiRequest (thin API proxy)', () => {
     const forwarded = capturedHeaders as Headers;
     assert.equal(forwarded.get('x-library-client-ip'), null);
     assert.equal(forwarded.get('x-library-proxy-auth'), null);
+  });
+
+  it('ignores spoofed x-vercel-forwarded-for off Vercel and uses it when VERCEL=1', async () => {
+    process.env.BACKEND_URL = 'http://localhost:8080';
+    process.env.PROXY_SHARED_SECRET = 'test-proxy-shared-secret-32-chars-minimum';
+
+    let capturedHeaders: Headers | null = null;
+    globalThis.fetch = (async (_url: string | URL | Request, init?: RequestInit) => {
+      capturedHeaders = new Headers(init?.headers);
+      return {
+        status: 200,
+        headers: new Headers({ 'content-type': 'application/json' }),
+        arrayBuffer: async () => new TextEncoder().encode('{"data":{"ok":true}}').buffer,
+      };
+    }) as unknown as typeof fetch;
+
+    // Self-hosted (VERCEL unset): must use X-Real-IP and ignore spoofed X-Vercel-Forwarded-For
+    const reqSelfHost = new Request('http://localhost:3000/api/v1/system/ping', {
+      headers: {
+        'x-vercel-forwarded-for': '198.51.100.77',
+        'x-real-ip': '203.0.113.55',
+      },
+    });
+    await forwardApiRequest(reqSelfHost, ['system', 'ping']);
+    assert.equal((capturedHeaders as unknown as Headers).get('x-library-client-ip'), '203.0.113.55');
+
+    // Vercel runtime (VERCEL=1): prefers authoritative X-Vercel-Forwarded-For
+    process.env.VERCEL = '1';
+    const reqVercel = new Request('http://localhost:3000/api/v1/system/ping', {
+      headers: {
+        'x-vercel-forwarded-for': '198.51.100.77',
+        'x-real-ip': '203.0.113.55',
+      },
+    });
+    await forwardApiRequest(reqVercel, ['system', 'ping']);
+    assert.equal((capturedHeaders as unknown as Headers).get('x-library-client-ip'), '198.51.100.77');
   });
 });

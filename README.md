@@ -37,8 +37,8 @@ library/
    Copy-Item frontend\.env.local.example frontend\.env.local
    ```
    - `compose.yaml` và `application-local.yml` tự động nạp `../.env` (cổng PostgreSQL Docker **`5433`** để tránh trùng cổng `5432` trên Windows).
-   - `frontend/.env.local` bắt buộc có `BACKEND_URL=http://localhost:8080` để Next.js Thin Proxy chuyển tiếp `/api/v1/*` sang Spring Boot (nếu thiếu, proxy trả `503`), và `PROXY_SHARED_SECRET` phải khớp với Backend để ký header `X-Library-Client-IP`.
-   - *(Ghi chú triển khai tự host ngoài Vercel: cấu hình reverse proxy biên ghi đè `X-Real-IP` từ `$remote_addr` trước khi Next.js ký header IP.)*
+   - `frontend/.env.local` bắt buộc có `BACKEND_URL=http://localhost:8080` để Next.js Thin Proxy chuyển tiếp `/api/v1/*` sang Spring Boot (nếu thiếu, proxy trả `503`), và `PROXY_SHARED_SECRET` đã khớp sẵn mặc định giữa `.env.example` & `frontend/.env.local.example` cho môi trường local (bắt buộc thay secret ngẫu nhiên ≥ 32 ký tự khi lên Prod).
+   - *(Ghi chú triển khai IP nguồn cho Rate Limit: trên Vercel (`VERCEL=1`), proxy ưu tiên `X-Vercel-Forwarded-For` do Vercel Edge gắn; khi tự host ngoài Vercel, header này bị bỏ qua — hãy cấu hình reverse proxy biên như Nginx/Caddy ghi đè `X-Real-IP` bằng `$remote_addr` và loại bỏ/ghi đè `X-Forwarded-For` từ client.)*
 2. Khởi chạy PostgreSQL 16 (`library` & `library_stress`):
    ```powershell
    docker compose up -d --wait

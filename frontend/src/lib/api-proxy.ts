@@ -29,9 +29,13 @@ export function normalizeClientIp(raw: string | null): string | null {
 }
 
 export function extractClientIp(request: Request): string | null {
-  // Prefer Vercel's non-spoofable edge header, then standard reverse-proxy headers
+  // Only trust Vercel's edge header when running on Vercel (VERCEL=1) so self-hosted
+  // deployments behind Nginx/Caddy cannot have X-Real-IP overridden by a spoofed header.
+  if (process.env.VERCEL === '1') {
+    const vercelIp = normalizeClientIp(request.headers.get('x-vercel-forwarded-for'));
+    if (vercelIp) return vercelIp;
+  }
   return (
-    normalizeClientIp(request.headers.get('x-vercel-forwarded-for')) ??
     normalizeClientIp(request.headers.get('x-real-ip')) ??
     normalizeClientIp(request.headers.get('x-forwarded-for'))
   );

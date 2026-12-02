@@ -73,15 +73,17 @@ public class ContentValidationService {
             Files.readString(rightsPath, StandardCharsets.UTF_8), RightsRegister.class
         );
 
-        // DV-02..04: Categories unique slugs & case-insensitive names (matches uq_categories_lower_name)
+        // DV-02..04: Categories unique slugs, case-insensitive names & V1 VARCHAR limits
         Set<String> catSlugs = new HashSet<>();
         Set<String> catLowerNames = new HashSet<>();
         for (CategorySeed c : categories) {
-            if (c.slug() == null || c.slug().isBlank() || !catSlugs.add(c.slug())) {
-                errors.add("DV-02: Invalid or duplicate category slug: " + c.slug());
+            if (c.slug() == null || c.slug().isBlank() || c.slug().length() > 120 || !catSlugs.add(c.slug())) {
+                errors.add("DV-02: Invalid, oversized (>120), or duplicate category slug: " + c.slug());
             }
             if (c.name() == null || c.name().isBlank()) {
                 errors.add("DV-02: Blank category name for slug: " + c.slug());
+            } else if (c.name().length() > 100) {
+                errors.add("DV-02: Category name exceeds 100 chars for slug: " + c.slug());
             } else if (!catLowerNames.add(c.name().trim().toLowerCase(Locale.ROOT))) {
                 errors.add("DV-02: Duplicate category name (case-insensitive): " + c.name());
             }
@@ -101,9 +103,14 @@ public class ContentValidationService {
         for (BookSeed b : books) {
             if (b.title() == null || b.title().isBlank()) {
                 errors.add("DV-03: Missing or blank book title for slug: " + b.slug());
+            } else if (b.title().length() > 255) {
+                errors.add("DV-03: Book title exceeds 255 chars for slug: " + b.slug());
             }
-            if (b.slug() == null || b.slug().isBlank() || !bookSlugs.add(b.slug())) {
-                errors.add("DV-03: Invalid or duplicate book slug: " + b.slug());
+            if (b.slug() == null || b.slug().isBlank() || b.slug().length() > 280 || !bookSlugs.add(b.slug())) {
+                errors.add("DV-03: Invalid, oversized (>280), or duplicate book slug: " + b.slug());
+            }
+            if (b.authorName() != null && b.authorName().length() > 150) {
+                errors.add("DV-03: Book author_name exceeds 150 chars for slug: " + b.slug());
             }
             if (b.description() == null || b.description().isBlank()) {
                 errors.add("DV-03: Missing or blank book description for slug: " + b.slug());
@@ -162,12 +169,14 @@ public class ContentValidationService {
             }
             if (ch.title() == null || ch.title().isBlank()) {
                 errors.add("DV-07: Missing or blank chapter title: " + ch.bookSlug() + "#" + ch.chapterNumber());
+            } else if (ch.title().length() > 255) {
+                errors.add("DV-07: Chapter title exceeds 255 chars: " + ch.bookSlug() + "#" + ch.chapterNumber());
             }
             if (ch.chapterNumber() <= 0 || !chNumKeys.add(ch.bookSlug() + ":" + ch.chapterNumber())) {
                 errors.add("DV-07: Invalid or duplicate chapter_number: " + ch.bookSlug() + "#" + ch.chapterNumber());
             }
-            if (ch.chapterSlug() == null || ch.chapterSlug().isBlank() || !chSlugKeys.add(ch.bookSlug() + ":" + ch.chapterSlug())) {
-                errors.add("DV-07: Invalid or duplicate chapter_slug: " + ch.bookSlug() + "/" + ch.chapterSlug());
+            if (ch.chapterSlug() == null || ch.chapterSlug().isBlank() || ch.chapterSlug().length() > 280 || !chSlugKeys.add(ch.bookSlug() + ":" + ch.chapterSlug())) {
+                errors.add("DV-07: Invalid, oversized (>280), or duplicate chapter_slug: " + ch.bookSlug() + "/" + ch.chapterSlug());
             }
             if (ch.content() == null) {
                 errors.add("DV-11: Missing chapter content (must be non-null): " + ch.bookSlug() + "/" + ch.chapterSlug());
