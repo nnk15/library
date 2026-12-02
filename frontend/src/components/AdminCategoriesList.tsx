@@ -3,7 +3,7 @@
 import { AlertCircle, CheckCircle2, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiClientError } from '@/lib/api-client';
 import {
   deleteAdminCategory,
@@ -11,11 +11,13 @@ import {
   type AdminCategoryDto,
 } from '@/lib/category-client';
 import { AdminShell } from './AdminShell';
+import { ConfirmDialog } from './ConfirmDialog';
 import styles from './AdminShell.module.css';
 
 function CategoriesContent() {
   const searchParams = useSearchParams();
   const flashStatus = searchParams.get('status');
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
 
   const [categories, setCategories] = useState<AdminCategoryDto[]>([]);
   const [loading, setLoading] = useState(true);
@@ -52,16 +54,9 @@ function CategoriesContent() {
     void loadCategories();
   }, [loadCategories]);
 
-  useEffect(() => {
-    if (!pendingDelete) return;
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape' && !deleting) {
-        setPendingDelete(null);
-      }
-    }
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [pendingDelete, deleting]);
+  const focusHeadingFallback = useCallback(() => {
+    headingRef.current?.focus();
+  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -101,7 +96,9 @@ function CategoriesContent() {
     <section>
       <div className={styles.pageHeader}>
         <div>
-          <h1>Quản lý thể loại</h1>
+          <h1 ref={headingRef} tabIndex={-1}>
+            Quản lý thể loại
+          </h1>
           <p className={styles.pageSubtitle}>
             Quản lý danh mục thể loại văn học. Thể loại đang có sách liên kết sẽ được bảo vệ không thể xóa (BR-15).
           </p>
@@ -233,50 +230,25 @@ function CategoriesContent() {
         )}
       </div>
 
-      {pendingDelete && (
-        <div
-          className={styles.modalBackdrop}
-          role="presentation"
-          onClick={() => {
-            if (!deleting) setPendingDelete(null);
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="delete-cat-title"
-            className={styles.modalDialog}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 id="delete-cat-title" style={{ fontSize: 'var(--text-h3)', marginBottom: 'var(--space-2)' }}>
-              Xác nhận xóa thể loại
-            </h2>
-            <p style={{ margin: 0, color: 'var(--color-muted)', fontSize: 'var(--text-small)' }}>
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        title="Xác nhận xóa thể loại"
+        description={
+          pendingDelete ? (
+            <>
               Bạn có chắc chắn muốn xóa thể loại <strong>{pendingDelete.name}</strong> (
               <code>{pendingDelete.slug}</code>)? Hành động này không thể hoàn tác.
-            </p>
-            <div className={styles.modalActions}>
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={() => setPendingDelete(null)}
-                className={styles.btnSecondary}
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={() => void confirmDelete()}
-                className={styles.btnDanger}
-              >
-                <Trash2 size={15} aria-hidden="true" />
-                <span>{deleting ? 'Đang xóa…' : 'Xác nhận xóa'}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+            </>
+          ) : null
+        }
+        confirmLabel="Xác nhận xóa"
+        confirmingLabel="Đang xóa…"
+        confirming={deleting}
+        confirmIcon={<Trash2 size={15} aria-hidden="true" />}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => void confirmDelete()}
+        onAfterCloseFocusFallback={focusHeadingFallback}
+      />
     </section>
   );
 }

@@ -1,16 +1,20 @@
 'use client';
 
-import { AlertCircle, ArrowLeft, Save } from 'lucide-react';
+import { AlertCircle, ArrowLeft, RotateCcw, Save } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ApiClientError } from '@/lib/api-client';
 import {
   createAdminCategory,
   getAdminCategory,
   updateAdminCategory,
 } from '@/lib/category-client';
-import { categoryFormSchema, slugifyCategoryName } from '@/lib/category-schemas';
+import {
+  categoryFormSchema,
+  normalizeNfcTrim,
+  slugifyCategoryName,
+} from '@/lib/category-schemas';
 import { AdminShell } from './AdminShell';
 import styles from './AdminShell.module.css';
 
@@ -18,6 +22,11 @@ interface AdminCategoryFormProps {
   mode: 'create' | 'edit';
   categoryId?: string;
 }
+
+type LoadErrorState = {
+  kind: 'not-found' | 'transient';
+  message: string;
+} | null;
 
 function CategoryFormInner({ mode, categoryId }: AdminCategoryFormProps) {
   const router = useRouter();
@@ -29,39 +38,40 @@ function CategoryFormInner({ mode, categoryId }: AdminCategoryFormProps) {
   const [description, setDescription] = useState('');
 
   const [loading, setLoading] = useState(isEdit);
-  const [notFoundError, setNotFoundError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<LoadErrorState>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
+  const loadCategory = useCallback(async () => {
     if (!isEdit || !categoryId) return;
-    let active = true;
     setLoading(true);
-    getAdminCategory(categoryId)
-      .then((cat) => {
-        if (!active) return;
-        setName(cat.name);
-        setSlug(cat.slug);
-        setOriginalSlug(cat.slug);
-        setDescription(cat.description ?? '');
-        setLoading(false);
-      })
-      .catch((err) => {
-        if (!active) return;
-        if (err instanceof ApiClientError && err.status === 404) {
-          setNotFoundError('Không tìm thấy thể loại yêu cầu.');
-        } else if (err instanceof ApiClientError) {
-          setFormError(err.message);
-        } else {
-          setFormError('Không thể tải thông tin thể loại. Vui lòng thử lại.');
-        }
-        setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
+    setLoadError(null);
+    try {
+      const cat = await getAdminCategory(categoryId);
+      setName(cat.name);
+      setSlug(cat.slug);
+      setOriginalSlug(cat.slug);
+      setDescription(cat.description ?? '');
+    } catch (err) {
+      if (err instanceof ApiClientError && err.status === 404) {
+        setLoadError({ kind: 'not-found', message: 'Không tìm thấy thể loại yêu cầu.' });
+      } else if (err instanceof ApiClientError) {
+        setLoadError({ kind: 'transient', message: err.message });
+      } else {
+        setLoadError({
+          kind: 'transient',
+          message: 'Không thể tải thông tin thể loại do lỗi kết nối. Vui lòng thử lại.',
+        });
+      }
+    } finally {
+      setLoading(false);
+    }
   }, [categoryId, isEdit]);
+
+  useEffect(() => {
+    void loadCategory();
+  }, [loadCategory]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -114,6 +124,7 @@ function CategoryFormInner({ mode, categoryId }: AdminCategoryFormProps) {
   }
 
   const autoSlugPreview = !isEdit && !slug.trim() ? slugifyCategoryName(name) : '';
+  const nfcDescriptionLength = normalizeNfcTrim(description).length;
 
   return (
     <section>
@@ -145,12 +156,27 @@ function CategoryFormInner({ mode, categoryId }: AdminCategoryFormProps) {
           <p role="status" className={styles.pageSubtitle}>
             Đang tải dữ liệu thể loại…
           </p>
-        ) : notFoundError ? (
-          <div role="alert" className={`${styles.alert} ${styles.alertError}`}>
-            <span>{notFoundError}</span>
-            <Link href="/admin/categories" className={styles.btnSecondary}>
-              Về danh sách thể loại
-            </Link>
+        ) : loadError ? (
+          <div role="alert" className={`${styles.alert} ${styles.alertError}`} style={{ marginBottom: 0 }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+              <AlertCircle size={16} style={{ flexShrink: 0 }} aria-hidden="true" />
+              <span>{loadError.message}</span>
+            </span>
+            <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+              {loadError.kind === 'transient' && (
+                <button
+                  type="button"
+                  onClick={() => void loadCategory()}
+                  className={styles.btnDangerOutline}
+                >
+                  <RotateCcw size={14} aria-hidden="true" />
+                  <span>Thử lại</span>
+                </button>
+              )}
+              <Link href="/admin/categories" className={styles.btnSecondary}>
+                Về danh sách thể loại
+              </Link>
+            </div>
           </div>
         ) : (
           <>
@@ -172,7 +198,7 @@ function CategoryFormInner({ mode, categoryId }: AdminCategoryFormProps) {
                   id="cat-name"
                   name="name"
                   type="text"
-                  maxLength={100}
+                  maxLength={300}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className={`${styles.input} ${fieldErrors.name ? styles.inputError : ''}`}
@@ -235,7 +261,7 @@ function CategoryFormInner({ mode, categoryId }: AdminCategoryFormProps) {
                 <textarea
                   id="cat-desc"
                   name="description"
-                  maxLength={1000}
+                  maxLength={3000}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className={`${styles.textarea} ${fieldErrors.description ? styles.inputError : ''}`}
@@ -251,7 +277,7 @@ function CategoryFormInner({ mode, categoryId }: AdminCategoryFormProps) {
                   </span>
                 ) : (
                   <span id="hint-cat-desc" className={styles.hint}>
-                    {description.length} / 1000 ký tự
+                    {nfcDescriptionLength} / 1000 ký tự
                   </span>
                 )}
               </div>

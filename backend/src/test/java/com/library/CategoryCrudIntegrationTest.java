@@ -15,10 +15,19 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.text.Normalizer;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -221,6 +230,141 @@ class CategoryCrudIntegrationTest {
         // Clean up second category via DELETE
         assertThat(sendRequest("DELETE", "/api/v1/admin/categories/" + secondCatId,
             null, admin.cookieHeader(), admin.csrfToken()).statusCode()).isEqualTo(204);
+    }
+
+    @Test
+    void partialPatchPreservesOmittedFieldsAndSupportsDescriptionOnlyAndExplicitClear() throws Exception {
+        AuthSession admin = createAndLogin("cat-patch-" + UUID.randomUUID() + "@example.com", UserRole.ADMIN);
+        String suffix = UUID.randomUUID().toString().substring(0, 6);
+
+        HttpResponse<String> createdRes = sendRequest("POST", "/api/v1/admin/categories",
+            Map.of("name", "Hồi ký " + suffix, "description", "Mô tả ban đầu được bảo toàn."),
+            admin.cookieHeader(), admin.csrfToken());
+        assertThat(createdRes.statusCode()).isEqualTo(201);
+        UUID id = UUID.fromString(json(createdRes).path("data").path("id").asString());
+        String originalSlug = json(createdRes).path("data").path("slug").asString();
+
+        // 1. PATCH with ONLY name -> preserves existing description AND existing slug
+        HttpResponse<String> nameOnlyRes = sendRequest("PATCH", "/api/v1/admin/categories/" + id,
+            Map.of("name", "Hồi ký cải biên " + suffix), admin.cookieHeader(), admin.csrfToken());
+        assertThat(nameOnlyRes.statusCode()).isEqualTo(200);
+        JsonNode afterNameOnly = json(nameOnlyRes).path("data");
+        assertThat(afterNameOnly.path("name").asString()).isEqualTo("Hồi ký cải biên " + suffix);
+        assertThat(afterNameOnly.path("slug").asString()).isEqualTo(originalSlug);
+        assertThat(afterNameOnly.path("description").asString()).isEqualTo("Mô tả ban đầu được bảo toàn.");
+
+        // 2. PATCH with ONLY description (no name) -> 200 OK, preserves existing name & slug
+        HttpResponse<String> descOnlyRes = sendRequest("PATCH", "/api/v1/admin/categories/" + id,
+            Map.of("description", "Mô tả mới cập nhật riêng."), admin.cookieHeader(), admin.csrfToken());
+        assertThat(descOnlyRes.statusCode()).isEqualTo(200);
+        JsonNode afterDescOnly = json(descOnlyRes).path("data");
+        assertThat(afterDescOnly.path("name").asString()).isEqualTo("Hồi ký cải biên " + suffix);
+        assertThat(afterDescOnly.path("slug").asString()).isEqualTo(originalSlug);
+        assertThat(afterDescOnly.path("description").asString()).isEqualTo("Mô tả mới cập nhật riêng.");
+
+        // 3. PATCH with explicit blank description -> clears description to null
+        HttpResponse<String> clearDescRes = sendRequest("PATCH", "/api/v1/admin/categories/" + id,
+            Map.of("description", ""), admin.cookieHeader(), admin.csrfToken());
+        assertThat(clearDescRes.statusCode()).isEqualTo(200);
+        assertThat(json(clearDescRes).path("data").path("description").isNull()).isTrue();
+
+        // 4. PATCH with explicit blank name -> 422 VALIDATION_ERROR
+        HttpResponse<String> blankNameRes = sendRequest("PATCH", "/api/v1/admin/categories/" + id,
+            Map.of("name", "   "), admin.cookieHeader(), admin.csrfToken());
+        assertThat(blankNameRes.statusCode()).isEqualTo(422);
+
+        // Clean up
+        assertThat(sendRequest("DELETE", "/api/v1/admin/categories/" + id,
+            null, admin.cookieHeader(), admin.csrfToken()).statusCode()).isEqualTo(204);
+    }
+
+    @Test
+    void unicodeNfcAndNfd100CharNamesAreHandledEquivalently() throws Exception {
+        AuthSession admin = createAndLogin("cat-nfc-" + UUID.randomUUID() + "@example.com", UserRole.ADMIN);
+        String suffix = UUID.randomUUID().toString().substring(0, 6);
+
+        // Exact 100 NFC characters (93x 'ế' + '-' + 6-char suffix = 100), whose NFD form is 286 UTF-16 code units!
+        String nfc100 = "ế".repeat(93) + "-" + suffix;
+        String nfd100 = Normalizer.normalize(nfc100, Normalizer.Form.NFD);
+        assertThat(nfc100.length()).isEqualTo(100);
+        assertThat(nfd100.length()).isGreaterThan(200);
+
+        // NFD form of 100 NFC chars MUST succeed (201) and be stored normalized as NFC
+        HttpResponse<String> createdRes = sendRequest("POST", "/api/v1/admin/categories",
+            Map.of("name", nfd100), admin.cookieHeader(), admin.csrfToken());
+        assertThat(createdRes.statusCode()).isEqualTo(201);
+        JsonNode created = json(createdRes).path("data");
+        assertThat(created.path("name").asString()).isEqualTo(nfc100);
+        UUID id = UUID.fromString(created.path("id").asString());
+
+        // Sending equivalent NFC form collides as duplicate name (409)
+        HttpResponse<String> dupNfc = sendRequest("POST", "/api/v1/admin/categories",
+            Map.of("name", nfc100), admin.cookieHeader(), admin.csrfToken());
+        assertThat(dupNfc.statusCode()).isEqualTo(409);
+
+        // 101 NFC chars (in NFD) MUST fail with 422 VALIDATION_ERROR
+        String nfd101 = Normalizer.normalize("ế".repeat(94) + "-" + suffix, Normalizer.Form.NFD);
+        HttpResponse<String> tooLong = sendRequest("POST", "/api/v1/admin/categories",
+            Map.of("name", nfd101), admin.cookieHeader(), admin.csrfToken());
+        assertThat(tooLong.statusCode()).isEqualTo(422);
+        assertThat(json(tooLong).path("error").path("fields").has("name")).isTrue();
+
+        assertThat(sendRequest("DELETE", "/api/v1/admin/categories/" + id,
+            null, admin.cookieHeader(), admin.csrfToken()).statusCode()).isEqualTo(204);
+    }
+
+    @Test
+    void concurrentAutoSlugCreationRetriesCleanlyWithoutSpurious409() throws Exception {
+        AuthSession admin = createAndLogin("cat-conc-" + UUID.randomUUID() + "@example.com", UserRole.ADMIN);
+        String suffix = UUID.randomUUID().toString().substring(0, 6);
+        String baseSlug = "duong-doi-" + suffix;
+
+        // 3 distinct Vietnamese names that all normalize to the same base ASCII slug
+        List<String> names = List.of(
+            "Đường Đời " + suffix,
+            "Dương Đời " + suffix,
+            "Dưỡng Đời " + suffix
+        );
+
+        CountDownLatch ready = new CountDownLatch(names.size());
+        CountDownLatch start = new CountDownLatch(1);
+        ExecutorService pool = Executors.newFixedThreadPool(names.size());
+
+        try {
+            List<Future<HttpResponse<String>>> futures = new ArrayList<>();
+            for (String catName : names) {
+                Callable<HttpResponse<String>> task = () -> {
+                    ready.countDown();
+                    start.await();
+                    return sendRequest("POST", "/api/v1/admin/categories",
+                        Map.of("name", catName), admin.cookieHeader(), admin.csrfToken());
+                };
+                futures.add(pool.submit(task));
+            }
+
+            ready.await();
+            start.countDown();
+
+            Set<String> slugs = new HashSet<>();
+            List<String> createdIds = new ArrayList<>();
+            for (Future<HttpResponse<String>> future : futures) {
+                HttpResponse<String> res = future.get();
+                assertThat(res.statusCode()).as("Concurrent auto-slug creation should succeed 201: %s", res.body())
+                    .isEqualTo(201);
+                JsonNode data = json(res).path("data");
+                slugs.add(data.path("slug").asString());
+                createdIds.add(data.path("id").asString());
+            }
+
+            assertThat(slugs).containsExactlyInAnyOrder(baseSlug, baseSlug + "-2", baseSlug + "-3");
+
+            for (String id : createdIds) {
+                assertThat(sendRequest("DELETE", "/api/v1/admin/categories/" + id,
+                    null, admin.cookieHeader(), admin.csrfToken()).statusCode()).isEqualTo(204);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
     }
 
     private AuthSession createAndLogin(String email, UserRole role) throws Exception {

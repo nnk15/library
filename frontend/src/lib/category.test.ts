@@ -56,3 +56,26 @@ test('categoryFormSchema validates name, optional slug, and description boundari
     false,
   );
 });
+
+test('categoryFormSchema normalizes Unicode NFC/NFD before enforcing 100-char limit', () => {
+  const nfc100 = 'ế'.repeat(100);
+  const nfd100 = nfc100.normalize('NFD');
+  assert.equal(nfc100.length, 100);
+  assert.ok(nfd100.length > 200);
+
+  const parsedNfc = categoryFormSchema.safeParse({ name: nfc100, slug: '', description: '' });
+  const parsedNfd = categoryFormSchema.safeParse({ name: nfd100, slug: '', description: '' });
+
+  assert.equal(parsedNfc.success, true);
+  assert.equal(parsedNfd.success, true);
+  if (parsedNfc.success && parsedNfd.success) {
+    assert.equal(parsedNfd.data.name, parsedNfc.data.name);
+    assert.equal(parsedNfd.data.name.length, 100);
+  }
+
+  const nfd101 = 'ế'.repeat(101).normalize('NFD');
+  assert.equal(
+    categoryFormSchema.safeParse({ name: nfd101, slug: '', description: '' }).success,
+    false,
+  );
+});

@@ -89,9 +89,18 @@ paths:
   /categories:
     get:
       tags: [Public]
-      summary: Danh sách thể loại công khai
+      summary: Danh sách thể loại công khai (chỉ đếm sách published)
       responses:
-        "200": { description: Danh sách 12+ thể loại }
+        "200":
+          description: Danh sách thể loại công khai kèm publishedBookCount
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/PublicCategoryDto" }
 
   /auth/csrf:
     get:
@@ -330,40 +339,95 @@ paths:
   /admin/categories:
     get:
       tags: [Admin]
-      summary: Danh sách thể loại quản trị
+      summary: Danh sách thể loại quản trị (kèm tổng số sách liên kết)
       responses:
-        "200": { description: Danh sách thể loại }
+        "200":
+          description: Danh sách thể loại quản trị
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/AdminCategoryDto" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
     post:
       tags: [Admin]
-      summary: Tạo thể loại mới
+      summary: Tạo thể loại mới (tự sinh slug kèm hậu tố nếu để trống)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateCategoryRequest" }
       responses:
-        "201": { description: Đã tạo thể loại }
+        "201":
+          description: Đã tạo thể loại
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/AdminCategoryDto" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
 
   /admin/categories/{id}:
     get:
       tags: [Admin]
-      summary: Chi tiết thể loại
+      summary: Chi tiết thể loại quản trị
       parameters:
         - name: id
           in: path
           required: true
           schema: { type: string, format: uuid }
       responses:
-        "200": { description: Category DTO }
+        "200":
+          description: Category DTO
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/AdminCategoryDto" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
     patch:
       tags: [Admin]
-      summary: Sửa thể loại
+      summary: >
+        Cập nhật một phần thể loại (trường bỏ qua được giữ nguyên;
+        gửi description rỗng/null sẽ xóa mô tả; bỏ qua hoặc gửi slug rỗng sẽ giữ slug cũ)
       parameters:
         - name: id
           in: path
           required: true
           schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateCategoryRequest" }
       responses:
-        "200": { description: Đã cập nhật }
+        "200":
+          description: Đã cập nhật
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/AdminCategoryDto" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
     delete:
       tags: [Admin]
-      summary: Xóa thể loại (409 nếu đang có sách liên kết — BR-15)
+      summary: Xóa thể loại (409 CATEGORY_IN_USE nếu đang có sách liên kết — BR-15)
       parameters:
         - name: id
           in: path
@@ -371,6 +435,9 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         "204": { description: Đã xóa }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Error" }
 
   /admin/books:
@@ -605,6 +672,60 @@ components:
       properties:
         currentPassword: { type: string, minLength: 1, maxLength: 128 }
         newPassword: { type: string, minLength: 8, maxLength: 128 }
+    PublicCategoryDto:
+      type: object
+      required: [id, name, slug, publishedBookCount]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, maxLength: 100 }
+        slug: { type: string, maxLength: 120 }
+        description: { type: [string, "null"], maxLength: 1000 }
+        publishedBookCount: { type: integer, minimum: 0 }
+    AdminCategoryDto:
+      type: object
+      required: [id, name, slug, bookCount, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, maxLength: 100 }
+        slug: { type: string, maxLength: 120 }
+        description: { type: [string, "null"], maxLength: 1000 }
+        bookCount: { type: integer, minimum: 0 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CreateCategoryRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Tên thể loại (được chuẩn hóa UTF-8 NFC trước khi kiểm tra độ dài 1–100 ký tự).
+        slug:
+          type: string
+          maxLength: 120
+          pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          description: Tùy chọn. Để trống sẽ tự sinh slug tiếng Việt không dấu (tự gắn hậu tố -2, -3 nếu trùng).
+        description:
+          type: [string, "null"]
+          maxLength: 1000
+    UpdateCategoryRequest:
+      type: object
+      description: >
+        Cập nhật một phần (partial PATCH): mọi trường bị bỏ qua khỏi JSON sẽ giữ nguyên giá trị hiện tại.
+        Gửi `description` là `""` hoặc `null` để xóa mô tả. Bỏ qua hoặc gửi `slug` rỗng để giữ nguyên slug cũ.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        slug:
+          type: [string, "null"]
+          maxLength: 120
+          pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        description:
+          type: [string, "null"]
+          maxLength: 1000
     Pagination:
       type: object
       properties:

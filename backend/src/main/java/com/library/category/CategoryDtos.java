@@ -1,5 +1,6 @@
 package com.library.category;
 
+import com.fasterxml.jackson.annotation.JsonSetter;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
@@ -62,29 +63,69 @@ public final class CategoryDtos {
         }
     }
 
+    /**
+     * Raw payload ceilings allow NFD-decomposed Vietnamese text to reach CategoryService,
+     * where exact 1..100 (name), 1..120 (slug), and <= 1000 (description) limits are enforced AFTER NFC normalization.
+     */
     public record CreateCategoryRequest(
         @NotBlank(message = "Tên thể loại không được để trống.")
-        @Size(max = 100, message = "Tên thể loại tối đa 100 ký tự.")
+        @Size(max = 400, message = "Tên thể loại vượt quá giới hạn cho phép.")
         String name,
 
-        @Size(max = 120, message = "Slug tối đa 120 ký tự.")
+        @Size(max = 240, message = "Slug vượt quá giới hạn cho phép.")
         String slug,
 
-        @Size(max = 1000, message = "Mô tả tối đa 1000 ký tự.")
+        @Size(max = 4000, message = "Mô tả vượt quá giới hạn cho phép.")
         String description
     ) {
     }
 
-    public record UpdateCategoryRequest(
-        @NotBlank(message = "Tên thể loại không được để trống.")
-        @Size(max = 100, message = "Tên thể loại tối đa 100 ký tự.")
-        String name,
+    /**
+     * True partial PATCH payload: distinguishes omitted JSON properties from explicitly provided values.
+     * - Omitted fields preserve existing database values.
+     * - Explicitly sending description as null or "" clears description to null.
+     * - Omitted or blank slug preserves the existing stable slug (§2.3.1).
+     */
+    public static final class UpdateCategoryRequest {
 
-        @Size(max = 120, message = "Slug tối đa 120 ký tự.")
-        String slug,
+        @Size(max = 400, message = "Tên thể loại vượt quá giới hạn cho phép.")
+        private String name;
+        private boolean namePresent;
 
-        @Size(max = 1000, message = "Mô tả tối đa 1000 ký tự.")
-        String description
-    ) {
+        @Size(max = 240, message = "Slug vượt quá giới hạn cho phép.")
+        private String slug;
+        private boolean slugPresent;
+
+        @Size(max = 4000, message = "Mô tả vượt quá giới hạn cho phép.")
+        private String description;
+        private boolean descriptionPresent;
+
+        public UpdateCategoryRequest() {
+        }
+
+        @JsonSetter("name")
+        public void setName(String name) {
+            this.name = name;
+            this.namePresent = true;
+        }
+
+        @JsonSetter("slug")
+        public void setSlug(String slug) {
+            this.slug = slug;
+            this.slugPresent = true;
+        }
+
+        @JsonSetter("description")
+        public void setDescription(String description) {
+            this.description = description;
+            this.descriptionPresent = true;
+        }
+
+        public String getName() { return name; }
+        public boolean isNamePresent() { return namePresent; }
+        public String getSlug() { return slug; }
+        public boolean isSlugPresent() { return slugPresent; }
+        public String getDescription() { return description; }
+        public boolean isDescriptionPresent() { return descriptionPresent; }
     }
 }
