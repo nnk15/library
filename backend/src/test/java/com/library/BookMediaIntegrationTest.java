@@ -251,6 +251,26 @@ class BookMediaIntegrationTest {
         assertThat(filteredJson.path("data").get(0).path("id").asString()).isEqualTo(bookId.toString());
         assertThat(filteredJson.path("pagination").path("totalItems").asLong()).isEqualTo(1L);
 
+        // 5b. Pagination overflow guard: extreme page -> 422 (no negative int OFFSET), valid empty high page -> 200 empty
+        HttpResponse<String> overflowPageRes = sendJson(
+            "GET",
+            "/api/v1/admin/books?page=200000000&pageSize=24",
+            null,
+            admin.cookieHeader(),
+            null
+        );
+        assertThat(overflowPageRes.statusCode()).isEqualTo(422);
+
+        HttpResponse<String> emptyHighPageRes = sendJson(
+            "GET",
+            "/api/v1/admin/books?page=9999&pageSize=12",
+            null,
+            admin.cookieHeader(),
+            null
+        );
+        assertThat(emptyHighPageRes.statusCode()).isEqualTo(200);
+        assertThat(json(emptyHighPageRes).path("data").size()).isZero();
+
         // 6. Concurrent auto-slug generation with identical titles -> all 3 succeed with unique suffixed slugs
         String concurrentTitle = "Trùng Tên Đồng Thời " + suffix;
         ExecutorService pool = Executors.newFixedThreadPool(3);
@@ -343,6 +363,14 @@ class BookMediaIntegrationTest {
         assertThat(servedFirst.headers().firstValue("x-content-type-options").orElse("")).isEqualTo("nosniff");
         assertThat(servedFirst.headers().firstValue("cache-control").orElse("")).contains("immutable");
         assertThat(servedFirst.body().length).isGreaterThan(50);
+
+        // Public cover image still returns 200 even when browser sends an expired/revoked session cookie
+        String revokedEmail = "book-revoked-session-" + UUID.randomUUID() + "@example.com";
+        AuthSession staleSession = createAndLogin(revokedEmail, UserRole.READER);
+        jdbcTemplate.update("UPDATE users SET auth_revision = auth_revision + 1 WHERE email = ?", revokedEmail);
+        HttpResponse<byte[]> servedWithStaleCookie = sendGetBytesWithCookie(firstCoverUrl, staleSession.cookieHeader());
+        assertThat(servedWithStaleCookie.statusCode()).isEqualTo(200);
+        assertThat(servedWithStaleCookie.headers().firstValue("content-type").orElse("")).isEqualTo("image/jpeg");
 
         // Invalid filename / traversal attempt returns 404
         assertThat(sendGetBytes("/api/v1/media/covers/not-a-uuid.jpg").statusCode()).isEqualTo(404);
@@ -566,11 +594,17 @@ class BookMediaIntegrationTest {
     }
 
     private HttpResponse<byte[]> sendGetBytes(String path) throws Exception {
-        HttpRequest req = HttpRequest.newBuilder()
+        return sendGetBytesWithCookie(path, null);
+    }
+
+    private HttpResponse<byte[]> sendGetBytesWithCookie(String path, String cookieHeader) throws Exception {
+        HttpRequest.Builder req = HttpRequest.newBuilder()
             .uri(URI.create("http://localhost:" + port + path))
-            .GET()
-            .build();
-        return http.send(req, HttpResponse.BodyHandlers.ofByteArray());
+            .GET();
+        if (cookieHeader != null && !cookieHeader.isBlank()) {
+            req.header("Cookie", cookieHeader);
+        }
+        return http.send(req.build(), HttpResponse.BodyHandlers.ofByteArray());
     }
 
     private JsonNode json(HttpResponse<String> res) throws Exception {

@@ -28,6 +28,7 @@ import {
 import {
   PUBLISH_STATUS_LABELS,
   READING_STATUS_LABELS,
+  resolvePostStatusChangeAction,
   type PublishStatus,
   type ReadingStatus,
 } from '@/lib/book-schemas';
@@ -186,20 +187,19 @@ export function AdminBooksList() {
     setNotice(null);
     try {
       const updated = await updateAdminBookStatus(book.id, nextStatus);
-      setBooks((prev) =>
-        prev.map((item) =>
-          item.id === updated.id
-            ? {
-                ...item,
-                publishStatus: updated.publishStatus,
-                latestChapterAt: updated.latestChapterAt,
-                updatedAt: updated.updatedAt,
-              }
-            : item,
-        ),
-      );
       setHideTarget(null);
       setNotice(`Đã chuyển sách "${book.title}" sang trạng thái ${PUBLISH_STATUS_LABELS[nextStatus]}.`);
+      const nextAction = resolvePostStatusChangeAction(
+        publishFilter,
+        updated.publishStatus,
+        books.length,
+        page,
+      );
+      if (nextAction === 'prev-page') {
+        setPage((p) => Math.max(1, p - 1));
+      } else {
+        await loadBooks();
+      }
     } catch (err) {
       setHideTarget(null);
       if (err instanceof ApiClientError) {

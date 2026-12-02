@@ -31,7 +31,7 @@ paths:
           schema: { type: string, enum: [latest, featured], default: latest }
         - name: page
           in: query
-          schema: { type: integer, minimum: 1, default: 1 }
+          schema: { type: integer, minimum: 1, maximum: 10000, default: 1 }
       responses:
         "200":
           description: Danh sách sách phân trang
@@ -64,7 +64,7 @@ paths:
           schema: { type: string }
         - name: page
           in: query
-          schema: { type: integer, minimum: 1, default: 1 }
+          schema: { type: integer, minimum: 1, maximum: 10000, default: 1 }
       responses:
         "200": { description: Danh sách chương phân trang }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -216,7 +216,7 @@ paths:
       parameters:
         - name: page
           in: query
-          schema: { type: integer, minimum: 1, default: 1 }
+          schema: { type: integer, minimum: 1, maximum: 10000, default: 1 }
       responses:
         "200": { description: Danh sách bookmark }
     post:
@@ -255,7 +255,7 @@ paths:
       parameters:
         - name: page
           in: query
-          schema: { type: integer, minimum: 1, default: 1 }
+          schema: { type: integer, minimum: 1, maximum: 10000, default: 1 }
       responses:
         "200": { description: Lịch sử đọc gần nhất }
 
@@ -464,7 +464,7 @@ paths:
           schema: { type: boolean }
         - name: page
           in: query
-          schema: { type: integer, minimum: 1, default: 1 }
+          schema: { type: integer, minimum: 1, maximum: 10000, default: 1 }
         - name: pageSize
           in: query
           schema: { type: integer, minimum: 1, maximum: 50, default: 12 }

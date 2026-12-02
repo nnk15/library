@@ -53,6 +53,7 @@ public class BookService {
     private static final int MAX_DESCRIPTION_LENGTH = 5000;
     private static final int MAX_NOTE_LENGTH = 1000;
     private static final int MAX_COVER_URL_LENGTH = 2048;
+    private static final int MAX_PAGE = 10_000;
     private static final int MAX_PAGE_SIZE = 50;
     private static final int MAX_AUTO_SLUG_RETRIES = 15;
     private static final int COVER_UPLOAD_RATE_LIMIT = 10;
@@ -100,8 +101,8 @@ public class BookService {
         int pageSize
     ) {
         Map<String, List<String>> errors = new LinkedHashMap<>();
-        if (page < 1) {
-            errors.put("page", List.of("Số trang phải lớn hơn hoặc bằng 1."));
+        if (page < 1 || page > MAX_PAGE) {
+            errors.put("page", List.of("Số trang phải nằm trong khoảng 1 đến " + MAX_PAGE + "."));
         }
         if (pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
             errors.put("pageSize", List.of("Kích thước trang phải nằm trong khoảng 1 đến " + MAX_PAGE_SIZE + "."));
@@ -169,11 +170,11 @@ public class BookService {
         long totalItems = totalItemsBoxed == null ? 0L : totalItemsBoxed;
         ApiResponse.PaginationMeta pagination = ApiResponse.PaginationMeta.from(page, pageSize, totalItems);
 
-        if (totalItems == 0) {
+        long offset = (long) (page - 1) * (long) pageSize;
+        if (totalItems == 0 || offset >= totalItems) {
             return ApiResponse.of(List.of(), pagination);
         }
 
-        int offset = (page - 1) * pageSize;
         params.addValue("limit", pageSize);
         params.addValue("offset", offset);
 

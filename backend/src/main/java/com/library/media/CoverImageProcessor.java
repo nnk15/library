@@ -3,6 +3,7 @@ package com.library.media;
 import com.library.common.api.ApiException;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -99,6 +100,12 @@ public class CoverImageProcessor {
         }
 
         BufferedImage decoded = decodeSafely(rawBytes, detected);
+        if (detected == InputFormat.JPEG) {
+            int orientation = readJpegExifOrientation(rawBytes);
+            if (orientation >= 2 && orientation <= 8) {
+                decoded = applyExifOrientation(decoded, orientation);
+            }
+        }
         boolean preserveAlpha = detected != InputFormat.JPEG && hasActualTransparency(decoded);
 
         byte[] encoded = preserveAlpha ? encodePng(decoded) : encodeJpeg(decoded);
@@ -273,6 +280,144 @@ public class CoverImageProcessor {
         } finally {
             writer.dispose();
         }
+    }
+
+    /**
+     * Reads EXIF IFD0 Orientation tag (0x0112, values 1..8) from JPEG APP1 segment.
+     * Supports both Little-Endian ("II") and Big-Endian ("MM") TIFF byte orders.
+     * Returns 1 (normal) if no valid EXIF Orientation tag is present.
+     */
+    public static int readJpegExifOrientation(byte[] bytes) {
+        if (bytes == null || bytes.length < 4
+            || (bytes[0] & 0xFF) != 0xFF || (bytes[1] & 0xFF) != 0xD8) {
+            return 1;
+        }
+        int pos = 2;
+        while (pos + 1 < bytes.length) {
+            // Skip any 0xFF fill bytes before marker
+            while (pos < bytes.length && (bytes[pos] & 0xFF) == 0xFF) {
+                pos++;
+            }
+            if (pos >= bytes.length) {
+                return 1;
+            }
+            int marker = bytes[pos++] & 0xFF;
+            if (marker == 0xDA || marker == 0xD9) { // SOS or EOI
+                return 1;
+            }
+            if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD8)) { // standalone markers
+                continue;
+            }
+            if (pos + 2 > bytes.length) {
+                return 1;
+            }
+            int segLen = ((bytes[pos] & 0xFF) << 8) | (bytes[pos + 1] & 0xFF);
+            if (segLen < 2 || pos + segLen > bytes.length) {
+                return 1;
+            }
+            int payloadStart = pos + 2;
+            int payloadLen = segLen - 2;
+            if (marker == 0xE1 && payloadLen >= 14
+                && bytes[payloadStart] == 'E'
+                && bytes[payloadStart + 1] == 'x'
+                && bytes[payloadStart + 2] == 'i'
+                && bytes[payloadStart + 3] == 'f'
+                && bytes[payloadStart + 4] == 0
+                && bytes[payloadStart + 5] == 0) {
+                int orientation = parseTiffOrientation(bytes, payloadStart + 6, payloadStart + payloadLen);
+                if (orientation >= 1 && orientation <= 8) {
+                    return orientation;
+                }
+            }
+            pos += segLen;
+        }
+        return 1;
+    }
+
+    private static int parseTiffOrientation(byte[] bytes, int tiffStart, int limit) {
+        if (tiffStart + 8 > limit) {
+            return 1;
+        }
+        boolean littleEndian;
+        if (bytes[tiffStart] == 'I' && bytes[tiffStart + 1] == 'I') {
+            littleEndian = true;
+        } else if (bytes[tiffStart] == 'M' && bytes[tiffStart + 1] == 'M') {
+            littleEndian = false;
+        } else {
+            return 1;
+        }
+        if (readUInt16(bytes, tiffStart + 2, littleEndian) != 0x002A) {
+            return 1;
+        }
+        long ifdOffset = readUInt32(bytes, tiffStart + 4, littleEndian);
+        if (ifdOffset < 8 || tiffStart + ifdOffset + 2 > limit) {
+            return 1;
+        }
+        int ifdPos = (int) (tiffStart + ifdOffset);
+        int entryCount = Math.min(readUInt16(bytes, ifdPos, littleEndian), 256);
+        int cursor = ifdPos + 2;
+        for (int i = 0; i < entryCount && cursor + 12 <= limit; i++, cursor += 12) {
+            int tag = readUInt16(bytes, cursor, littleEndian);
+            if (tag == 0x0112) { // Orientation
+                int type = readUInt16(bytes, cursor + 2, littleEndian);
+                long count = readUInt32(bytes, cursor + 4, littleEndian);
+                if (type == 3 && count == 1) {
+                    int value = readUInt16(bytes, cursor + 8, littleEndian);
+                    return (value >= 1 && value <= 8) ? value : 1;
+                }
+            }
+        }
+        return 1;
+    }
+
+    private static int readUInt16(byte[] b, int offset, boolean littleEndian) {
+        if (littleEndian) {
+            return (b[offset] & 0xFF) | ((b[offset + 1] & 0xFF) << 8);
+        }
+        return ((b[offset] & 0xFF) << 8) | (b[offset + 1] & 0xFF);
+    }
+
+    private static long readUInt32(byte[] b, int offset, boolean littleEndian) {
+        if (littleEndian) {
+            return (b[offset] & 0xFFL)
+                | ((b[offset + 1] & 0xFFL) << 8)
+                | ((b[offset + 2] & 0xFFL) << 16)
+                | ((b[offset + 3] & 0xFFL) << 24);
+        }
+        return ((b[offset] & 0xFFL) << 24)
+            | ((b[offset + 1] & 0xFFL) << 16)
+            | ((b[offset + 2] & 0xFFL) << 8)
+            | (b[offset + 3] & 0xFFL);
+    }
+
+    private BufferedImage applyExifOrientation(BufferedImage src, int orientation) {
+        int w = src.getWidth();
+        int h = src.getHeight();
+        boolean swapAxes = orientation >= 5 && orientation <= 8;
+        int outW = swapAxes ? h : w;
+        int outH = swapAxes ? w : h;
+
+        AffineTransform tx = switch (orientation) {
+            case 2 -> new AffineTransform(-1, 0, 0, 1, w, 0);    // Flip horizontal
+            case 3 -> new AffineTransform(-1, 0, 0, -1, w, h);   // Rotate 180
+            case 4 -> new AffineTransform(1, 0, 0, -1, 0, h);    // Flip vertical
+            case 5 -> new AffineTransform(0, 1, 1, 0, 0, 0);     // Transpose
+            case 6 -> new AffineTransform(0, 1, -1, 0, h, 0);    // Rotate 90 CW
+            case 7 -> new AffineTransform(0, -1, -1, 0, h, w);   // Transverse
+            case 8 -> new AffineTransform(0, -1, 1, 0, 0, w);    // Rotate 270 CW
+            default -> new AffineTransform();
+        };
+
+        BufferedImage rotated = new BufferedImage(outW, outH, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = rotated.createGraphics();
+        try {
+            g.setColor(PAPER_FALLBACK_BG);
+            g.fillRect(0, 0, outW, outH);
+            g.drawImage(src, tx, null);
+        } finally {
+            g.dispose();
+        }
+        return rotated;
     }
 
     private ApiException fileTooLarge() {

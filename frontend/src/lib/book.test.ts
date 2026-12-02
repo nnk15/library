@@ -4,6 +4,7 @@ import {
   bookFormSchema,
   buildBookPatchPayload,
   MAX_COVER_FILE_BYTES,
+  resolvePostStatusChangeAction,
   slugifyBookTitle,
   validateCoverFileMeta,
   validateCoverUrl,
@@ -128,4 +129,15 @@ test('validateCoverFileMeta rejects oversized files and non-image formats (EX-17
     validateCoverFileMeta({ name: 'empty.png', size: 0, type: 'image/png' }).ok,
     false,
   );
+});
+
+test('resolvePostStatusChangeAction reloads filtered list and steps back from empty page > 1', () => {
+  // Hiding the only item on page 2 while filtering published -> jump to page 1
+  assert.equal(resolvePostStatusChangeAction('published', 'hidden', 1, 2), 'prev-page');
+  // Hiding one of multiple items on page 2 while filtering published -> reload page 2
+  assert.equal(resolvePostStatusChangeAction('published', 'hidden', 4, 2), 'reload');
+  // Hiding the only item on page 1 while filtering published -> reload page 1 (shows empty state)
+  assert.equal(resolvePostStatusChangeAction('published', 'hidden', 1, 1), 'reload');
+  // Unfiltered list -> reload current page to keep ordering & totals fresh
+  assert.equal(resolvePostStatusChangeAction('', 'hidden', 1, 2), 'reload');
 });

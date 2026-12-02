@@ -60,6 +60,53 @@ class CoverImageProcessorTest {
     }
 
     @Test
+    void rotatesJpegAccordingToExifOrientationBeforeStrippingExif() throws Exception {
+        // Create 64x32 image with bright red top-left quadrant (0..15, 0..15) and blue elsewhere
+        BufferedImage img = new BufferedImage(64, 32, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = img.createGraphics();
+        try {
+            g.setColor(new Color(20, 60, 220));
+            g.fillRect(0, 0, 64, 32);
+            g.setColor(new Color(230, 20, 20));
+            g.fillRect(0, 0, 16, 16);
+        } finally {
+            g.dispose();
+        }
+        ByteArrayOutputStream rawOut = new ByteArrayOutputStream();
+        ImageIO.write(img, "jpg", rawOut);
+        byte[] rawJpeg = rawOut.toByteArray();
+
+        // EXIF Orientation 6 (Big-Endian "MM", rotate 90 CW): 64x32 -> 32x64, red moves top-left -> top-right
+        byte[] orient6 = injectExifOrientation(rawJpeg, 6, false);
+        assertThat(CoverImageProcessor.readJpegExifOrientation(orient6)).isEqualTo(6);
+
+        CoverImageProcessor.ProcessedImage rotated6 = processor.processBytes(orient6);
+        assertThat(rotated6.width()).isEqualTo(32);
+        assertThat(rotated6.height()).isEqualTo(64);
+        assertThat(CoverImageProcessor.readJpegExifOrientation(rotated6.bytes())).isEqualTo(1);
+
+        BufferedImage decoded6 = ImageIO.read(new ByteArrayInputStream(rotated6.bytes()));
+        assertThat(decoded6.getWidth()).isEqualTo(32);
+        assertThat(decoded6.getHeight()).isEqualTo(64);
+        Color topRight = new Color(decoded6.getRGB(26, 6));
+        Color topLeft = new Color(decoded6.getRGB(6, 6));
+        assertThat(topRight.getRed()).isGreaterThan(180);
+        assertThat(topRight.getBlue()).isLessThan(80);
+        assertThat(topLeft.getBlue()).isGreaterThan(160);
+
+        // EXIF Orientation 8 (Little-Endian "II", rotate 270 CW): 64x32 -> 32x64, red moves top-left -> bottom-left
+        byte[] orient8 = injectExifOrientation(rawJpeg, 8, true);
+        assertThat(CoverImageProcessor.readJpegExifOrientation(orient8)).isEqualTo(8);
+        CoverImageProcessor.ProcessedImage rotated8 = processor.processBytes(orient8);
+        assertThat(rotated8.width()).isEqualTo(32);
+        assertThat(rotated8.height()).isEqualTo(64);
+        BufferedImage decoded8 = ImageIO.read(new ByteArrayInputStream(rotated8.bytes()));
+        Color bottomLeft = new Color(decoded8.getRGB(6, 58));
+        assertThat(bottomLeft.getRed()).isGreaterThan(180);
+        assertThat(bottomLeft.getBlue()).isLessThan(80);
+    }
+
+    @Test
     void processesOpaquePngToJpegAndTransparentPngToPng() throws Exception {
         byte[] opaquePng = createImageBytes(24, 36, false, "png");
         CoverImageProcessor.ProcessedImage opaqueResult = processor.processBytes(opaquePng);
@@ -174,5 +221,38 @@ class CoverImageProcessorTest {
         crc.update(typeBytes);
         crc.update(data);
         out.writeBytes(ByteBuffer.allocate(4).putInt((int) crc.getValue()).array());
+    }
+
+    private byte[] injectExifOrientation(byte[] jpegBytes, int orientation, boolean littleEndian) {
+        ByteArrayOutputStream app1 = new ByteArrayOutputStream();
+        app1.writeBytes("Exif\0\0".getBytes(StandardCharsets.US_ASCII));
+        if (littleEndian) {
+            app1.writeBytes(new byte[] {'I', 'I', 0x2A, 0x00, 0x08, 0x00, 0x00, 0x00});
+            app1.writeBytes(new byte[] {0x01, 0x00}); // 1 IFD0 entry
+            app1.writeBytes(new byte[] {0x12, 0x01, 0x03, 0x00, 0x01, 0x00, 0x00, 0x00}); // tag 0x0112, SHORT, count 1
+            app1.writeBytes(new byte[] {(byte) orientation, 0x00, 0x00, 0x00});
+            app1.writeBytes(new byte[] {0x00, 0x00, 0x00, 0x00}); // next IFD
+        } else {
+            app1.writeBytes(new byte[] {'M', 'M', 0x00, 0x2A, 0x00, 0x00, 0x00, 0x08});
+            app1.writeBytes(new byte[] {0x00, 0x01}); // 1 IFD0 entry
+            app1.writeBytes(new byte[] {0x01, 0x12, 0x00, 0x03, 0x00, 0x00, 0x00, 0x01}); // tag 0x0112, SHORT, count 1
+            app1.writeBytes(new byte[] {0x00, (byte) orientation, 0x00, 0x00});
+            app1.writeBytes(new byte[] {0x00, 0x00, 0x00, 0x00}); // next IFD
+        }
+        byte[] payload = app1.toByteArray();
+        int segLen = payload.length + 2;
+
+        ByteArrayOutputStream combined = new ByteArrayOutputStream();
+        // SOI (FF D8)
+        combined.write(jpegBytes, 0, 2);
+        // APP1 segment right after SOI
+        combined.write(0xFF);
+        combined.write(0xE1);
+        combined.write((segLen >>> 8) & 0xFF);
+        combined.write(segLen & 0xFF);
+        combined.writeBytes(payload);
+        // Remainder of JPEG after SOI
+        combined.write(jpegBytes, 2, jpegBytes.length - 2);
+        return combined.toByteArray();
     }
 }

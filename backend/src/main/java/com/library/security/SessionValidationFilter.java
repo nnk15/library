@@ -173,7 +173,8 @@ public class SessionValidationFilter extends OncePerRequestFilter {
                 || uri.equals("/api/v1/books")
                 || uri.startsWith("/api/v1/books/")
                 || uri.equals("/api/v1/categories")
-                || uri.startsWith("/api/v1/categories/");
+                || uri.startsWith("/api/v1/categories/")
+                || uri.startsWith("/api/v1/media/covers/");
         }
         return isAuthMutationEntry(request);
     }

@@ -251,3 +251,17 @@ export function validateCoverFileMeta(file: {
   }
   return { ok: true };
 }
+
+export function resolvePostStatusChangeAction(
+  activePublishFilter: PublishStatus | '',
+  updatedPublishStatus: PublishStatus,
+  currentPageItemCount: number,
+  currentPage: number,
+): 'prev-page' | 'reload' {
+  const droppedFromFilter =
+    activePublishFilter !== '' && updatedPublishStatus !== activePublishFilter;
+  if (droppedFromFilter && currentPageItemCount <= 1 && currentPage > 1) {
+    return 'prev-page';
+  }
+  return 'reload';
+}

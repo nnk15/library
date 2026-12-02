@@ -186,4 +186,46 @@ describe('forwardApiRequest (thin API proxy)', () => {
     assert.equal(mediaRes.headers.get('x-content-type-options'), 'nosniff');
     assert.equal(mediaRes.headers.get('cache-control'), 'public, max-age=31536000, immutable');
   });
+
+  it('cancels chunked request stream early on > 3 MiB without Content-Length header', async () => {
+    process.env.BACKEND_URL = 'http://localhost:8080';
+
+    let fetchCalled = false;
+    globalThis.fetch = (async () => {
+      fetchCalled = true;
+      return new Response('{}', { status: 200 });
+    }) as unknown as typeof fetch;
+
+    const totalPlannedChunks = 10; // 10 x 512 KiB = 5 MiB total
+    let chunksPulled = 0;
+    let streamCancelled = false;
+
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (chunksPulled >= totalPlannedChunks) {
+          controller.close();
+          return;
+        }
+        chunksPulled += 1;
+        controller.enqueue(new Uint8Array(512 * 1024));
+      },
+      cancel() {
+        streamCancelled = true;
+      },
+    });
+
+    const chunkedReq = new Request('http://localhost:3000/api/v1/admin/books/1/cover', {
+      method: 'PUT',
+      headers: { 'content-type': 'multipart/form-data; boundary=test' },
+      body: stream,
+      duplex: 'half',
+    } as RequestInit);
+
+    const res = await forwardApiRequest(chunkedReq, ['admin', 'books', '1', 'cover']);
+    assert.equal(res.status, 413);
+    assert.equal(fetchCalled, false);
+    assert.equal(streamCancelled, true);
+    // 6 x 512 KiB = 3 MiB; the 7th chunk pushes over 3 MiB and cancels before pulling chunks 8..10
+    assert.ok(chunksPulled <= 7, `Expected stream to abort at <= 7 chunks, got ${chunksPulled}`);
+  });
 });

@@ -19,6 +19,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
@@ -29,21 +30,29 @@ import tools.jackson.databind.ObjectMapper;
 /**
  * Cloudinary cover storage adapter for Staging and Production (Architecture v1.3 §5.2 & §6).
  * Uses Java 21 HttpClient directly with signed Cloudinary REST API requests.
+ * Destroy requests pass `invalidate=true` (signed) to purge CDN cache and retry transient failures.
  */
 @Component
 @ConditionalOnProperty(name = "app.storage.driver", havingValue = "cloudinary")
 public class CloudinaryCoverStorage implements CoverStorage {
 
     private static final Logger log = LoggerFactory.getLogger(CloudinaryCoverStorage.class);
+    private static final String DEFAULT_API_BASE = "https://api.cloudinary.com";
     private static final Duration TIMEOUT = Duration.ofSeconds(20);
+    private static final int DEFAULT_DELETE_MAX_ATTEMPTS = 3;
+    private static final long DEFAULT_RETRY_BACKOFF_MS = 200L;
 
     private final String cloudName;
     private final String apiKey;
     private final String apiSecret;
     private final String folder;
+    private final String apiBaseUrl;
+    private final int deleteMaxAttempts;
+    private final long retryBackoffMs;
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
 
+    @Autowired
     public CloudinaryCoverStorage(
         @Value("${app.storage.cloudinary.cloud-name:}") String cloudName,
         @Value("${app.storage.cloudinary.api-key:}") String apiKey,
@@ -51,7 +60,31 @@ public class CloudinaryCoverStorage implements CoverStorage {
         @Value("${app.storage.cloudinary.folder:library/covers}") String folder,
         ObjectMapper objectMapper
     ) {
-        if (cloudName.isBlank() || apiKey.isBlank() || apiSecret.isBlank()) {
+        this(
+            cloudName,
+            apiKey,
+            apiSecret,
+            folder,
+            DEFAULT_API_BASE,
+            DEFAULT_DELETE_MAX_ATTEMPTS,
+            DEFAULT_RETRY_BACKOFF_MS,
+            objectMapper
+        );
+    }
+
+    CloudinaryCoverStorage(
+        String cloudName,
+        String apiKey,
+        String apiSecret,
+        String folder,
+        String apiBaseUrl,
+        int deleteMaxAttempts,
+        long retryBackoffMs,
+        ObjectMapper objectMapper
+    ) {
+        if (cloudName == null || cloudName.isBlank()
+            || apiKey == null || apiKey.isBlank()
+            || apiSecret == null || apiSecret.isBlank()) {
             throw new IllegalStateException(
                 "STORAGE_DRIVER=cloudinary requires CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET"
             );
@@ -59,7 +92,10 @@ public class CloudinaryCoverStorage implements CoverStorage {
         this.cloudName = cloudName.trim();
         this.apiKey = apiKey.trim();
         this.apiSecret = apiSecret.trim();
-        this.folder = folder.trim().replaceAll("^/+|/+$", "");
+        this.folder = folder == null ? "" : folder.trim().replaceAll("^/+|/+$", "");
+        this.apiBaseUrl = apiBaseUrl.replaceAll("/+$", "");
+        this.deleteMaxAttempts = Math.max(1, deleteMaxAttempts);
+        this.retryBackoffMs = Math.max(0L, retryBackoffMs);
         this.objectMapper = objectMapper;
         this.httpClient = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
     }
@@ -81,7 +117,7 @@ public class CloudinaryCoverStorage implements CoverStorage {
         byte[] multipart = buildMultipartBody(boundary, toSign, signature, bytes, contentType, publicId + "." + extension);
 
         HttpRequest request = HttpRequest.newBuilder()
-            .uri(URI.create("https://api.cloudinary.com/v1_1/" + cloudName + "/image/upload"))
+            .uri(URI.create(apiBaseUrl + "/v1_1/" + cloudName + "/image/upload"))
             .timeout(TIMEOUT)
             .header("Content-Type", "multipart/form-data; boundary=" + boundary)
             .POST(HttpRequest.BodyPublishers.ofByteArray(multipart))
@@ -115,34 +151,73 @@ public class CloudinaryCoverStorage implements CoverStorage {
         if (storageKey == null || storageKey.isBlank()) {
             return;
         }
-        String timestamp = String.valueOf(Instant.now().getEpochSecond());
-        TreeMap<String, String> toSign = new TreeMap<>();
-        toSign.put("public_id", storageKey);
-        toSign.put("timestamp", timestamp);
-        String signature = sign(toSign);
+        for (int attempt = 1; attempt <= deleteMaxAttempts; attempt++) {
+            String timestamp = String.valueOf(Instant.now().getEpochSecond());
+            TreeMap<String, String> toSign = new TreeMap<>();
+            toSign.put("invalidate", "true");
+            toSign.put("public_id", storageKey);
+            toSign.put("timestamp", timestamp);
+            String signature = sign(toSign);
 
-        String form = "public_id=" + urlEncode(storageKey)
-            + "&timestamp=" + urlEncode(timestamp)
-            + "&api_key=" + urlEncode(apiKey)
-            + "&signature=" + urlEncode(signature);
+            String form = "public_id=" + urlEncode(storageKey)
+                + "&invalidate=true"
+                + "&timestamp=" + urlEncode(timestamp)
+                + "&api_key=" + urlEncode(apiKey)
+                + "&signature=" + urlEncode(signature);
 
-        HttpRequest request = HttpRequest.newBuilder()
-            .uri(URI.create("https://api.cloudinary.com/v1_1/" + cloudName + "/image/destroy"))
-            .timeout(TIMEOUT)
-            .header("Content-Type", "application/x-www-form-urlencoded")
-            .POST(HttpRequest.BodyPublishers.ofString(form))
-            .build();
+            HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(apiBaseUrl + "/v1_1/" + cloudName + "/image/destroy"))
+                .timeout(TIMEOUT)
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(form))
+                .build();
 
-        try {
-            HttpResponse<String> res = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            if (res.statusCode() < 200 || res.statusCode() >= 300) {
-                log.warn("Cloudinary destroy for {} returned HTTP {}", storageKey, res.statusCode());
+            try {
+                HttpResponse<String> res = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+                int status = res.statusCode();
+                if (status >= 200 && status < 300) {
+                    String result = parseDestroyResult(res.body());
+                    if ("ok".equalsIgnoreCase(result) || "not found".equalsIgnoreCase(result)) {
+                        return;
+                    }
+                    log.warn("Cloudinary destroy for {} returned unexpected result='{}' (attempt {}/{})",
+                        storageKey, result, attempt, deleteMaxAttempts);
+                } else {
+                    log.warn("Cloudinary destroy for {} returned HTTP {} (attempt {}/{})",
+                        storageKey, status, attempt, deleteMaxAttempts);
+                    if (status >= 400 && status < 500 && status != 429) {
+                        // Client/auth errors are not transient; stop retrying
+                        return;
+                    }
+                }
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                log.warn("Interrupted while deleting Cloudinary cover {}", storageKey);
+                return;
+            } catch (IOException ex) {
+                log.warn("Failed deleting Cloudinary cover {} (attempt {}/{}): {}",
+                    storageKey, attempt, deleteMaxAttempts, ex.getMessage());
             }
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            log.warn("Interrupted while deleting Cloudinary cover {}", storageKey);
-        } catch (IOException ex) {
-            log.warn("Failed deleting Cloudinary cover {}: {}", storageKey, ex.getMessage());
+
+            if (attempt < deleteMaxAttempts && retryBackoffMs > 0) {
+                try {
+                    Thread.sleep(retryBackoffMs * attempt);
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+            }
+        }
+    }
+
+    private String parseDestroyResult(String responseBody) {
+        if (responseBody == null || responseBody.isBlank()) {
+            return "";
+        }
+        try {
+            return objectMapper.readTree(responseBody).path("result").asString("");
+        } catch (RuntimeException ex) {
+            return "";
         }
     }
 
