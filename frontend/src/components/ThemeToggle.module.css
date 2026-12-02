@@ -1,0 +1,109 @@
+.switchButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  min-height: var(--touch-target, 44px);
+  padding: 6px 2px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill, 9999px);
+}
+
+.switchButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 62px;
+  height: 32px;
+  padding: 0 7px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1px solid var(--color-border-subtle);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 8%),
+    0 1px 3px rgb(0 0 0 / 8%);
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.trackDark {
+  background: #141a17;
+  border-color: #4f5f57;
+  box-shadow:
+    inset 0 1px 3px rgb(0 0 0 / 45%),
+    0 1px 2px rgb(0 0 0 / 25%);
+}
+
+.trackHint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: var(--color-muted);
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.trackDark .trackHint {
+  color: #a6b5ac;
+  opacity: 0.5;
+}
+
+.thumb {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background: linear-gradient(135deg, #ea9a27 0%, #c96f13 100%);
+  box-shadow:
+    0 2px 6px rgb(201 111 19 / 38%),
+    0 1px 2px rgb(0 0 0 / 18%);
+  transform: translateX(0);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.thumbDark {
+  transform: translateX(30px);
+  background: linear-gradient(135deg, #3c7b64 0%, #244f3f 100%);
+  box-shadow:
+    0 2px 8px rgb(0 0 0 / 48%),
+    0 0 0 1px rgb(166 214 195 / 28%);
+}
+
+.switchButton:hover .thumb {
+  filter: brightness(1.06);
+}
+
+.switchButton:active .thumb {
+  filter: brightness(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .trackHint,
+  .thumb {
+    transition: none;
+  }
+}
