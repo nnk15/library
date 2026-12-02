@@ -18,7 +18,20 @@ const lora = Lora({
   variable: '--font-lora',
 });
 
+function getMetadataBase(): URL {
+  const raw = process.env.APP_ORIGIN?.trim();
+  if (raw) {
+    try {
+      return new URL(raw);
+    } catch {
+      // Fallback below
+    }
+  }
+  return new URL('http://localhost:3000');
+}
+
 export const metadata: Metadata = {
+  metadataBase: getMetadataBase(),
   title: copy.seo_templates.home.title,
   description: copy.seo_templates.home.description,
 };

@@ -50,7 +50,14 @@ paths:
           required: true
           schema: { type: string }
       responses:
-        "200": { description: Chi tiết sách }
+        "200":
+          description: Chi tiết sách công khai
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/PublicBookDetailDto" }
         "404": { $ref: "#/components/responses/NotFound" }
 
   /books/{bookSlug}/chapters:
@@ -66,13 +73,23 @@ paths:
           in: query
           schema: { type: integer, minimum: 1, maximum: 10000, default: 1 }
       responses:
-        "200": { description: Danh sách chương phân trang }
+        "200":
+          description: Danh sách chương công khai phân trang
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/PublicChapterItemDto" }
+                  pagination: { $ref: "#/components/schemas/Pagination" }
         "404": { $ref: "#/components/responses/NotFound" }
 
   /books/{bookSlug}/chapters/{chapterSlug}:
     get:
       tags: [Public]
-      summary: Đọc chương công khai (sách & chương cùng Published, kèm previous/next slug)
+      summary: Đọc chương công khai (sách & chương cùng Published, kèm previous/next/tocChapters)
       parameters:
         - name: bookSlug
           in: path
@@ -83,7 +100,14 @@ paths:
           required: true
           schema: { type: string }
       responses:
-        "200": { description: Nội dung chương Plain text & điều hướng }
+        "200":
+          description: Nội dung chương Plain text & điều hướng chương Published
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/PublicChapterReadDto" }
         "404": { $ref: "#/components/responses/NotFound" }
 
   /categories:
@@ -218,7 +242,19 @@ paths:
           in: query
           schema: { type: integer, minimum: 1, maximum: 10000, default: 1 }
       responses:
-        "200": { description: Danh sách bookmark }
+        "200":
+          description: Danh sách bookmark phân trang
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/BookmarkItemDto" }
+                  pagination: { $ref: "#/components/schemas/Pagination" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
     post:
       tags: [Reader]
       summary: Lưu sách vào tủ cá nhân (idempotent, chống trùng BR-04)
@@ -232,11 +268,44 @@ paths:
               properties:
                 bookId: { type: string, format: uuid }
       responses:
-        "201": { description: Đã tạo bookmark mới }
-        "200": { description: Sách đã có sẵn trong tủ }
+        "201":
+          description: Đã tạo bookmark mới
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/BookmarkItemDto" }
+        "200":
+          description: Sách đã có sẵn trong tủ
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/BookmarkItemDto" }
         "404": { $ref: "#/components/responses/NotFound" }
 
   /account/bookmarks/{bookId}:
+    get:
+      tags: [Reader]
+      summary: Kiểm tra trạng thái đã lưu Bookmark cho một cuốn sách
+      parameters:
+        - name: bookId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Trạng thái Bookmark
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/BookmarkStatusDto" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
     delete:
       tags: [Reader]
       summary: Bỏ lưu sách khỏi tủ cá nhân
@@ -251,18 +320,28 @@ paths:
   /account/history:
     get:
       tags: [Reader]
-      summary: Danh sách lịch sử đọc cá nhân
+      summary: Danh sách lịch sử đọc cá nhân (12/trang)
       parameters:
         - name: page
           in: query
           schema: { type: integer, minimum: 1, maximum: 10000, default: 1 }
       responses:
-        "200": { description: Lịch sử đọc gần nhất }
+        "200":
+          description: Lịch sử đọc gần nhất phân trang
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/HistoryItemDto" }
+                  pagination: { $ref: "#/components/schemas/Pagination" }
 
   /account/history/{bookId}:
     put:
       tags: [Reader]
-      summary: Upsert chương truy cập gần nhất của sách (BR-12)
+      summary: Upsert chương truy cập gần nhất của sách (BR-12, rate limit 60/phút)
       parameters:
         - name: bookId
           in: path
@@ -278,8 +357,16 @@ paths:
               properties:
                 chapterId: { type: string, format: uuid }
       responses:
-        "200": { description: Đã cập nhật lịch sử }
+        "200":
+          description: Đã cập nhật lịch sử
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/HistoryItemDto" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/Error" }
     delete:
       tags: [Reader]
       summary: Xóa lịch sử đọc của một cuốn sách (không xóa bookmark)
@@ -303,14 +390,29 @@ paths:
       responses:
         "200":
           description: Trạng thái READY | NOT_STARTED | CHAPTER_UNAVAILABLE | BOOK_UNAVAILABLE + redirectUrl
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/ResumeReadingDto" }
         "404": { $ref: "#/components/responses/NotFound" }
 
   /admin/dashboard:
     get:
       tags: [Admin]
-      summary: Thống kê tổng quan (số sách theo trạng thái, tổng chương, tổng độc giả)
+      summary: Thống kê tổng quan (số sách theo trạng thái, tổng thể loại, tổng chương, tổng độc giả)
       responses:
-        "200": { description: Dashboard DTO }
+        "200":
+          description: Dashboard DTO
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/AdminDashboardDto" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
 
   /admin/profile:
     get:
@@ -871,14 +973,40 @@ paths:
   /admin/users:
     get:
       tags: [Admin]
-      summary: Danh sách tài khoản độc giả (chỉ Reader)
+      summary: Danh sách tài khoản độc giả (chỉ Reader, hỗ trợ tìm theo tên/email & lọc trạng thái)
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string, maxLength: 150 }
+        - name: status
+          in: query
+          schema: { type: string, enum: [active, locked] }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 10000, default: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
       responses:
-        "200": { description: Danh sách Reader phân trang }
+        "200":
+          description: Danh sách Reader phân trang
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/AdminReaderDto" }
+                  pagination: { $ref: "#/components/schemas/Pagination" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
 
   /admin/users/{id}/status:
     patch:
       tags: [Admin]
-      summary: Khóa / mở khóa tài khoản độc giả (khóa sẽ tăng auth_revision & thu hồi mọi phiên — BR-14)
+      summary: Khóa / mở khóa tài khoản độc giả (khóa tăng auth_revision & thu hồi mọi phiên — BR-14; chặn tự khóa hoặc tác động Admin)
       parameters:
         - name: id
           in: path
@@ -894,7 +1022,18 @@ paths:
               properties:
                 status: { type: string, enum: [active, locked] }
       responses:
-        "200": { description: Đã cập nhật trạng thái độc giả }
+        "200":
+          description: Đã cập nhật trạng thái độc giả
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/AdminReaderDto" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Error" }
 
 components:
   schemas:
@@ -1120,6 +1259,142 @@ components:
         chapterNumber: { type: integer, minimum: 1 }
         title: { type: string, minLength: 1, maxLength: 255 }
         content: { type: string, description: "Plain text UTF-8 NFC/LF <= 512 KiB" }
+    PublicBookSummaryDto:
+      type: object
+      required: [id, title, slug, authorName, language, readingStatus, featured, categories, publishedChapterCount]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string, maxLength: 255 }
+        slug: { type: string, maxLength: 280 }
+        authorName: { type: string, maxLength: 150 }
+        language: { type: string, enum: [vi, en] }
+        coverImageUrl: { type: [string, "null"] }
+        readingStatus: { type: string, enum: [ongoing, completed, hiatus] }
+        featured: { type: boolean }
+        categories:
+          type: array
+          items: { $ref: "#/components/schemas/BookCategoryRefDto" }
+        publishedChapterCount: { type: integer, minimum: 0 }
+        latestChapterAt: { type: [string, "null"], format: date-time }
+    PublicBookDetailDto:
+      allOf:
+        - $ref: "#/components/schemas/PublicBookSummaryDto"
+        - type: object
+          required: [description]
+          properties:
+            description: { type: string, maxLength: 5000 }
+            sourceNote: { type: [string, "null"], maxLength: 1000 }
+            licenseInfo: { type: [string, "null"], maxLength: 1000 }
+            firstChapterSlug: { type: [string, "null"], maxLength: 280 }
+    PublicChapterItemDto:
+      type: object
+      required: [id, chapterNumber, chapterSlug, title]
+      properties:
+        id: { type: string, format: uuid }
+        chapterNumber: { type: integer, minimum: 1 }
+        chapterSlug: { type: string, maxLength: 280 }
+        title: { type: string, maxLength: 255 }
+        firstPublishedAt: { type: [string, "null"], format: date-time }
+    PublicChapterNavDto:
+      type: object
+      required: [chapterNumber, chapterSlug, title]
+      properties:
+        chapterNumber: { type: integer, minimum: 1 }
+        chapterSlug: { type: string, maxLength: 280 }
+        title: { type: string, maxLength: 255 }
+    PublicChapterReadDto:
+      type: object
+      required: [id, bookId, bookTitle, bookSlug, authorName, chapterNumber, chapterSlug, title, content, tocChapters]
+      properties:
+        id: { type: string, format: uuid }
+        bookId: { type: string, format: uuid }
+        bookTitle: { type: string }
+        bookSlug: { type: string }
+        authorName: { type: string }
+        chapterNumber: { type: integer, minimum: 1 }
+        chapterSlug: { type: string }
+        title: { type: string }
+        content: { type: string, description: "Plain text UTF-8 NFC/LF" }
+        firstPublishedAt: { type: [string, "null"], format: date-time }
+        previousChapter:
+          oneOf:
+            - { $ref: "#/components/schemas/PublicChapterNavDto" }
+            - { type: "null" }
+        nextChapter:
+          oneOf:
+            - { $ref: "#/components/schemas/PublicChapterNavDto" }
+            - { type: "null" }
+        tocChapters:
+          type: array
+          items: { $ref: "#/components/schemas/PublicChapterNavDto" }
+    BookmarkStatusDto:
+      type: object
+      required: [bookmarked]
+      properties:
+        bookmarked: { type: boolean }
+    BookmarkItemDto:
+      type: object
+      required: [bookId, bookTitle, bookSlug, authorName, language, readingStatus, bookAvailable, bookmarkedAt]
+      properties:
+        bookId: { type: string, format: uuid }
+        bookTitle: { type: string }
+        bookSlug: { type: string }
+        authorName: { type: string }
+        language: { type: string, enum: [vi, en] }
+        coverImageUrl: { type: [string, "null"] }
+        readingStatus: { type: string, enum: [ongoing, completed, hiatus] }
+        bookAvailable: { type: boolean }
+        bookmarkedAt: { type: string, format: date-time }
+    HistoryItemDto:
+      type: object
+      required: [bookId, bookTitle, bookSlug, authorName, language, bookAvailable, chapterAvailable, lastReadAt]
+      properties:
+        bookId: { type: string, format: uuid }
+        bookTitle: { type: string }
+        bookSlug: { type: string }
+        authorName: { type: string }
+        language: { type: string, enum: [vi, en] }
+        coverImageUrl: { type: [string, "null"] }
+        bookAvailable: { type: boolean }
+        lastChapterId: { type: [string, "null"], format: uuid }
+        lastChapterNumber: { type: [integer, "null"] }
+        lastChapterSlug: { type: [string, "null"] }
+        lastChapterTitle: { type: [string, "null"] }
+        chapterAvailable: { type: boolean }
+        lastReadAt: { type: string, format: date-time }
+    ResumeReadingDto:
+      type: object
+      required: [status, redirectUrl]
+      properties:
+        status: { type: string, enum: [READY, NOT_STARTED, CHAPTER_UNAVAILABLE, BOOK_UNAVAILABLE] }
+        redirectUrl: { type: string }
+        message: { type: [string, "null"] }
+        bookSlug: { type: [string, "null"] }
+        chapterSlug: { type: [string, "null"] }
+    AdminDashboardDto:
+      type: object
+      required: [totalBooks, publishedBooks, draftBooks, hiddenBooks, totalCategories, totalChapters, publishedChapters, totalReaders, activeReaders, lockedReaders]
+      properties:
+        totalBooks: { type: integer, minimum: 0 }
+        publishedBooks: { type: integer, minimum: 0 }
+        draftBooks: { type: integer, minimum: 0 }
+        hiddenBooks: { type: integer, minimum: 0 }
+        totalCategories: { type: integer, minimum: 0 }
+        totalChapters: { type: integer, minimum: 0 }
+        publishedChapters: { type: integer, minimum: 0 }
+        totalReaders: { type: integer, minimum: 0 }
+        activeReaders: { type: integer, minimum: 0 }
+        lockedReaders: { type: integer, minimum: 0 }
+    AdminReaderDto:
+      type: object
+      required: [id, email, displayName, status, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        displayName: { type: string }
+        status: { type: string, enum: [active, locked] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
     Pagination:
       type: object
       properties:
@@ -1134,7 +1409,7 @@ components:
       properties:
         data:
           type: array
-          items: { type: object }
+          items: { $ref: "#/components/schemas/PublicBookSummaryDto" }
         pagination: { $ref: "#/components/schemas/Pagination" }
     ErrorBody:
       type: object
