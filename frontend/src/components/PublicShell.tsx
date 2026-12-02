@@ -68,9 +68,7 @@ export function PublicShell({ children }: PublicShellProps) {
 
           <div className={styles.rightGroup}>
             <HeaderAuthBar />
-            <div className={styles.desktopTheme}>
-              <ThemeToggle />
-            </div>
+            <ThemeToggle />
           </div>
 
           <nav aria-label="Điều hướng di động" className={styles.mobileNav}>

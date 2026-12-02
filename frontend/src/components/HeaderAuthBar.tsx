@@ -3,7 +3,7 @@
 import { AlertCircle, Bookmark, LogIn, LogOut, RotateCcw, ShieldCheck, User, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   formatLogoutError,
   getSessionState,
@@ -11,9 +11,6 @@ import {
   type SessionStatus,
   type UserDto,
 } from '@/lib/auth-client';
-import styles from './PublicShell.module.css';
-import { ThemeToggle } from './ThemeToggle';
-import { useHeaderDisclosure } from './useHeaderDisclosure';
 
 export function HeaderAuthBar() {
   const router = useRouter();
@@ -23,8 +20,6 @@ export function HeaderAuthBar() {
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
-  const mobileAccountId = useId();
-  const { open, setOpen, rootRef, triggerRef } = useHeaderDisclosure();
 
   const checkSession = useCallback(async () => {
     setStatus('loading');
@@ -57,7 +52,6 @@ export function HeaderAuthBar() {
       await logoutUser();
       setUser(null);
       setStatus('guest');
-      setOpen(false);
       router.refresh();
     } catch (err) {
       // UF-06: Keep current session state and inform user to retry instead of faking success
@@ -92,11 +86,10 @@ export function HeaderAuthBar() {
   };
 
   const alertMessage = logoutError ?? lockedNotice ?? sessionError;
-  const isAdmin = status === 'authenticated' && user?.role === 'admin';
 
   return (
     <>
-      <nav aria-label="Tài khoản" className={styles.desktopAuth}>
+      <nav aria-label="Tài khoản" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
         {status === 'loading' ? null : status === 'authenticated' && user ? (
           <>
             <span
@@ -173,63 +166,9 @@ export function HeaderAuthBar() {
         )}
       </nav>
 
-      <nav aria-label="Lối tắt tài khoản" className={styles.mobileAuth}>
-        <Link href={isAdmin ? '/admin' : '/account/bookshelf'} className={styles.mobileAccountButton}>
-          {isAdmin ? 'Quản trị' : 'Tủ sách'}
-        </Link>
-        <div ref={rootRef} className={styles.mobileAccount}>
-          <button
-            ref={triggerRef}
-            type="button"
-            className={styles.mobileAccountButton}
-            aria-controls={mobileAccountId}
-            aria-expanded={open}
-            onClick={() => setOpen(!open)}
-          >
-            Tài khoản
-          </button>
-          <div id={mobileAccountId} hidden={!open} className={`${styles.headerPopover} ${styles.mobileAccountPanel}`}>
-            {status === 'loading' ? (
-              <p role="status" className={styles.categoryMessage}>Đang kiểm tra phiên…</p>
-            ) : status === 'authenticated' && user ? (
-              <>
-                <Link
-                  href={isAdmin ? '/admin/profile' : '/account/profile'}
-                  className={styles.mobileAccountAction}
-                  onClick={() => setOpen(false)}
-                >
-                  Hồ sơ
-                </Link>
-                <button type="button" className={styles.mobileAccountAction} onClick={handleLogout} disabled={loggingOut}>
-                  {loggingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}
-                </button>
-              </>
-            ) : status === 'unavailable' ? (
-              <button type="button" className={styles.mobileAccountAction} onClick={checkSession}>
-                Thử kết nối lại
-              </button>
-            ) : (
-              <>
-                <Link href="/login" className={styles.mobileAccountAction} onClick={() => setOpen(false)}>
-                  Đăng nhập
-                </Link>
-                <Link href="/register" className={styles.mobileAccountAction} onClick={() => setOpen(false)}>
-                  Đăng ký
-                </Link>
-              </>
-            )}
-            <div className={styles.mobileTheme}>
-              <span>Sáng/Tối</span>
-              <ThemeToggle />
-            </div>
-          </div>
-        </div>
-      </nav>
-
       {alertMessage && (
         <div
           role="alert"
-          className={styles.authNotice}
           style={{
             width: '100%',
             display: 'flex',
