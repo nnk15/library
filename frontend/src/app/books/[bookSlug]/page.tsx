@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, FileText, Info } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FileText } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -203,35 +203,6 @@ export default async function BookDetailPage({
           </div>
 
           <p style={{ margin: 0, lineHeight: 1.75, whiteSpace: 'pre-wrap' }}>{book.description}</p>
-
-          {(book.sourceNote || book.licenseInfo) && (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '8px',
-                padding: 'var(--space-3)',
-                borderRadius: 'var(--radius-md)',
-                background: 'var(--color-surface-alt)',
-                fontSize: 'var(--text-small)',
-                color: 'var(--color-muted)',
-              }}
-            >
-              <Info size={16} aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }} />
-              <div>
-                {book.sourceNote && (
-                  <div>
-                    <strong>Nguồn:</strong> {book.sourceNote}
-                  </div>
-                )}
-                {book.licenseInfo && (
-                  <div>
-                    <strong>Giấy phép:</strong> {book.licenseInfo}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
 
           <BookDetailActions
             bookId={book.id}
