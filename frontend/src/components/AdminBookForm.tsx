@@ -10,8 +10,11 @@ import {
   FileText,
   Image as ImageIcon,
   Link2,
+  Loader2,
   RotateCcw,
   Save,
+  Search,
+  Sparkles,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -43,6 +46,10 @@ import {
   type ReadingStatus,
 } from '@/lib/book-schemas';
 import { listAdminCategories, type AdminCategoryDto } from '@/lib/category-client';
+import {
+  searchOpenLibraryCovers,
+  type OpenLibraryCoverCandidate,
+} from '@/lib/openlibrary-client';
 import { AdminShell } from './AdminShell';
 import { BookCover } from './BookCover';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -121,6 +128,21 @@ export function AdminBookForm({ mode, bookId }: AdminBookFormProps) {
     return null;
   });
   const [brokenPreviewUrl, setBrokenPreviewUrl] = useState<string | null>(null);
+
+  // Open Library cover suggestion state (browser-side CORS fetch — zero server SSRF)
+  const olAbortRef = useRef<AbortController | null>(null);
+  const [olQuery, setOlQuery] = useState('');
+  const [olBusy, setOlBusy] = useState(false);
+  const [olError, setOlError] = useState<string | null>(null);
+  const [olSearched, setOlSearched] = useState(false);
+  const [olCandidates, setOlCandidates] = useState<OpenLibraryCoverCandidate[]>([]);
+  const [failedOlCoverIds, setFailedOlCoverIds] = useState<Record<number, true>>({});
+
+  useEffect(() => {
+    return () => {
+      olAbortRef.current?.abort();
+    };
+  }, []);
 
   // Publish status & Danger zone (edit mode)
   const [statusBusy, setStatusBusy] = useState(false);
@@ -372,6 +394,62 @@ export function AdminBookForm({ mode, bookId }: AdminBookFormProps) {
     } finally {
       setCoverBusy(false);
     }
+  }
+
+  async function handleSearchOpenLibrary() {
+    const customQuery = olQuery.trim();
+    const fallbackTitle = title.trim();
+    const fallbackAuthor = authorName.trim();
+
+    if (!customQuery && !fallbackTitle && !fallbackAuthor) {
+      setOlError('Vui lòng nhập tên sách hoặc từ khóa để tìm ảnh bìa trên Open Library.');
+      return;
+    }
+
+    olAbortRef.current?.abort();
+    const controller = new AbortController();
+    olAbortRef.current = controller;
+
+    setOlBusy(true);
+    setOlError(null);
+    setOlSearched(true);
+    setFailedOlCoverIds({});
+
+    try {
+      const items = await searchOpenLibraryCovers({
+        query: customQuery || undefined,
+        title: customQuery ? undefined : fallbackTitle,
+        author: customQuery ? undefined : fallbackAuthor,
+        limit: 12,
+        signal: controller.signal,
+      });
+      if (!controller.signal.aborted) {
+        setOlCandidates(items);
+      }
+    } catch (err) {
+      if (controller.signal.aborted) return;
+      setOlCandidates([]);
+      setOlError(
+        err instanceof Error
+          ? `Không thể tra cứu Open Library: ${err.message}`
+          : 'Không thể kết nối tới Open Library lúc này. Vui lòng thử lại.',
+      );
+    } finally {
+      if (!controller.signal.aborted) {
+        setOlBusy(false);
+      }
+    }
+  }
+
+  function handleSelectOpenLibraryCover(candidate: OpenLibraryCoverCandidate) {
+    setCoverUrlInput(candidate.coverUrl);
+    setBrokenPreviewUrl(null);
+    setCoverError(null);
+    setCoverSuccess(
+      mode === 'edit'
+        ? `Đã chọn bìa "${candidate.title}" từ Open Library — bấm "Lưu URL ảnh bìa" để áp dụng.`
+        : `Đã chọn bìa "${candidate.title}" từ Open Library — ảnh sẽ được lưu khi tạo sách.`,
+    );
   }
 
   async function handleConfirmRemoveCover() {
@@ -969,6 +1047,108 @@ export function AdminBookForm({ mode, bookId }: AdminBookFormProps) {
                           </button>
                         </div>
                       )}
+
+                      <div className={bookStyles.olBox}>
+                        <div className={bookStyles.olHeader}>
+                          <span className={bookStyles.olTitle}>
+                            <Sparkles size={14} aria-hidden="true" />
+                            <span>Gợi ý ảnh bìa từ Open Library</span>
+                          </span>
+                          <span className={styles.hint}>
+                            Để trống ô tìm kiếm để tự dùng tên sách & tác giả hiện tại, hoặc nhập từ khóa tiếng Anh/ISBN.
+                          </span>
+                        </div>
+
+                        <div className={bookStyles.olSearchRow}>
+                          <input
+                            type="search"
+                            aria-label="Từ khóa tìm ảnh bìa Open Library"
+                            value={olQuery}
+                            onChange={(e) => setOlQuery(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                void handleSearchOpenLibrary();
+                              }
+                            }}
+                            placeholder={
+                              title.trim()
+                                ? `Mặc định: ${title.trim()}${authorName.trim() ? ` — ${authorName.trim()}` : ''}`
+                                : 'Nhập tên sách hoặc tác giả…'
+                            }
+                            className={`${styles.input} ${bookStyles.olSearchInput}`}
+                          />
+                          <button
+                            type="button"
+                            disabled={olBusy}
+                            onClick={() => void handleSearchOpenLibrary()}
+                            className={styles.btnSecondary}
+                          >
+                            {olBusy ? (
+                              <Loader2 size={14} aria-hidden="true" />
+                            ) : (
+                              <Search size={14} aria-hidden="true" />
+                            )}
+                            <span>{olBusy ? 'Đang tìm…' : 'Tìm bìa'}</span>
+                          </button>
+                        </div>
+
+                        {olError && (
+                          <span className={styles.fieldError}>
+                            <AlertCircle size={14} aria-hidden="true" />
+                            <span>{olError}</span>
+                          </span>
+                        )}
+
+                        {(() => {
+                          const visibleCandidates = olCandidates.filter((c) => !failedOlCoverIds[c.coverId]);
+                          if (olSearched && !olBusy && !olError && visibleCandidates.length === 0) {
+                            return (
+                              <span className={styles.hint}>
+                                Không tìm thấy ảnh bìa phù hợp trên Open Library. Hãy thử từ khóa khác hoặc tải ảnh trực tiếp.
+                              </span>
+                            );
+                          }
+                          if (visibleCandidates.length === 0) return null;
+                          return (
+                            <div className={bookStyles.olGrid} role="list" aria-label="Danh sách bìa gợi ý từ Open Library">
+                              {visibleCandidates.map((cand) => {
+                                const isSelected = coverUrlInput.trim() === cand.coverUrl;
+                                return (
+                                  <button
+                                    key={cand.coverId}
+                                    type="button"
+                                    role="listitem"
+                                    onClick={() => handleSelectOpenLibraryCover(cand)}
+                                    className={`${bookStyles.olCard} ${isSelected ? bookStyles.olCardActive : ''}`}
+                                    title={`${cand.title}${cand.authorName ? ` — ${cand.authorName}` : ''}`}
+                                  >
+                                    <div className={bookStyles.olThumbWrap}>
+                                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                                      <img
+                                        src={cand.previewUrl}
+                                        alt={`Bìa gợi ý: ${cand.title}`}
+                                        referrerPolicy="no-referrer"
+                                        loading="lazy"
+                                        className={bookStyles.olThumb}
+                                        onError={() =>
+                                          setFailedOlCoverIds((prev) => ({ ...prev, [cand.coverId]: true }))
+                                        }
+                                      />
+                                    </div>
+                                    <div className={bookStyles.olMeta}>
+                                      <span className={bookStyles.olBookTitle}>{cand.title}</span>
+                                      <span className={bookStyles.olBookSub}>
+                                        {[cand.authorName, cand.firstPublishYear].filter(Boolean).join(' · ') || 'Open Library'}
+                                      </span>
+                                    </div>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          );
+                        })()}
+                      </div>
                     </div>
                   )}
 
