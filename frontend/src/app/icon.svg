@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="libraryBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#315C4C" />
+      <stop offset="100%" stop-color="#19382C" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Deep Forest Green literary emblem -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#libraryBg)" />
+  <rect x="3.5" y="3.5" width="57" height="57" rx="13.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.5" />
+
+  <!-- Open book: left page (Warm Paper) -->
+  <path
+    d="M31 23.5 C26 19.5 19.5 18.5 12.5 19.5 L12.5 44.5 C19.5 43.5 26 44.5 31 48.5 Z"
+    fill="#FFFCF5"
+  />
+
+  <!-- Open book: right page (Soft Cream for subtle depth) -->
+  <path
+    d="M33 23.5 C38 19.5 44.5 18.5 51.5 19.5 L51.5 44.5 C44.5 43.5 38 44.5 33 48.5 Z"
+    fill="#EFE8D8"
+  />
+
+  <!-- Subtle typography lines on left page -->
+  <line x1="17" y1="27.5" x2="26.5" y2="29" stroke="#315C4C" stroke-opacity="0.38" stroke-width="2.2" stroke-linecap="round" />
+  <line x1="17" y1="33.5" x2="26.5" y2="35" stroke="#315C4C" stroke-opacity="0.38" stroke-width="2.2" stroke-linecap="round" />
+  <line x1="17" y1="39.5" x2="24" y2="40.6" stroke="#315C4C" stroke-opacity="0.3" stroke-width="2.2" stroke-linecap="round" />
+
+  <!-- Warm Gold bookmark ribbon on right page -->
+  <path
+    d="M40 15.5 L47 15.5 L47 32 L43.5 28.8 L40 32 Z"
+    fill="#E8BE73"
+  />
+
+  <!-- Subtle bottom cover accent -->
+  <path
+    d="M11 47.5 C18.5 46.5 26 48 32 51.5 C38 48 45.5 46.5 53 47.5"
+    fill="none"
+    stroke="#E8BE73"
+    stroke-opacity="0.85"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
