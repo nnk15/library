@@ -1139,7 +1139,7 @@
   }
 
   .mainInner {
-    padding: var(--space-5) var(--space-6) var(--space-7);
+    padding: var(--space-5) var(--space-5) var(--space-7);
   }
 }
 
@@ -1157,8 +1157,18 @@
     padding: var(--space-5) 14px var(--space-6) 20px;
   }
 
+  .mainWithSidebar {
+    padding-inline-end: clamp(0px, calc(100% - 960px), var(--sidebar-width));
+  }
+
   .mainInner {
-    padding: var(--space-6) var(--space-7) var(--space-8);
+    padding: var(--space-6) var(--space-5) var(--space-8);
+  }
+}
+
+@media (min-width: 1600px) {
+  .mainInner {
+    padding: var(--space-6) var(--space-6) var(--space-8);
   }
 }
 
