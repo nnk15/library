@@ -822,6 +822,18 @@
   padding: var(--space-5) var(--space-4) var(--space-7);
 }
 
+.rightSidebar {
+  width: 100%;
+  min-width: 0;
+}
+
+.rightSidebarSticky {
+  width: 100%;
+  max-width: 1160px;
+  margin-inline: auto;
+  padding: 0 var(--space-4) var(--space-7);
+}
+
 /* ==========================================================================
    RESPONSIVE BREAKPOINTS
    ========================================================================== */
@@ -1141,6 +1153,10 @@
   .mainInner {
     padding: var(--space-5) var(--space-5) var(--space-7);
   }
+
+  .rightSidebarSticky {
+    padding: 0 var(--space-5) var(--space-7);
+  }
 }
 
 @media (min-width: 1200px) {
@@ -1164,11 +1180,57 @@
   .mainInner {
     padding: var(--space-6) var(--space-5) var(--space-8);
   }
+
+  .shellBodyWithRightSidebar .sidebar {
+    grid-row: 1 / span 2;
+  }
+
+  .shellBodyWithRightSidebar .rightSidebar {
+    grid-column: 2;
+    padding-inline-end: clamp(0px, calc(100% - 960px), var(--sidebar-width));
+  }
+}
+
+@media (min-width: 1360px) {
+  .shellBodyWithSidebar.shellBodyWithRightSidebar {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr) 292px;
+  }
+
+  .shellBodyWithRightSidebar .sidebar {
+    grid-row: auto;
+  }
+
+  .shellBodyWithRightSidebar .mainWithRightSidebar {
+    padding-inline-end: 0;
+  }
+
+  .shellBodyWithRightSidebar .rightSidebar {
+    grid-column: 3;
+    padding-inline-end: 0;
+  }
+
+  .shellBodyWithRightSidebar .rightSidebarSticky {
+    position: sticky;
+    top: 55px;
+    max-height: calc(100dvh - 55px);
+    overflow-y: auto;
+    max-width: none;
+    margin-inline: 0;
+    padding: var(--space-6) var(--space-5) var(--space-6) var(--space-2);
+  }
 }
 
 @media (min-width: 1600px) {
+  .shellBodyWithSidebar.shellBodyWithRightSidebar {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--sidebar-width);
+  }
+
   .mainInner {
     padding: var(--space-6) var(--space-6) var(--space-8);
+  }
+
+  .shellBodyWithRightSidebar .rightSidebarSticky {
+    padding: var(--space-6) var(--space-5) var(--space-6) var(--space-3);
   }
 }
 

@@ -6,6 +6,7 @@ import { BookCard } from '@/components/BookCard';
 import cardStyles from '@/components/BookCard.module.css';
 import { BookCover } from '@/components/BookCover';
 import { PublicShell } from '@/components/PublicShell';
+import { TopBooksSidebar } from '@/components/TopBooksSidebar';
 import { buildAuthorDirectory, slugifyAuthorName } from '@/lib/authors';
 import { READING_STATUS_LABELS } from '@/lib/book-schemas';
 import type { PublicCategoryDto } from '@/lib/category-client';
@@ -17,25 +18,27 @@ export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
   const [featuredRes, latestRes, categoriesRes] = await Promise.all([
-    fetchBackendServer<PublicBookSummaryDto[]>('/api/v1/books?sort=featured&page=1&pageSize=4'),
-    fetchBackendServer<PublicBookSummaryDto[]>('/api/v1/books?sort=latest&page=1&pageSize=8'),
+    fetchBackendServer<PublicBookSummaryDto[]>('/api/v1/books?sort=featured&page=1&pageSize=12'),
+    fetchBackendServer<PublicBookSummaryDto[]>('/api/v1/books?sort=latest&page=1&pageSize=12'),
     fetchBackendServer<PublicCategoryDto[]>('/api/v1/categories'),
   ]);
 
-  const featuredBooks = featuredRes.ok ? featuredRes.data : [];
-  const latestBooks = latestRes.ok ? latestRes.data : [];
+  const allFeaturedBooks = featuredRes.ok ? featuredRes.data : [];
+  const allLatestBooks = latestRes.ok ? latestRes.data : [];
+  const featuredBooks = allFeaturedBooks.slice(0, 4);
+  const latestBooks = allLatestBooks.slice(0, 8);
   const categories = categoriesRes.ok ? categoriesRes.data : [];
   const backendUnavailable = !featuredRes.ok && !latestRes.ok && !categoriesRes.ok;
 
   const totalPublishedBooks =
-    (latestRes.ok ? latestRes.pagination?.totalItems : undefined) ?? latestBooks.length;
+    (latestRes.ok ? latestRes.pagination?.totalItems : undefined) ?? allLatestBooks.length;
 
   const spotlightBook = featuredBooks[0] ?? latestBooks[0] ?? null;
 
   // Build up to 6 unique spotlight authors from loaded books (zero extra network round-trips)
   const uniqueSampleBooks: PublicBookSummaryDto[] = [];
   const seenBookIds = new Set<string>();
-  for (const book of [...featuredBooks, ...latestBooks]) {
+  for (const book of [...allFeaturedBooks, ...allLatestBooks]) {
     if (!seenBookIds.has(book.id)) {
       seenBookIds.add(book.id);
       uniqueSampleBooks.push(book);
@@ -44,7 +47,14 @@ export default async function HomePage() {
   const spotlightAuthors = buildAuthorDirectory(uniqueSampleBooks).slice(0, 6);
 
   return (
-    <PublicShell>
+    <PublicShell
+      rightSidebar={
+        <TopBooksSidebar
+          featuredBooks={allFeaturedBooks}
+          latestBooks={allLatestBooks}
+        />
+      }
+    >
       <div className={styles.homeStack}>
         {/* Editorial Hero Showcase */}
         <section className={`${styles.hero} ${spotlightBook ? '' : styles.heroSingle}`}>

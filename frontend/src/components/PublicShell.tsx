@@ -10,6 +10,7 @@ import styles from './PublicShell.module.css';
 interface PublicShellProps {
   children: React.ReactNode;
   showSidebar?: boolean;
+  rightSidebar?: React.ReactNode;
 }
 
 function HeaderSearch({ mobile = false }: { mobile?: boolean }) {
@@ -39,7 +40,13 @@ function HeaderSearch({ mobile = false }: { mobile?: boolean }) {
   );
 }
 
-export function PublicShell({ children, showSidebar = true }: PublicShellProps) {
+export function PublicShell({
+  children,
+  showSidebar = true,
+  rightSidebar,
+}: PublicShellProps) {
+  const hasRightSidebar = Boolean(rightSidebar);
+
   return (
     <div className={styles.wrapper}>
       <header className={styles.header}>
@@ -70,7 +77,11 @@ export function PublicShell({ children, showSidebar = true }: PublicShellProps) 
         </div>
       </header>
 
-      <div className={`${styles.shellBody} ${showSidebar ? styles.shellBodyWithSidebar : ''}`}>
+      <div
+        className={`${styles.shellBody} ${showSidebar ? styles.shellBodyWithSidebar : ''} ${
+          hasRightSidebar ? styles.shellBodyWithRightSidebar : ''
+        }`}
+      >
         {showSidebar && (
           <>
             <PublicSidebar />
@@ -78,12 +89,24 @@ export function PublicShell({ children, showSidebar = true }: PublicShellProps) 
           </>
         )}
 
-        <main className={showSidebar ? styles.mainWithSidebar : `container ${styles.main}`}>
+        <main
+          className={
+            showSidebar
+              ? `${styles.mainWithSidebar} ${hasRightSidebar ? styles.mainWithRightSidebar : ''}`
+              : `container ${styles.main}`
+          }
+        >
           <div className={showSidebar ? styles.mainInner : undefined}>
             <ResumeNoticeBanner />
             {children}
           </div>
         </main>
+
+        {rightSidebar && (
+          <aside className={styles.rightSidebar} aria-label="Bảng xếp hạng sách">
+            <div className={styles.rightSidebarSticky}>{rightSidebar}</div>
+          </aside>
+        )}
       </div>
 
       <footer className={styles.footer}>
