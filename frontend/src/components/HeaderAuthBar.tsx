@@ -23,6 +23,7 @@ import {
   type SessionStatus,
   type UserDto,
 } from '@/lib/auth-client';
+import { NotificationDropdown } from './NotificationDropdown';
 import styles from './PublicShell.module.css';
 import { useHeaderDisclosure } from './useHeaderDisclosure';
 
@@ -86,106 +87,109 @@ export function HeaderAuthBar() {
         {status === 'loading' ? (
           <div className={styles.authSkeleton} aria-hidden="true" />
         ) : status === 'authenticated' && user ? (
-          <div ref={rootRef} className={styles.accountMenuWrap}>
-            <button
-              ref={triggerRef}
-              type="button"
-              aria-expanded={open}
-              aria-controls={menuId}
-              onClick={() => setOpen(!open)}
-              className={styles.accountTrigger}
-            >
-              <span className={styles.accountAvatar} aria-hidden="true">
-                {user.role === 'admin' ? <ShieldCheck size={15} /> : <User size={15} />}
-              </span>
-              <span className={styles.accountName}>{user.displayName}</span>
-              <ChevronDown size={14} className={styles.categoryChevron} aria-hidden="true" />
-            </button>
-
-            <div
-              id={menuId}
-              hidden={!open}
-              className={`${styles.headerPopover} ${styles.accountPopover}`}
-            >
-              <div className={styles.accountPopoverHeader}>
-                <span className={styles.accountPopoverName}>{user.displayName}</span>
-                <span className={styles.accountPopoverRole}>
-                  {user.role === 'admin' ? 'Quản trị viên' : 'Độc giả'}
+          <>
+            <div ref={rootRef} className={styles.accountMenuWrap}>
+              <button
+                ref={triggerRef}
+                type="button"
+                aria-expanded={open}
+                aria-controls={menuId}
+                onClick={() => setOpen(!open)}
+                className={styles.accountTrigger}
+              >
+                <span className={styles.accountAvatar} aria-hidden="true">
+                  {user.role === 'admin' ? <ShieldCheck size={13} /> : <User size={13} />}
                 </span>
-              </div>
+                <span className={styles.accountName}>{user.displayName}</span>
+                <ChevronDown size={13} className={styles.categoryChevron} aria-hidden="true" />
+              </button>
 
-              <ul className={styles.accountPopoverList}>
-                {user.role === 'reader' && (
-                  <>
-                    <li>
-                      <Link href="/account/bookshelf" onClick={() => setOpen(false)}>
-                        <BookMarked size={15} aria-hidden="true" />
-                        <span>Thư viện của bạn</span>
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/account/history" onClick={() => setOpen(false)}>
-                        <History size={15} aria-hidden="true" />
-                        <span>Lịch sử đọc</span>
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/account/profile" onClick={() => setOpen(false)}>
-                        <User size={15} aria-hidden="true" />
-                        <span>Hồ sơ cá nhân</span>
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/account/password" onClick={() => setOpen(false)}>
-                        <KeyRound size={15} aria-hidden="true" />
-                        <span>Đổi mật khẩu</span>
-                      </Link>
-                    </li>
-                  </>
-                )}
+              <div
+                id={menuId}
+                hidden={!open}
+                className={`${styles.headerPopover} ${styles.accountPopover}`}
+              >
+                <div className={styles.accountPopoverHeader}>
+                  <span className={styles.accountPopoverName}>{user.displayName}</span>
+                  <span className={styles.accountPopoverRole}>
+                    {user.role === 'admin' ? 'Quản trị viên' : 'Độc giả'}
+                  </span>
+                </div>
 
-                {user.role === 'admin' && (
+                <ul className={styles.accountPopoverList}>
+                  {user.role === 'reader' && (
+                    <>
+                      <li>
+                        <Link href="/account/bookshelf" onClick={() => setOpen(false)}>
+                          <BookMarked size={15} aria-hidden="true" />
+                          <span>Thư viện của bạn</span>
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/account/history" onClick={() => setOpen(false)}>
+                          <History size={15} aria-hidden="true" />
+                          <span>Lịch sử đọc</span>
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/account/profile" onClick={() => setOpen(false)}>
+                          <User size={15} aria-hidden="true" />
+                          <span>Hồ sơ cá nhân</span>
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/account/password" onClick={() => setOpen(false)}>
+                          <KeyRound size={15} aria-hidden="true" />
+                          <span>Đổi mật khẩu</span>
+                        </Link>
+                      </li>
+                    </>
+                  )}
+
+                  {user.role === 'admin' && (
+                    <li>
+                      <Link href="/admin" className={styles.accountAdminLink} onClick={() => setOpen(false)}>
+                        <ShieldCheck size={15} aria-hidden="true" />
+                        <span>Trang quản trị</span>
+                      </Link>
+                    </li>
+                  )}
+
+                  <li className={styles.accountPopoverDivider} aria-hidden="true" />
+
                   <li>
-                    <Link href="/admin" className={styles.accountAdminLink} onClick={() => setOpen(false)}>
-                      <ShieldCheck size={15} aria-hidden="true" />
-                      <span>Trang quản trị</span>
-                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      disabled={loggingOut}
+                      className={styles.accountLogoutBtn}
+                    >
+                      <LogOut size={15} aria-hidden="true" />
+                      <span>{loggingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}</span>
+                    </button>
                   </li>
-                )}
-
-                <li className={styles.accountPopoverDivider} aria-hidden="true" />
-
-                <li>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    disabled={loggingOut}
-                    className={styles.accountLogoutBtn}
-                  >
-                    <LogOut size={15} aria-hidden="true" />
-                    <span>{loggingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}</span>
-                  </button>
-                </li>
-              </ul>
+                </ul>
+              </div>
             </div>
-          </div>
+            <NotificationDropdown />
+          </>
         ) : status === 'unavailable' ? (
           <button
             type="button"
             onClick={() => void checkSession()}
             className={styles.authOutlineBtn}
           >
-            <RotateCcw size={15} aria-hidden="true" />
+            <RotateCcw size={13} aria-hidden="true" />
             <span>Kết nối lại</span>
           </button>
         ) : (
           <nav aria-label="Tài khoản" className={styles.authLinks}>
             <Link href="/login" className={styles.authOutlineBtn}>
-              <LogIn size={15} aria-hidden="true" />
+              <LogIn size={13} aria-hidden="true" />
               <span>Đăng nhập</span>
             </Link>
             <Link href="/register" className={styles.authPrimaryBtn}>
-              <UserPlus size={15} aria-hidden="true" />
+              <UserPlus size={13} aria-hidden="true" />
               <span>Đăng ký</span>
             </Link>
           </nav>

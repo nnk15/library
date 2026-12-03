@@ -100,6 +100,37 @@
   filter: brightness(0.96);
 }
 
+/* Compact variant for header bar */
+.switchButtonCompact {
+  min-width: 50px;
+  min-height: 34px;
+  padding: 3px 1px;
+}
+
+.trackCompact {
+  width: 48px;
+  height: 26px;
+  padding: 0 5px;
+}
+
+.trackHintCompact {
+  width: 13px;
+  height: 13px;
+}
+
+.thumbCompact {
+  width: 26px;
+  height: 26px;
+}
+
+.thumbCompactDark {
+  transform: translateX(22px);
+  background: linear-gradient(135deg, #3c7b64 0%, #244f3f 100%);
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 45%),
+    0 0 0 1px rgb(166 214 195 / 28%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .track,
   .trackHint,

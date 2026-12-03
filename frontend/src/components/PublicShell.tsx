@@ -2,7 +2,6 @@ import { Search } from 'lucide-react';
 import Link from 'next/link';
 import { HeaderAuthBar } from './HeaderAuthBar';
 import { HeaderCenterNav } from './HeaderCenterNav';
-import { NotificationDropdown } from './NotificationDropdown';
 import { MobilePersonalBar, PublicSidebar } from './PublicSidebar';
 import { ResumeNoticeBanner } from './ResumeNoticeBanner';
 import { ThemeToggle } from './ThemeToggle';
@@ -30,11 +29,11 @@ function HeaderSearch({ mobile = false }: { mobile?: boolean }) {
         id={inputId}
         name="q"
         type="search"
-        placeholder="Tìm tên sách, tác giả…"
+        placeholder={mobile ? 'Tìm tên sách, tác giả…' : 'Tìm kiếm…'}
         className={styles.searchInput}
       />
       <button type="submit" aria-label="Tìm kiếm" className={styles.searchSubmit}>
-        <Search size={16} aria-hidden="true" />
+        <Search size={14} aria-hidden="true" />
       </button>
     </form>
   );
@@ -59,11 +58,10 @@ export function PublicShell({ children, showSidebar = true }: PublicShellProps) 
             <HeaderCenterNav />
           </div>
 
-          {/* Bên phải: Đăng nhập + Đăng ký + Thông báo (+ ThemeToggle) */}
+          {/* Bên phải: Đăng nhập + Đăng ký (+ Thông báo khi đã đăng nhập) + ThemeToggle */}
           <div className={styles.rightZone}>
             <HeaderAuthBar />
-            <NotificationDropdown />
-            <ThemeToggle />
+            <ThemeToggle compact />
           </div>
 
           {/* Responsive search & nav for mobile / small tablet */}

@@ -45,7 +45,11 @@ function SunFilledIcon({ size = 16 }: { size?: number }) {
   );
 }
 
-export function ThemeToggle() {
+interface ThemeToggleProps {
+  compact?: boolean;
+}
+
+export function ThemeToggle({ compact = false }: ThemeToggleProps) {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
 
   useEffect(() => {
@@ -92,6 +96,9 @@ export function ThemeToggle() {
 
   const isDark = theme === 'dark';
 
+  const hintSize = compact ? 11 : 13;
+  const thumbIconSize = compact ? 13 : 17;
+
   return (
     <button
       type="button"
@@ -100,17 +107,21 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       title={isDark ? 'Chuyển sang chế độ ban ngày' : 'Chuyển sang chế độ ban đêm'}
       aria-label={isDark ? 'Chế độ ban đêm đang bật — bấm để chuyển sang chế độ ban ngày' : 'Chế độ ban đêm đang tắt — bấm để bật chế độ ban đêm'}
-      className={styles.switchButton}
+      className={`${styles.switchButton} ${compact ? styles.switchButtonCompact : ''}`}
     >
-      <span className={`${styles.track} ${isDark ? styles.trackDark : ''}`}>
-        <span className={styles.trackHint}>
-          <SunFilledIcon size={13} />
+      <span className={`${styles.track} ${compact ? styles.trackCompact : ''} ${isDark ? styles.trackDark : ''}`}>
+        <span className={`${styles.trackHint} ${compact ? styles.trackHintCompact : ''}`}>
+          <SunFilledIcon size={hintSize} />
         </span>
-        <span className={styles.trackHint}>
-          <CrescentMoonIcon size={13} />
+        <span className={`${styles.trackHint} ${compact ? styles.trackHintCompact : ''}`}>
+          <CrescentMoonIcon size={hintSize} />
         </span>
-        <span className={`${styles.thumb} ${isDark ? styles.thumbDark : ''}`}>
-          {isDark ? <CrescentMoonIcon size={17} /> : <SunFilledIcon size={17} />}
+        <span
+          className={`${styles.thumb} ${compact ? styles.thumbCompact : ''} ${
+            isDark ? (compact ? styles.thumbCompactDark : styles.thumbDark) : ''
+          }`}
+        >
+          {isDark ? <CrescentMoonIcon size={thumbIconSize} /> : <SunFilledIcon size={thumbIconSize} />}
         </span>
       </span>
     </button>

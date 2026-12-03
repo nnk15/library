@@ -1,4 +1,5 @@
 .wrapper {
+  --sidebar-width: 292px;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -24,13 +25,13 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-3);
-  padding: 10px var(--space-4);
+  padding: 8px var(--space-4);
 }
 
 .leftZone {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: 10px;
   min-width: 0;
 }
 
@@ -44,16 +45,16 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--space-2);
+  gap: 6px;
   flex-shrink: 0;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   font-family: var(--font-lora), var(--font-reading);
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--color-text);
@@ -68,8 +69,8 @@
 }
 
 .brandMark {
-  width: 10px;
-  height: 22px;
+  width: 9px;
+  height: 20px;
   border-radius: 3px 6px 6px 3px;
   background: linear-gradient(180deg, var(--color-primary) 0%, var(--color-primary-active) 100%);
   box-shadow: inset -2px 0 0 rgb(255 255 255 / 22%);
@@ -83,7 +84,7 @@
   background: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
-  padding: 2px 3px 2px 14px;
+  padding: 1px 3px 1px 11px;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
@@ -97,18 +98,18 @@
 }
 
 .desktopSearch {
-  width: clamp(170px, 18vw, 265px);
+  width: clamp(150px, 16vw, 190px);
 }
 
 .searchInput {
   width: 100%;
   min-width: 0;
-  min-height: 36px;
+  min-height: 30px;
   border: 0;
   background: transparent;
   color: var(--color-text);
   font-family: inherit;
-  font-size: var(--text-small);
+  font-size: 0.78125rem;
   outline: none;
 }
 
@@ -120,8 +121,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -148,8 +149,8 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 40px;
-  padding: 6px clamp(9px, 1vw, 14px);
+  min-height: 36px;
+  padding: 5px clamp(9px, 1vw, 14px);
   border-radius: var(--radius-pill);
   color: var(--color-muted);
   font-size: var(--text-button);
@@ -179,17 +180,18 @@
 .authGroup {
   display: flex;
   align-items: center;
+  gap: 6px;
 }
 
 .authLinks {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .authSkeleton {
-  width: 148px;
-  height: 38px;
+  width: 132px;
+  height: 32px;
   border-radius: var(--radius-pill);
   background: var(--color-skeleton);
 }
@@ -199,12 +201,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: 38px;
-  padding: 6px 12px;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
   font-family: inherit;
-  font-size: var(--text-small);
+  font-size: 0.78125rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -249,16 +251,16 @@
 .accountTrigger {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 38px;
-  max-width: 185px;
-  padding: 4px 10px 4px 5px;
+  gap: 6px;
+  min-height: 32px;
+  max-width: 165px;
+  padding: 3px 9px 3px 4px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
   font-family: inherit;
-  font-size: var(--text-small);
+  font-size: 0.78125rem;
   font-weight: 600;
   cursor: pointer;
   transition: background-color var(--transition-fast), border-color var(--transition-fast);
@@ -278,8 +280,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: var(--color-primary);
   color: var(--color-on-primary);
@@ -428,8 +430,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: 1px solid var(--color-border);
   background: var(--color-surface);
@@ -448,10 +450,10 @@
 
 .notificationDot {
   position: absolute;
-  top: 7px;
-  right: 8px;
-  width: 8px;
-  height: 8px;
+  top: 5px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--color-danger);
   border: 1.5px solid var(--color-surface);
@@ -898,23 +900,28 @@
   }
 }
 
-/* Desktop: >= 1024px — Exact 3-Zone Header + Vertical Left Sidebar under LIBRARY & Search */
+/* Desktop: >= 1024px — Exact 3-Zone Header + Vertical Left Sidebar aligned to LIBRARY & Search */
 @media (min-width: 1024px) {
   .headerInner {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(var(--sidebar-width), 1fr) auto minmax(0, 1fr);
     align-items: center;
     gap: var(--space-3);
-    padding: 12px var(--space-5);
+    padding: 9px var(--space-5) 9px 0;
   }
 
   .leftZone {
     justify-self: start;
+    width: var(--sidebar-width);
+    padding-inline: 18px 14px;
+    gap: 8px;
   }
 
   .desktopSearch {
     display: flex;
-    width: clamp(148px, 14vw, 220px);
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
   }
 
   .centerZone {
@@ -926,11 +933,6 @@
     justify-self: end;
   }
 
-  .authOutlineBtn,
-  .authPrimaryBtn {
-    padding: 6px 10px;
-  }
-
   .mobileNav,
   .mobileSearch,
   .mobilePersonalBar {
@@ -939,7 +941,7 @@
 
   .shellBodyWithSidebar {
     display: grid;
-    grid-template-columns: 228px minmax(0, 1fr);
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
     align-items: stretch;
   }
 
@@ -951,10 +953,10 @@
 
   .sidebarSticky {
     position: sticky;
-    top: 67px;
-    max-height: calc(100dvh - 67px);
+    top: 55px;
+    max-height: calc(100dvh - 55px);
     overflow-y: auto;
-    padding: var(--space-5) var(--space-3) var(--space-6) var(--space-5);
+    padding: var(--space-5) 14px var(--space-6) 18px;
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
@@ -1142,25 +1144,17 @@
 }
 
 @media (min-width: 1200px) {
-  .headerInner {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  .wrapper {
+    --sidebar-width: 316px;
   }
 
   .leftZone {
-    width: 100%;
+    padding-inline: 20px 14px;
+    gap: 10px;
   }
 
-  .desktopSearch {
-    width: clamp(200px, 18vw, 275px);
-  }
-
-  .authOutlineBtn,
-  .authPrimaryBtn {
-    padding: 6px 13px;
-  }
-
-  .shellBodyWithSidebar {
-    grid-template-columns: 252px minmax(0, 1fr);
+  .sidebarSticky {
+    padding: var(--space-5) 14px var(--space-6) 20px;
   }
 
   .mainInner {

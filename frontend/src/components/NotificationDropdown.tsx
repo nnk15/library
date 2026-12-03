@@ -98,7 +98,7 @@ export function NotificationDropdown() {
         onClick={handleToggle}
         className={styles.notificationBtn}
       >
-        <Bell size={18} aria-hidden="true" />
+        <Bell size={15} aria-hidden="true" />
         {hasUnread && <span className={styles.notificationDot} aria-hidden="true" />}
       </button>
 
