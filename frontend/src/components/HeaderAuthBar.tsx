@@ -1,9 +1,21 @@
 'use client';
 
-import { AlertCircle, Bookmark, LogIn, LogOut, RotateCcw, ShieldCheck, User, UserPlus } from 'lucide-react';
+import {
+  AlertCircle,
+  BookMarked,
+  ChevronDown,
+  History,
+  KeyRound,
+  LogIn,
+  LogOut,
+  RotateCcw,
+  ShieldCheck,
+  User,
+  UserPlus,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import {
   formatLogoutError,
   getSessionState,
@@ -11,9 +23,13 @@ import {
   type SessionStatus,
   type UserDto,
 } from '@/lib/auth-client';
+import styles from './PublicShell.module.css';
+import { useHeaderDisclosure } from './useHeaderDisclosure';
 
 export function HeaderAuthBar() {
   const router = useRouter();
+  const menuId = useId();
+  const { open, setOpen, rootRef, triggerRef } = useHeaderDisclosure();
   const [status, setStatus] = useState<SessionStatus | 'loading'>('loading');
   const [user, setUser] = useState<UserDto | null>(null);
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
@@ -50,6 +66,7 @@ export function HeaderAuthBar() {
     setLogoutError(null);
     try {
       await logoutUser();
+      setOpen(false);
       setUser(null);
       setStatus('guest');
       router.refresh();
@@ -61,178 +78,148 @@ export function HeaderAuthBar() {
     }
   }
 
-  const buttonStyle: React.CSSProperties = {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '6px',
-    minHeight: 'var(--touch-target)',
-    padding: '8px 14px',
-    borderRadius: 'var(--radius-md)',
-    border: '1px solid var(--color-border)',
-    background: 'var(--color-surface)',
-    color: 'var(--color-text)',
-    fontSize: 'var(--text-button)',
-    fontWeight: 500,
-    cursor: 'pointer',
-    textDecoration: 'none',
-  };
-
-  const primaryLinkStyle: React.CSSProperties = {
-    ...buttonStyle,
-    border: '1px solid var(--color-primary)',
-    background: 'var(--color-primary)',
-    color: 'var(--color-on-primary)',
-    fontWeight: 600,
-  };
-
   const alertMessage = logoutError ?? lockedNotice ?? sessionError;
 
   return (
     <>
-      <nav aria-label="Tài khoản" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-        {status === 'loading' ? null : status === 'authenticated' && user ? (
-          <>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '6px 12px',
-                borderRadius: 'var(--radius-pill)',
-                background: 'var(--color-surface-alt)',
-                color: 'var(--color-text)',
-                fontSize: 'var(--text-small)',
-                fontWeight: 500,
-              }}
-            >
-              {user.role === 'admin' ? (
-                <ShieldCheck size={16} aria-hidden="true" />
-              ) : (
-                <User size={16} aria-hidden="true" />
-              )}
-              <span>{user.displayName}</span>
-            </span>
-
-            {user.role === 'reader' && (
-              <>
-                <Link href="/account/bookshelf" style={buttonStyle}>
-                  <Bookmark size={16} aria-hidden="true" />
-                  <span>Tủ sách</span>
-                </Link>
-                <Link href="/account/profile" style={buttonStyle}>
-                  <User size={16} aria-hidden="true" />
-                  <span>Hồ sơ</span>
-                </Link>
-              </>
-            )}
-
-            {user.role === 'admin' && (
-              <Link href="/admin" style={primaryLinkStyle}>
-                <ShieldCheck size={16} aria-hidden="true" />
-                <span>Trang quản trị</span>
-              </Link>
-            )}
-
+      <div className={styles.authGroup}>
+        {status === 'loading' ? (
+          <div className={styles.authSkeleton} aria-hidden="true" />
+        ) : status === 'authenticated' && user ? (
+          <div ref={rootRef} className={styles.accountMenuWrap}>
             <button
+              ref={triggerRef}
               type="button"
-              onClick={handleLogout}
-              disabled={loggingOut}
-              style={buttonStyle}
+              aria-expanded={open}
+              aria-controls={menuId}
+              onClick={() => setOpen(!open)}
+              className={styles.accountTrigger}
             >
-              <LogOut size={16} aria-hidden="true" />
-              <span>{loggingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}</span>
+              <span className={styles.accountAvatar} aria-hidden="true">
+                {user.role === 'admin' ? <ShieldCheck size={15} /> : <User size={15} />}
+              </span>
+              <span className={styles.accountName}>{user.displayName}</span>
+              <ChevronDown size={14} className={styles.categoryChevron} aria-hidden="true" />
             </button>
-          </>
+
+            <div
+              id={menuId}
+              hidden={!open}
+              className={`${styles.headerPopover} ${styles.accountPopover}`}
+            >
+              <div className={styles.accountPopoverHeader}>
+                <span className={styles.accountPopoverName}>{user.displayName}</span>
+                <span className={styles.accountPopoverRole}>
+                  {user.role === 'admin' ? 'Quản trị viên' : 'Độc giả'}
+                </span>
+              </div>
+
+              <ul className={styles.accountPopoverList}>
+                {user.role === 'reader' && (
+                  <>
+                    <li>
+                      <Link href="/account/bookshelf" onClick={() => setOpen(false)}>
+                        <BookMarked size={15} aria-hidden="true" />
+                        <span>Thư viện của bạn</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/account/history" onClick={() => setOpen(false)}>
+                        <History size={15} aria-hidden="true" />
+                        <span>Lịch sử đọc</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/account/profile" onClick={() => setOpen(false)}>
+                        <User size={15} aria-hidden="true" />
+                        <span>Hồ sơ cá nhân</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/account/password" onClick={() => setOpen(false)}>
+                        <KeyRound size={15} aria-hidden="true" />
+                        <span>Đổi mật khẩu</span>
+                      </Link>
+                    </li>
+                  </>
+                )}
+
+                {user.role === 'admin' && (
+                  <li>
+                    <Link href="/admin" className={styles.accountAdminLink} onClick={() => setOpen(false)}>
+                      <ShieldCheck size={15} aria-hidden="true" />
+                      <span>Trang quản trị</span>
+                    </Link>
+                  </li>
+                )}
+
+                <li className={styles.accountPopoverDivider} aria-hidden="true" />
+
+                <li>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    disabled={loggingOut}
+                    className={styles.accountLogoutBtn}
+                  >
+                    <LogOut size={15} aria-hidden="true" />
+                    <span>{loggingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
         ) : status === 'unavailable' ? (
           <button
             type="button"
             onClick={() => void checkSession()}
-            style={buttonStyle}
+            className={styles.authOutlineBtn}
           >
-            <RotateCcw size={16} aria-hidden="true" />
-            <span>Thử kết nối lại</span>
+            <RotateCcw size={15} aria-hidden="true" />
+            <span>Kết nối lại</span>
           </button>
         ) : (
-          <>
-            <Link href="/login" style={buttonStyle}>
-              <LogIn size={16} aria-hidden="true" />
+          <nav aria-label="Tài khoản" className={styles.authLinks}>
+            <Link href="/login" className={styles.authOutlineBtn}>
+              <LogIn size={15} aria-hidden="true" />
               <span>Đăng nhập</span>
             </Link>
-            <Link href="/register" style={primaryLinkStyle}>
-              <UserPlus size={16} aria-hidden="true" />
+            <Link href="/register" className={styles.authPrimaryBtn}>
+              <UserPlus size={15} aria-hidden="true" />
               <span>Đăng ký</span>
             </Link>
-          </>
+          </nav>
         )}
-      </nav>
+      </div>
 
       {alertMessage && (
-        <div
-          role="alert"
-          style={{
-            width: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '8px',
-            padding: '10px 14px',
-            borderRadius: 'var(--radius-md)',
-            background: 'var(--color-danger-bg)',
-            color: 'var(--color-danger)',
-            border: '1px solid var(--color-danger)',
-            fontSize: 'var(--text-small)',
-            marginTop: 'var(--space-2)',
-          }}
-        >
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-            <AlertCircle size={16} style={{ flexShrink: 0 }} aria-hidden="true" />
-            <span>{alertMessage}</span>
-          </span>
-          {logoutError && user ? (
-            <button
-              type="button"
-              onClick={handleLogout}
-              disabled={loggingOut}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                minHeight: '36px',
-                padding: '6px 12px',
-                borderRadius: 'var(--radius-sm)',
-                border: '1px solid var(--color-danger)',
-                background: 'var(--color-surface)',
-                color: 'var(--color-danger)',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              <RotateCcw size={14} aria-hidden="true" />
-              <span>Thử lại</span>
-            </button>
-          ) : status === 'unavailable' ? (
-            <button
-              type="button"
-              onClick={() => void checkSession()}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                minHeight: '36px',
-                padding: '6px 12px',
-                borderRadius: 'var(--radius-sm)',
-                border: '1px solid var(--color-danger)',
-                background: 'var(--color-surface)',
-                color: 'var(--color-danger)',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              <RotateCcw size={14} aria-hidden="true" />
-              <span>Thử lại</span>
-            </button>
-          ) : null}
+        <div role="alert" className={styles.authAlertBar}>
+          <div className={styles.authAlertInner}>
+            <span className={styles.authAlertText}>
+              <AlertCircle size={16} style={{ flexShrink: 0 }} aria-hidden="true" />
+              <span>{alertMessage}</span>
+            </span>
+            {logoutError && user ? (
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={loggingOut}
+                className={styles.authAlertRetry}
+              >
+                <RotateCcw size={14} aria-hidden="true" />
+                <span>Thử lại</span>
+              </button>
+            ) : status === 'unavailable' ? (
+              <button
+                type="button"
+                onClick={() => void checkSession()}
+                className={styles.authAlertRetry}
+              >
+                <RotateCcw size={14} aria-hidden="true" />
+                <span>Thử lại</span>
+              </button>
+            ) : null}
+          </div>
         </div>
       )}
     </>

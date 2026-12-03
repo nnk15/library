@@ -77,7 +77,7 @@ export default async function ChapterReadPage({
   const chapter = res.data;
 
   return (
-    <PublicShell>
+    <PublicShell showSidebar={false}>
       {/* Breadcrumb (§2.2.3: Trang chủ -> Kho sách -> Tên sách -> Chương) */}
       <nav aria-label="Breadcrumb" style={{ fontSize: 'var(--text-small)', color: 'var(--color-muted)', marginBottom: 'var(--space-4)' }}>
         <Link href="/">Trang chủ</Link>

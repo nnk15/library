@@ -1,12 +1,17 @@
-import { ArrowRight, BookOpen, FolderTree, Search, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronRight, Flame, Sparkles, Users } from 'lucide-react';
 import Link from 'next/link';
 import copy from '@/content/pages-and-copy.json';
+import { AuthorPortrait } from '@/components/AuthorPortrait';
 import { BookCard } from '@/components/BookCard';
 import cardStyles from '@/components/BookCard.module.css';
+import { BookCover } from '@/components/BookCover';
 import { PublicShell } from '@/components/PublicShell';
+import { buildAuthorDirectory, slugifyAuthorName } from '@/lib/authors';
+import { READING_STATUS_LABELS } from '@/lib/book-schemas';
 import type { PublicCategoryDto } from '@/lib/category-client';
 import type { PublicBookSummaryDto } from '@/lib/public-types';
 import { fetchBackendServer } from '@/lib/server-api';
+import styles from './HomePage.module.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,199 +27,279 @@ export default async function HomePage() {
   const categories = categoriesRes.ok ? categoriesRes.data : [];
   const backendUnavailable = !featuredRes.ok && !latestRes.ok && !categoriesRes.ok;
 
+  const totalPublishedBooks =
+    (latestRes.ok ? latestRes.pagination?.totalItems : undefined) ?? latestBooks.length;
+
+  const spotlightBook = featuredBooks[0] ?? latestBooks[0] ?? null;
+
+  // Build up to 6 unique spotlight authors from loaded books (zero extra network round-trips)
+  const uniqueSampleBooks: PublicBookSummaryDto[] = [];
+  const seenBookIds = new Set<string>();
+  for (const book of [...featuredBooks, ...latestBooks]) {
+    if (!seenBookIds.has(book.id)) {
+      seenBookIds.add(book.id);
+      uniqueSampleBooks.push(book);
+    }
+  }
+  const spotlightAuthors = buildAuthorDirectory(uniqueSampleBooks).slice(0, 6);
+
   return (
     <PublicShell>
-      {/* Hero Banner */}
-      <section
-        style={{
-          background: 'var(--color-surface)',
-          border: '1px solid var(--color-border-subtle)',
-          borderLeft: '4px solid var(--color-primary)',
-          borderRadius: 'var(--radius-lg)',
-          padding: 'var(--space-6)',
-          boxShadow: 'var(--shadow-sm)',
-          marginBottom: 'var(--space-7)',
-        }}
-      >
-        <p
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            margin: '0 0 var(--space-2)',
-            fontSize: 'var(--text-meta)',
-            fontWeight: 700,
-            textTransform: 'uppercase',
-            letterSpacing: '0.08em',
-            color: 'var(--color-primary)',
-          }}
-        >
-          <Sparkles size={14} aria-hidden="true" />
-          <span>Thư viện đọc sách phi thương mại</span>
-        </p>
-        <h1 style={{ marginBottom: 'var(--space-3)' }}>{copy.seo_templates.home.title}</h1>
-        <p style={{ color: 'var(--color-muted)', maxWidth: '680px', marginBottom: 'var(--space-5)' }}>
-          {copy.seo_templates.home.description}
-        </p>
+      <div className={styles.homeStack}>
+        {/* Editorial Hero Showcase */}
+        <section className={`${styles.hero} ${spotlightBook ? '' : styles.heroSingle}`}>
+          <div className={styles.heroContent}>
+            <span className={styles.heroEyebrow}>
+              <Sparkles size={13} aria-hidden="true" />
+              <span>Thư viện đọc sách phi thương mại</span>
+            </span>
 
-        <form
-          action="/books"
-          method="GET"
-          role="search"
-          style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', maxWidth: '560px', marginBottom: 'var(--space-4)' }}
-        >
-          <label htmlFor="hero-search" className="sr-only">
-            Tìm theo tên sách hoặc tác giả
-          </label>
-          <input
-            id="hero-search"
-            name="q"
-            type="search"
-            placeholder="Tìm tên sách hoặc tên tác giả (không cần dấu)…"
-            style={{
-              flex: '1 1 240px',
-              minHeight: 'var(--touch-target)',
-              padding: '10px 14px',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--color-border)',
-              background: 'var(--color-bg)',
-              color: 'var(--color-text)',
-              fontFamily: 'inherit',
-              fontSize: 'var(--text-body)',
-            }}
-          />
-          <button
-            type="submit"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              minHeight: 'var(--touch-target)',
-              padding: '10px 18px',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--color-primary)',
-              background: 'var(--color-primary)',
-              color: 'var(--color-on-primary)',
-              fontFamily: 'inherit',
-              fontSize: 'var(--text-button)',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            <Search size={16} aria-hidden="true" />
-            <span>Tìm sách</span>
-          </button>
-        </form>
+            <h1 className={styles.heroTitle}>
+              Đọc chậm lại giữa kho tàng văn học Việt Nam &amp; Thế giới
+            </h1>
 
-        <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', fontSize: 'var(--text-small)' }}>
-          <Link href="/books" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
-            <BookOpen size={15} aria-hidden="true" />
-            <span>Khám phá toàn bộ kho sách</span>
-            <ArrowRight size={15} aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
+            <p className={styles.heroDesc}>{copy.seo_templates.home.description}</p>
 
-      {backendUnavailable && (
-        <div
-          role="alert"
-          style={{
-            padding: 'var(--space-4)',
-            borderRadius: 'var(--radius-md)',
-            background: 'var(--color-danger-bg)',
-            color: 'var(--color-danger)',
-            border: '1px solid var(--color-danger)',
-            marginBottom: 'var(--space-6)',
-          }}
-        >
-          {copy.ui_copy.exceptions['EX-21']}
-        </div>
-      )}
+            <div className={styles.heroActions}>
+              <Link href="/books" className={styles.ctaPrimary}>
+                <BookOpen size={17} aria-hidden="true" />
+                <span>Khám phá kho sách</span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <Link href="/books?sort=featured" className={styles.ctaSecondary}>
+                <Flame size={16} aria-hidden="true" />
+                <span>Tác phẩm nổi bật</span>
+              </Link>
+            </div>
 
-      {/* Featured Books */}
-      {featuredBooks.length > 0 && (
-        <section style={{ marginBottom: 'var(--space-7)' }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '12px', marginBottom: 'var(--space-4)', flexWrap: 'wrap' }}>
-            <h2 style={{ margin: 0 }}>Sách nổi bật</h2>
-            <Link href="/books?sort=featured" style={{ fontSize: 'var(--text-small)', fontWeight: 600 }}>
-              Xem tất cả →
+            <div className={styles.heroStats}>
+              {totalPublishedBooks > 0 && (
+                <div className={styles.statItem}>
+                  <span className={styles.statValue}>{totalPublishedBooks}</span>
+                  <span className={styles.statLabel}>Tác phẩm công bố</span>
+                </div>
+              )}
+              {categories.length > 0 && (
+                <div className={styles.statItem}>
+                  <span className={styles.statValue}>{categories.length}</span>
+                  <span className={styles.statLabel}>Thể loại văn học</span>
+                </div>
+              )}
+              <div className={styles.statItem}>
+                <span className={styles.statValue}>100%</span>
+                <span className={styles.statLabel}>Miễn phí · Không quảng cáo</span>
+              </div>
+            </div>
+          </div>
+
+          {spotlightBook && (
+            <article className={styles.spotlightCard} aria-label="Tác phẩm đề xuất hôm nay">
+              <span className={styles.spotlightTag}>
+                <Sparkles size={13} aria-hidden="true" />
+                <span>Đề xuất hôm nay</span>
+              </span>
+
+              <div className={styles.spotlightBody}>
+                <Link
+                  href={`/books/${encodeURIComponent(spotlightBook.slug)}`}
+                  className={styles.spotlightCoverLink}
+                  aria-label={`Xem chi tiết ${spotlightBook.title}`}
+                >
+                  <BookCover
+                    title={spotlightBook.title}
+                    authorName={spotlightBook.authorName}
+                    language={spotlightBook.language}
+                    coverImageUrl={spotlightBook.coverImageUrl}
+                    variant="card"
+                  />
+                </Link>
+
+                <div className={styles.spotlightInfo}>
+                  <Link
+                    href={`/books/${encodeURIComponent(spotlightBook.slug)}`}
+                    className={styles.spotlightTitle}
+                  >
+                    {spotlightBook.title}
+                  </Link>
+
+                  <Link
+                    href={`/authors/${encodeURIComponent(slugifyAuthorName(spotlightBook.authorName))}`}
+                    className={styles.spotlightAuthor}
+                  >
+                    {spotlightBook.authorName}
+                  </Link>
+
+                  <div className={styles.spotlightBadges}>
+                    <span className={styles.badgeNeutral}>{spotlightBook.language.toUpperCase()}</span>
+                    <span className={styles.badgeInfo}>
+                      {READING_STATUS_LABELS[spotlightBook.readingStatus]}
+                    </span>
+                    <span className={styles.badgeNeutral}>
+                      {spotlightBook.publishedChapterCount} chương
+                    </span>
+                  </div>
+
+                  <Link
+                    href={`/books/${encodeURIComponent(spotlightBook.slug)}`}
+                    className={styles.spotlightCta}
+                  >
+                    <span>Đọc tác phẩm</span>
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            </article>
+          )}
+        </section>
+
+        {backendUnavailable && (
+          <div role="alert" className={styles.errorAlert}>
+            {copy.ui_copy.exceptions['EX-21']}
+          </div>
+        )}
+
+        {/* Featured Books */}
+        {featuredBooks.length > 0 && (
+          <section className={styles.section} aria-labelledby="section-featured">
+            <div className={styles.sectionHeader}>
+              <div className={styles.sectionTitleGroup}>
+                <span className={styles.sectionEyebrow}>Tuyển chọn</span>
+                <h2 id="section-featured" className={styles.sectionTitle}>
+                  Sách nổi bật
+                </h2>
+                <p className={styles.sectionSubtitle}>
+                  Những tác phẩm giàu giá trị nghệ thuật được tuyển chọn trên Library
+                </p>
+              </div>
+              <Link href="/books?sort=featured" className={styles.sectionLink}>
+                <span>Xem tất cả</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className={cardStyles.grid}>
+              {featuredBooks.map((book) => (
+                <BookCard key={book.id} book={book} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Latest Updated Books */}
+        <section className={styles.section} aria-labelledby="section-latest">
+          <div className={styles.sectionHeader}>
+            <div className={styles.sectionTitleGroup}>
+              <span className={styles.sectionEyebrow}>Cập nhật mới</span>
+              <h2 id="section-latest" className={styles.sectionTitle}>
+                Mới cập nhật
+              </h2>
+              <p className={styles.sectionSubtitle}>
+                Các tác phẩm và chương mới nhất vừa được bổ sung vào kho sách
+              </p>
+            </div>
+            <Link href="/books?sort=latest" className={styles.sectionLink}>
+              <span>Xem kho sách</span>
+              <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </div>
-          <div className={cardStyles.grid}>
-            {featuredBooks.map((book) => (
-              <BookCard key={book.id} book={book} />
-            ))}
-          </div>
+
+          {latestBooks.length > 0 ? (
+            <div className={cardStyles.grid}>
+              {latestBooks.map((book) => (
+                <BookCard key={book.id} book={book} />
+              ))}
+            </div>
+          ) : (
+            !backendUnavailable && (
+              <p className={styles.emptyNotice}>Chưa có tác phẩm nào được công bố trong thư viện.</p>
+            )
+          )}
         </section>
-      )}
 
-      {/* Latest Updated Books */}
-      <section style={{ marginBottom: 'var(--space-7)' }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '12px', marginBottom: 'var(--space-4)', flexWrap: 'wrap' }}>
-          <h2 style={{ margin: 0 }}>Mới cập nhật</h2>
-          <Link href="/books?sort=latest" style={{ fontSize: 'var(--text-small)', fontWeight: 600 }}>
-            Xem kho sách →
-          </Link>
-        </div>
-
-        {latestBooks.length > 0 ? (
-          <div className={cardStyles.grid}>
-            {latestBooks.map((book) => (
-              <BookCard key={book.id} book={book} />
-            ))}
-          </div>
-        ) : (
-          !backendUnavailable && (
-            <p style={{ color: 'var(--color-muted)' }}>Chưa có tác phẩm nào được công bố trong thư viện.</p>
-          )
-        )}
-      </section>
-
-      {/* Explore Categories */}
-      {categories.length > 0 && (
-        <section id="categories" style={{ marginBottom: 'var(--space-7)' }}>
-          <h2 style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: 'var(--space-4)' }}>
-            <FolderTree size={22} aria-hidden="true" />
-            <span>Khám phá thể loại</span>
-          </h2>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-            {categories.map((cat) => (
-              <Link
-                key={cat.id}
-                href={`/books?category=${encodeURIComponent(cat.slug)}`}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  minHeight: 'var(--touch-target)',
-                  padding: '8px 14px',
-                  borderRadius: 'var(--radius-pill)',
-                  background: 'var(--color-surface)',
-                  border: '1px solid var(--color-border-subtle)',
-                  color: 'var(--color-text)',
-                  fontSize: 'var(--text-small)',
-                  fontWeight: 500,
-                  textDecoration: 'none',
-                }}
-              >
-                <span>{cat.name}</span>
-                <span
-                  style={{
-                    fontSize: 'var(--text-meta)',
-                    fontWeight: 700,
-                    padding: '1px 7px',
-                    borderRadius: 'var(--radius-pill)',
-                    background: 'var(--color-surface-alt)',
-                    color: 'var(--color-muted)',
-                  }}
-                >
-                  {cat.publishedBookCount}
-                </span>
+        {/* Spotlight Authors */}
+        {spotlightAuthors.length > 0 && (
+          <section className={styles.section} aria-labelledby="section-authors">
+            <div className={styles.sectionHeader}>
+              <div className={styles.sectionTitleGroup}>
+                <span className={styles.sectionEyebrow}>Gương mặt văn học</span>
+                <h2 id="section-authors" className={styles.sectionTitle}>
+                  Tác giả tiêu biểu
+                </h2>
+                <p className={styles.sectionSubtitle}>
+                  Tìm hiểu chân dung, tiểu sử và các tác phẩm đặc sắc của từng nhà văn
+                </p>
+              </div>
+              <Link href="/authors" className={styles.sectionLink}>
+                <Users size={14} aria-hidden="true" />
+                <span>Tất cả tác giả</span>
+                <ArrowRight size={14} aria-hidden="true" />
               </Link>
-            ))}
-          </div>
-        </section>
-      )}
+            </div>
+
+            <div className={styles.authorsGrid}>
+              {spotlightAuthors.map((author) => (
+                <Link
+                  key={author.slug}
+                  href={`/authors/${encodeURIComponent(author.slug)}`}
+                  className={styles.authorCard}
+                >
+                  <AuthorPortrait
+                    name={author.name}
+                    portraitUrl={author.portraitUrl}
+                    variant="card"
+                  />
+                  <div className={styles.authorInfo}>
+                    <h3 className={styles.authorName}>{author.name}</h3>
+                    <span className={styles.authorMeta}>
+                      {author.nationality} · {author.lifespan}
+                    </span>
+                    <span className={styles.authorEra}>{author.eraOrStyle}</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Explore Categories */}
+        {categories.length > 0 && (
+          <section id="categories" className={styles.section} aria-labelledby="section-categories">
+            <div className={styles.sectionHeader}>
+              <div className={styles.sectionTitleGroup}>
+                <span className={styles.sectionEyebrow}>Phân loại</span>
+                <h2 id="section-categories" className={styles.sectionTitle}>
+                  Khám phá thể loại
+                </h2>
+                <p className={styles.sectionSubtitle}>
+                  Chọn thể loại yêu thích để lọc nhanh các đầu sách phù hợp với tâm trạng đọc hôm nay
+                </p>
+              </div>
+              <Link href="/books" className={styles.sectionLink}>
+                <span>Tất cả thể loại</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className={styles.categoriesGrid}>
+              {categories.map((cat) => (
+                <Link
+                  key={cat.id}
+                  href={`/books?category=${encodeURIComponent(cat.slug)}`}
+                  className={styles.categoryCard}
+                >
+                  <span className={styles.categoryCardBody}>
+                    <span className={styles.categoryCardName}>{cat.name}</span>
+                    <span className={styles.categoryCardCount}>
+                      {cat.publishedBookCount} tác phẩm
+                    </span>
+                  </span>
+                  <ChevronRight size={17} aria-hidden="true" className={styles.categoryCardArrow} />
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
     </PublicShell>
   );
 }

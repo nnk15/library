@@ -7,7 +7,12 @@ import { listPublicCategories, type PublicCategoryDto } from '@/lib/category-cli
 import styles from './PublicShell.module.css';
 import { useHeaderDisclosure } from './useHeaderDisclosure';
 
-export function CategoryNavDropdown({ mobile = false }: { mobile?: boolean }) {
+interface CategoryNavDropdownProps {
+  mobile?: boolean;
+  active?: boolean;
+}
+
+export function CategoryNavDropdown({ mobile = false, active = false }: CategoryNavDropdownProps) {
   const panelId = useId();
   const { open, setOpen, rootRef, triggerRef } = useHeaderDisclosure();
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
@@ -30,6 +35,10 @@ export function CategoryNavDropdown({ mobile = false }: { mobile?: boolean }) {
     }
   }
 
+  const triggerClassName = mobile
+    ? `${styles.mobileNavLink} ${styles.categoryTrigger} ${active ? styles.mobileNavLinkActive : ''}`
+    : `${styles.navLink} ${styles.categoryTrigger} ${active ? styles.navLinkActive : ''}`;
+
   return (
     <div ref={rootRef} className={mobile ? styles.mobileCategory : styles.categoryDropdown}>
       <button
@@ -37,12 +46,12 @@ export function CategoryNavDropdown({ mobile = false }: { mobile?: boolean }) {
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        className={`${mobile ? styles.mobileNavLink : styles.navLink} ${styles.categoryTrigger}`}
+        className={triggerClassName}
         onClick={toggleDropdown}
       >
-        {mobile && <FolderTree size={18} aria-hidden="true" />}
-        <span className={mobile ? 'sr-only' : undefined}>Thể loại</span>
-        {!mobile && <ChevronDown size={14} className={styles.categoryChevron} aria-hidden="true" />}
+        {mobile && <FolderTree size={16} aria-hidden="true" />}
+        <span>Thể loại</span>
+        <ChevronDown size={14} className={styles.categoryChevron} aria-hidden="true" />
       </button>
 
       <div id={panelId} hidden={!open} className={styles.headerPopover}>
@@ -59,7 +68,8 @@ export function CategoryNavDropdown({ mobile = false }: { mobile?: boolean }) {
                 prefetch={false}
                 onClick={() => setOpen(false)}
               >
-                {category.name}
+                <span>{category.name}</span>
+                <span className={styles.categoryCount}>{category.publishedBookCount}</span>
               </Link>
             </li>
           ))}
