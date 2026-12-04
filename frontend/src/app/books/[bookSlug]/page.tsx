@@ -10,6 +10,7 @@ import { slugifyAuthorName } from '@/lib/authors';
 import { LANGUAGE_LABELS, READING_STATUS_LABELS } from '@/lib/book-schemas';
 import type { PublicBookDetailDto, PublicChapterItemDto } from '@/lib/public-types';
 import { fetchBackendServer } from '@/lib/server-api';
+import styles from './BookDetail.module.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -112,30 +113,16 @@ export default async function BookDetailPage({
       </nav>
 
       {/* Book Header Card */}
-      <section
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-          gap: 'var(--space-6)',
-          background: 'var(--color-surface)',
-          border: '1px solid var(--color-border-subtle)',
-          borderRadius: 'var(--radius-lg)',
-          padding: 'var(--space-5)',
-          boxShadow: 'var(--shadow-sm)',
-          marginBottom: 'var(--space-6)',
-        }}
-      >
-        <div style={{ maxWidth: '240px', width: '100%', marginInline: 'auto' }}>
-          <BookCover
-            title={book.title}
-            authorName={book.authorName}
-            language={book.language}
-            coverImageUrl={book.coverImageUrl}
-            variant="card"
-          />
-        </div>
+      <section className={styles.hero}>
+        <BookCover
+          title={book.title}
+          authorName={book.authorName}
+          language={book.language}
+          coverImageUrl={book.coverImageUrl}
+          className={styles.cover}
+        />
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+        <div className={styles.info}>
           <h1 style={{ margin: 0 }}>{book.title}</h1>
           <p style={{ margin: 0, color: 'var(--color-muted)' }}>
             Tác giả:{' '}
@@ -206,7 +193,7 @@ export default async function BookDetailPage({
             ))}
           </div>
 
-          <p style={{ margin: 0, lineHeight: 1.75, whiteSpace: 'pre-wrap' }}>{book.description}</p>
+          <p className={styles.description}>{book.description}</p>
 
           <BookDetailActions
             bookId={book.id}
@@ -241,7 +228,7 @@ export default async function BookDetailPage({
               margin: 0,
               padding: 0,
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
               gap: 'var(--space-2)',
             }}
           >
