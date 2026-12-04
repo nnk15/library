@@ -11,14 +11,14 @@ export interface BookCoverProps {
   authorName?: string | null;
   language?: BookLanguage;
   coverImageUrl?: string | null;
-  variant?: 'card' | 'thumb' | 'preview';
+  variant?: 'card' | 'thumb' | 'preview' | 'detail';
   className?: string;
   onImageError?: (failedUrl: string) => void;
 }
 
 /**
  * Shared 2:3 Book Cover with Literary Typography Fallback (CMP-22, EX-18).
- * - Fixed 2:3 aspect ratio prevents Cumulative Layout Shift (CLS <= 0.1).
+ * - Cards reserve a 2:3 ratio. The detail view uses the original cover proportions.
  * - Renders external HTTPS and local /api/v1/media/covers/* images directly in browser.
  * - Automatically displays the framed Lora typography fallback when missing or broken.
  */
@@ -37,21 +37,16 @@ export function BookCover({
   const displayTitle = title.trim() || 'Chưa có tiêu đề';
   const displayAuthor = authorName?.trim() || 'Khuyết danh';
 
-  const sizeClass =
-    variant === 'thumb'
-      ? styles.thumb
-      : variant === 'preview'
-        ? styles.preview
-        : '';
+  const variantClass = variant === 'card' ? '' : styles[variant];
 
   return (
-    <div className={`${styles.frame} ${sizeClass} ${className ?? ''}`.trim()}>
+    <div className={`${styles.frame} ${variantClass} ${className ?? ''}`.trim()}>
       {showImage && trimmedUrl ? (
         <img
           src={trimmedUrl}
           alt={`Ảnh bìa sách ${displayTitle}`}
           referrerPolicy="no-referrer"
-          loading="lazy"
+          loading={variant === 'detail' ? 'eager' : 'lazy'}
           className={styles.image}
           onError={() => {
             setFailedUrl(trimmedUrl);

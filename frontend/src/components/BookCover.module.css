@@ -19,11 +19,24 @@
   width: 168px;
 }
 
+.detail {
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
 .image {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.detail .image {
+  height: auto;
+  aspect-ratio: auto 2 / 3;
 }
 
 .fallback {
@@ -39,6 +52,11 @@
     var(--color-surface-alt) 100%
   );
   color: var(--color-text);
+}
+
+.detail .fallback {
+  height: auto;
+  aspect-ratio: 2 / 3;
 }
 
 .fallbackInner {

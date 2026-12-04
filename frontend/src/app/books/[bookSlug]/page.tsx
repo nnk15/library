@@ -119,6 +119,7 @@ export default async function BookDetailPage({
           authorName={book.authorName}
           language={book.language}
           coverImageUrl={book.coverImageUrl}
+          variant="detail"
           className={styles.cover}
         />
 

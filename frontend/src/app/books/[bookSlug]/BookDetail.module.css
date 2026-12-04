@@ -11,12 +11,8 @@
 }
 
 .cover {
-  max-width: 11rem;
+  max-width: 18rem;
   justify-self: center;
-}
-
-.cover img {
-  object-fit: contain;
 }
 
 .info {
@@ -35,7 +31,7 @@
 
 @media (min-width: 640px) {
   .hero {
-    grid-template-columns: clamp(11rem, 28%, 17rem) minmax(0, 1fr);
+    grid-template-columns: clamp(12rem, 34%, 21rem) minmax(0, 1fr);
     align-items: center;
     gap: clamp(var(--space-5), 4vw, var(--space-7));
     padding: clamp(var(--space-5), 3vw, var(--space-7));
