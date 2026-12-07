@@ -3,7 +3,7 @@
 **Giai đoạn:** 03 / 12 — Information Architecture & Wireframe (Phần 1, 2 & 3)  
 **Phiên bản:** 1.1 (Đã phê duyệt — Chốt toàn bộ quyết định mở)  
 **Căn cứ:** [01-research-and-discovery-srs.md](./01-research-and-discovery-srs.md) (v1.2), [02-project-plan-pmp.md](./02-project-plan-pmp.md) (v1.2)  
-**Ngày cập nhật:** 2026-12-01  
+**Ngày cập nhật:** 2026-12-07
 
 ---
 
@@ -25,6 +25,8 @@ flowchart TD
 
     ROOT --> PUB["Nhánh Công khai (Guest / Reader / Admin)"]
     PUB --> BOOKS["Kho sách (/books) [INDEX]"]
+    PUB --> AUTHORS["Danh mục tác giả (/authors) [INDEX]"]
+    AUTHORS --> AUTHOR_DETAIL["Hồ sơ tác giả (/authors/:authorSlug) [INDEX]"]
     BOOKS --> BOOK_DETAIL["Chi tiết sách (/books/:bookSlug) [INDEX]"]
     BOOK_DETAIL --> CHAPTER["Đọc chương (/books/:bookSlug/chapters/:chapterSlug) [INDEX]"]
 
@@ -128,7 +130,8 @@ flowchart TD
 - **Sách mới cập nhật:** Sách `published`, sắp xếp `latest_chapter_at` giảm dần (có thứ tự phụ ổn định).
 - **Khám phá thể loại:** Danh sách liên kết nhanh tới `/books?category=:slug`.
 - **Đọc tiếp (nếu hiển thị):** Chỉ hiển thị với `Reader` đã đăng nhập, lấy từ lịch sử cá nhân.
-- **Giới thiệu ngắn:** Giới thiệu dự án thư viện phi thương mại (không tạo bảng xếp hạng lượt xem giả).
+- **Top sách** nằm ở sidebar bên phải từ `1160px`, hiển thị tối đa 6 sách và có các tab Ngày, Tuần, All. Ở bản phát hành `e973260`, thứ tự được tính từ danh sách sách nổi bật và sách mới cập nhật, dựa trên thời điểm cập nhật, cờ nổi bật và số chương. Đếm lượt xem theo ngày thuộc thay đổi `V5` đang phát triển.
+- **Giới thiệu ngắn:** Giới thiệu dự án thư viện phi thương mại.
 
 ---
 
@@ -138,25 +141,29 @@ flowchart TD
 | Mục menu | URL | Vai trò nhìn thấy |
 |---|---|---|
 | Logo / Trang chủ | `/` | Tất cả |
-| Kho sách | `/books` | Tất cả |
+| Nổi bật | `/books?sort=featured` | Tất cả |
+| Tác giả | `/authors` | Tất cả |
 | Thể loại (Dropdown / Danh sách) | `/books?category=:slug` | Tất cả |
 | Ô tìm kiếm | `/books?q=:keyword` | Tất cả |
 | Đăng nhập / Đăng ký | `/login`, `/register` | Guest |
+| Chuông thông báo | Bảng sách mới cập nhật, liên kết tới `/books?sort=latest` | Reader, Admin đã đăng nhập |
 | Tủ sách / Lịch sử / Hồ sơ / Đăng xuất | `/account/bookshelf`, `/account/history`, `/account/profile` | Reader |
 | Trang quản trị / Đăng xuất | `/admin` | Admin |
+
+Lần đầu mở chuông sau khi tải trang, frontend lấy tối đa 5 sách mới cập nhật qua `GET /api/v1/books?sort=latest&page=1&pageSize=5`. Bảng có trạng thái đang tải, rỗng và lỗi có nút thử lại. Danh sách tải thành công được dùng lại khi mở bảng lần nữa. Mở chuông hoặc bấm **Đã đọc** lưu mốc xem trên trình duyệt, dùng để hiển thị chấm nhắc sau 24 giờ.
 
 #### 2.2.2. Local Navigation (Sidebar / Tabs)
 - **Khu vực Reader (`/account/*`):** Hồ sơ cá nhân, Tủ sách, Lịch sử đọc, Đổi mật khẩu (+ Đăng xuất trên menu tài khoản).
 - **Khu vực Admin (`/admin/*`):** Dashboard, Quản lý sách *(quản lý chương đi từ từng sách)*, Thể loại, Độc giả, Hồ sơ quản trị / Đổi mật khẩu / Đăng xuất.
 
 #### 2.2.3. Contextual, Breadcrumb, Footer & Mobile Navigation
-- **Contextual:** Thẻ sách → Chi tiết sách; tên tác giả → tìm theo tác giả (`/books?q=...`); thẻ thể loại → lọc thể loại (`/books?category=...`); Chi tiết sách → Đọc từ đầu / Đọc tiếp / Lưu sách / Mục lục; Đọc chương → Trước / Chọn nhanh chương / Sau.
+- **Contextual:** Thẻ sách → Chi tiết sách; tên tác giả trên chi tiết sách → hồ sơ tác giả (`/authors/:authorSlug`); thẻ thể loại → lọc thể loại (`/books?category=...`); Chi tiết sách → Đọc từ đầu / Đọc tiếp / Lưu sách / Mục lục; Đọc chương → Trước / Chọn nhanh chương / Sau.
 - **Breadcrumb:**
   - Chi tiết sách: `Trang chủ → Kho sách → Tên sách` *(không ép Thể loại vì 1 sách thuộc nhiều thể loại)*.
   - Đọc chương: `Trang chủ → Kho sách → Tên sách → Chương`.
   - Sửa chương Admin: `Admin → Quản lý sách → Tên sách → Chương → Chỉnh sửa`.
 - **Footer:** Khám phá (Trang chủ, Kho sách, Thể loại) | Dự án (Giới thiệu) | Thông tin (Điều khoản, Quyền riêng tư) | Nguồn nội dung (`/credits`) | Ghi chú dự án học tập phi thương mại.
-- **Mobile Navigation:** Header gọn (Logo, nút Tìm kiếm, nút Menu Drawer/Tài khoản). Tại trang đọc chương: thanh tiêu đề tối giản, thanh công cụ nổi/gọn (Cỡ chữ, Sáng/Tối, Mục lục, Trước/Sau) không che vùng văn bản.
+- **Trên di động**, header có logo, tài khoản và chọn giao diện. Thanh điều hướng gồm Trang chủ, Nổi bật, Tác giả và Thể loại. Ô tìm kiếm chuyển sang hàng riêng trên màn hình hẹp. Tủ sách và Lịch sử có lối vào riêng ở các trang dùng thanh điều hướng cá nhân.
 
 #### 2.2.4. Điều hướng theo quyền truy cập
 | Tình huống | Hành vi |
@@ -184,6 +191,7 @@ flowchart TD
 |---|---|---|---|
 | Public | Trang chủ | `/` | `INDEX` |
 | Public | Kho sách | `/books` | `INDEX` |
+| Public | Danh mục và hồ sơ tác giả | `/authors`, `/authors/:authorSlug` | `INDEX` |
 | Public | Chi tiết sách | `/books/:bookSlug` | `INDEX` |
 | Public | Đọc chương | `/books/:bookSlug/chapters/:chapterSlug` | `INDEX` |
 | Auth | Đăng nhập / Đăng ký | `/login`, `/register` | `NOINDEX` |
@@ -231,7 +239,7 @@ flowchart TD
 | **UF-12** | Đăng nhập quản trị | Admin | `FR-03` | Mở `/admin/*` → chưa có phiên thì chuyển `/admin/login` → xác thực + kiểm tra role `Admin` & `active` → `/admin`.<br>*Ngoại lệ:* tài khoản `Reader` đăng nhập tại `/admin/login` bị từ chối quyền quản trị; gọi trực tiếp API Admin trả `403`. |
 | **UF-13** | Xem Dashboard | Admin | `FR-12` | `/admin` → tải tổng số sách (theo trạng thái), tổng chương, tổng độc giả → hiển thị.<br>*Ngoại lệ:* Loading State, rỗng hiện số `0`, lỗi tải cho thử lại. |
 | **UF-14** | Quản lý thể loại | Admin | `FR-08` | `/admin/categories` → Thêm/Sửa (tên, slug, mô tả, check trùng) hoặc Xóa → kiểm tra sách liên kết → xác nhận → xóa.<br>*Ngoại lệ:* đang có sách liên kết → chặn xóa (`BR-15`). |
-| **UF-15** | Quản lý sách & ảnh bìa | Admin | `FR-06, 11` | `/admin/books` → Thêm/Sửa sách (metadata, ≥ 1 thể loại, `source_note`/`license_info`, tiến độ, cờ nổi bật) + chọn ảnh Upload (kiểm tra magic bytes ≤ 2MB) hoặc URL `https://` (client render, không server-fetch) hoặc fallback.<br>*Ngoại lệ:* file giả định dạng/quá 2MB, URL không HTTPS, sách mới chưa có chương lưu `Draft`. |
+| **UF-15** | Quản lý sách & ảnh bìa | Admin | `FR-06, 11` | `/admin/books` → Thêm/Sửa sách (metadata, ≥ 1 thể loại, `source_note`/`license_info`, tiến độ, cờ nổi bật) → Upload hoặc lưu URL `https://`. Admin có thể tìm ảnh gợi ý từ Open Library ngay trong trình duyệt rồi chọn URL để lưu. Ảnh fallback hiển thị khi thiếu ảnh.<br>*Ngoại lệ:* file giả định dạng/quá 2MB, URL không HTTPS, sách mới chưa có chương lưu `Draft`. |
 | **UF-16** | Quản lý chương | Admin | `FR-07` | `/admin/books/:id/chapters` → Thêm/Sửa (số thứ tự, tiêu đề, Plain text) hoặc Sắp xếp thứ tự → check không trùng thứ tự trong cùng sách → lưu *(sắp xếp không làm đổi `chapter_slug`)*. |
 | **UF-17** | Quản lý trạng thái xuất bản | Admin | `FR-10` | Chuyển `Draft → Published ↔ Hidden` cho Sách/Chương theo ma trận `BR-23` & cập nhật `latest_chapter_at` theo `BR-19`.<br>*Ngoại lệ:* chặn công bố sách thiếu dữ liệu hoặc 0 chương công khai; chặn công bố chương thiếu tiêu đề/nội dung. |
 | **UF-18** | Ẩn & xóa nội dung | Admin | `FR-06, 07, 10` | Chọn Ẩn hoặc Xóa cứng → cảnh báo & xác nhận → cập nhật/xóa trong transaction → tính lại `latest_chapter_at` (`BR-19`).<br>*Quyết định đã chốt:* Ẩn sách chặn toàn bộ chương; xóa cứng sách cascade chương/bookmark/lịch sử (`BR-16`); xóa cứng chương đặt `ReadingHistory.last_chapter_id = NULL`; **mất chương công khai cuối cùng → tự động chuyển sách sang `Hidden` (`BR-23`)**. |

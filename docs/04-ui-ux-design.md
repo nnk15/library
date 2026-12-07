@@ -3,7 +3,7 @@
 **Giai đoạn:** 04 / 12 — UI/UX Design & Design System  
 **Phiên bản:** 1.2 (Final — Đã phê duyệt, đồng bộ Wireframe v1.3, Hi-fi Prototype & WCAG border `#80877B`)  
 **Căn cứ:** [01-research-and-discovery-srs.md](./01-research-and-discovery-srs.md) (v1.2), [02-project-plan-pmp.md](./02-project-plan-pmp.md) (v1.2), [03-ia-and-user-flow.md](./03-ia-and-user-flow.md) (v1.1)  
-**Ngày cập nhật:** 2026-12-01  
+**Ngày cập nhật:** 2026-12-07
 
 ---
 
@@ -97,11 +97,22 @@ Toàn bộ 22 component được triển khai sống trong tab **UI Kit** của 
 
 - **Admin Panel:** Sidebar cố định bên trái trên Desktop; thu gọn thành thanh điều hướng ngang trên Tablet/Mobile; bảng dữ liệu bọc `overflow-x: auto` để không bao giờ gây tràn ngang toàn trang.
 
+### 4.1. Giao diện công khai sau MVP
+
+- **Header desktop** từ `1024px` có ba cụm gồm logo/tìm kiếm, điều hướng chính và tài khoản/chọn giao diện. Trên màn hình nhỏ hơn, thanh điều hướng chính nằm trên hàng riêng. Xem [các mục điều hướng hiện tại](./03-ia-and-user-flow.md#221-global-navigation-header).
+- **Top sách** xuất hiện ở sidebar phải của trang chủ từ `1160px`.
+- **Bảng thông báo** mở ngay dưới chuông. Dưới `1024px`, bảng căn theo mép phải header và thu theo chiều rộng khả dụng để vẫn nằm trong màn hình khi cụm tài khoản xuống hàng. Danh sách cuộn khi thiếu chiều cao. Nút **Đã đọc** và liên kết **Xem tất cả sách mới cập nhật** nằm ở đầu và chân bảng.
+- Bấm **`Escape`** để đóng bảng và đưa focus về nút chuông. Nút chuông hiện có kích thước CSS `32×32px`. Mục tiêu `44×44px` vẫn cần đối chiếu khi kiểm thử vùng chạm. Xem [ca kiểm thử giao diện thông báo](./08-qa-uat-verification-report.md#3-hạng-mục-go-live-thủ-công-trước-khi-mở-staging--production).
+
+<img src="./design/notification-mobile.png" width="363" alt="Bảng thông báo nằm trong màn hình 363 px với nút Đã đọc, năm sách và liên kết Xem tất cả sách mới cập nhật">
+
+Bảng thông báo trên Chrome ở chiều rộng `363px`, chụp từ bản build `e973260` với dữ liệu mẫu.
+
 ---
 
 ## 5. High-fidelity Interactive Prototype
 
-- **Đầu ra hoàn chỉnh:** [step4-hifi-prototype.html](./prototypes/step4-hifi-prototype.html) (nâng cấp từ `v1.3`, bao phủ trọn vẹn 31 màn hình + 1 màn **UI Kit** + Light/Dark Mode toàn trang + 7 tình huống ngoại lệ + Desktop/Mobile preview).
+[Prototype tại mốc thiết kế Bước 4](./prototypes/step4-hifi-prototype.html) gồm 31 màn hình, UI Kit, Light/Dark Mode, 7 tình huống ngoại lệ và bản xem Desktop/Mobile. Mục 4.1 mô tả giao diện công khai đã thay đổi sau mốc này.
 
 ---
 
@@ -124,7 +135,7 @@ Toàn bộ 22 component được triển khai sống trong tab **UI Kit** của 
 | Viền tương tác / Background | `3.31:1` | `4.25:1` | ≥ `3.0:1` | **Đạt** |
 | Focus Ring / Surface Alt | `6.42:1` | `7.14:1` | ≥ `3.0:1` | **Đạt** |
 
-- Đáp ứng đủ 15 quy tắc `A11Y-01 → A11Y-15`: `focus-visible` rõ nét, `label` gắn với input, `aria-label` cho icon button, `alt` cho ảnh bìa, `Escape` đóng modal/dropdown, không dùng màu làm tín hiệu duy nhất, tôn trọng `prefers-reduced-motion`, vùng chạm Mobile ≥ `44px`.
+- Tiêu chí thiết kế `A11Y-01 → A11Y-15` gồm `focus-visible`, nhãn input, `aria-label` cho icon button, `alt` cho ảnh bìa, `Escape` đóng modal/dropdown, tín hiệu bổ sung ngoài màu sắc, `prefers-reduced-motion` và mục tiêu vùng chạm Mobile ≥ `44px`. Bảng trên ghi kết quả các cặp màu; đánh giá toàn giao diện cần kiểm tra bàn phím và trình duyệt theo T11.
 
 ---
 

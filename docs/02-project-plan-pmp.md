@@ -36,7 +36,7 @@ Phát triển theo từng **lát cắt nghiệp vụ hoàn chỉnh (Vertical Sli
 
 ### 1.2. Phạm vi phát hành (Đồng bộ SRS v1.2)
 - **MVP 1.0 (Cam kết thực hiện):** Toàn bộ `FR-01` → `FR-13` (Guest khám phá & đọc 100% chương công bố; Reader hồ sơ, đổi mật khẩu, tủ sách Bookmark, lịch sử đọc truy cập gần nhất & Đọc tiếp có xử lý chương/sách ẩn; Admin Dashboard + CRUD Thể loại/Sách/Chương + Upload magic bytes/URL `https://` + ma trận xuất bản `BR-23` + khóa/mở khóa độc giả; trang 404/500 & thông tin dự án).
-- **Sau MVP — Phase 2/3 (Out-of-scope):** Khôi phục mật khẩu qua email, Author CRUD riêng, bình luận, đánh giá sao, bảng xếp hạng, Tags, lọc nâng cao, thông báo chương mới, báo cáo lỗi chương, đa ngôn ngữ UI (i18n), đồng bộ cài đặt đọc, thống kê lượt xem, PWA/sách nói.
+- **Sau MVP — Phase 2/3:** Xem [lộ trình SRS](./01-research-and-discovery-srs.md#8-phạm-vi-dự-án-theo-lộ-trình-project-scope--roadmap) để theo dõi các phần đã bổ sung và các hạng mục tiếp theo.
 - **Loại bỏ hoàn toàn:** Mọi tính năng thương mại (thanh toán, quảng cáo, gói trả phí).
 
 ### 1.3. Nguyên tắc làm việc
@@ -234,7 +234,7 @@ Mọi thay đổi yêu cầu trong lúc làm đều ghi 1 dòng vào bảng dư�
 | **T19** | *(Ngoại lệ)* **Bảo mật ảnh bìa:** upload file đổi đuôi `.jpg` nhưng nội dung là text/script; upload > 2MB; dán URL hỏng hoặc non-HTTPS | `AC-07`, `FR-11` | Magic bytes từ chối file giả; chặn file quá dung lượng; URL lỗi hiển thị ảnh fallback, server không fetch URL ngoài. |
 | **T20** | *(Ngoại lệ)* **Dữ liệu rỗng & lỗi hệ thống:** trang 404, mô phỏng lỗi 500/mất mạng, từ khóa không có kết quả, sách/tủ sách rỗng, xác nhận trước khi xóa | `AC-11`, `FR-13` | Hiển thị đúng UI loading, empty state, thông báo lỗi thân thiện và hộp thoại xác nhận. |
 | **T21** | *(Ngoại lệ)* **Stress-test phân trang:** nạp seed 100 sách và 1 sách 200 chương | `AC-01, 02, 12` | Phân trang sách và mục lục mượt, không trùng/mất bản ghi, không sập UI. |
-| **T22** | *(Ngoại lệ)* **Migration & Rollback:** chạy migration lên/xuống trên môi trường thử nghiệm | `AC-12`, `NFR-11` | Migration chạy sạch, dữ liệu không lỗi cấu trúc khi rollback. |
+| **T22** | *(Ngoại lệ)* **Migration & Khôi phục:** chạy migration tiến trên DB thử nghiệm, sau đó phục hồi bản sao lưu trước migration vào DB đích trống | `AC-12`, `NFR-11` | Kiểm tra schema và số dòng trên DB khôi phục, rồi chạy thử bản ứng dụng tương thích. [Quy trình khôi phục](./production-runbook.md#khôi-phục-bản-ổn-định). |
 
 ### 8.2. Ma trận truy vết gọn (RTM — Requirements Traceability Matrix)
 *(Cập nhật cột Trạng thái khi hoàn thành từng `PB` trong quá trình lập trình và kiểm thử).*

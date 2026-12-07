@@ -3,7 +3,7 @@
 **Giai đoạn:** 05 / 12 — Content Development  
 **Phiên bản:** 1.0 (Final — Đã chuẩn hóa JSON & sẵn sàng nạp Seed ở Bước 6–7)  
 **Căn cứ:** [01-research-and-discovery-srs.md](./01-research-and-discovery-srs.md) (v1.2), [02-project-plan-pmp.md](./02-project-plan-pmp.md) (v1.2), [03-ia-and-user-flow.md](./03-ia-and-user-flow.md) (v1.1), [04-ui-ux-design.md](./04-ui-ux-design.md) (v1.2)  
-**Ngày cập nhật:** 2026-12-01  
+**Ngày cập nhật:** 2026-12-07
 
 ---
 
@@ -31,6 +31,20 @@ Phạm vi phi thương mại (học tập & Portfolio): chuẩn bị đầy đ�
 ### 2.2. Quy trình xuất bản chuẩn (`BR-19`, `BR-23`)
 `Chuẩn bị metadata → Biên tập chương → Xác minh nguồn/giấy phép → Nhập sách (Draft) → Nhập chương (Draft) → Công bố chương (Published, ghi first_published_at) → Công bố sách (Published khi có ≥ 1 chương Published) → Tính latest_chapter_at = max(first_published_at)`.
 - Ẩn/xóa chương `Published` cuối cùng → sách tự động chuyển sang **`Hidden`**; xóa cứng chương đặt `ReadingHistory.last_chapter_id = NULL` (`BR-22`); công bố lại chương cũ giữ nguyên `first_published_at` (`BR-19`).
+
+### 2.3. Ghi nguồn ảnh chân dung và ảnh bìa ngoài
+
+[Sổ nguồn hiện tại](../content/rights-register.json) ghi nguồn cho bộ 12 tác phẩm demo. Áp dụng các trường sau khi rà soát ảnh đã dùng và trước khi thêm ảnh chân dung hoặc ảnh bìa mới từ Wikimedia, Open Library hay nguồn khác.
+
+| Trường | Cách ghi |
+|---|---|
+| Tài nguyên | Loại ảnh, slug sách hoặc tác giả và URL ảnh hiển thị. |
+| Nguồn gốc | URL trang gốc có thông tin về ảnh, kèm tên tác giả ảnh hoặc đơn vị cung cấp. |
+| Giấy phép | Tên giấy phép hoặc căn cứ cho phép sử dụng, kèm liên kết đến điều khoản áp dụng cho ảnh đó. |
+| Ghi công | Nội dung và vị trí ghi công khi nguồn yêu cầu. |
+| Rà soát | Ngày kiểm tra, người kiểm tra và trạng thái đã xác minh hoặc đang chờ xác minh. |
+
+Admin có thể chọn URL bìa từ gợi ý Open Library. Kiểm tra thông tin nguồn của ảnh được chọn trước khi lưu và ghi lại trong hồ sơ biên tập. Với ảnh chưa xác minh được, dùng ảnh bìa mặc định hoặc chữ cái đại diện cho tác giả trong thời gian chờ rà soát. [Dữ liệu hồ sơ tác giả](../frontend/src/content/authors.json).
 
 ---
 

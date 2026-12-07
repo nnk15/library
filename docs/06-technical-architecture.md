@@ -4,7 +4,7 @@
 **Phiên bản:** 1.3 (Final — Đã áp dụng trọn bộ P0 & P1, sẵn sàng khởi tạo Slice 01)  
 **Căn cứ:** [01-research-and-discovery-srs.md](./01-research-and-discovery-srs.md) (v1.2), [02-project-plan-pmp.md](./02-project-plan-pmp.md) (v1.2), [03-ia-and-user-flow.md](./03-ia-and-user-flow.md) (v1.1), [04-ui-ux-design.md](./04-ui-ux-design.md) (v1.2), [05-content-development.md](./05-content-development.md) (v1.0)  
 **Đầu ra đi kèm:** [database-erd.mmd](./database-erd.mmd) · [openapi.yaml](./openapi.yaml)  
-**Ngày cập nhật:** 2026-12-01  
+**Ngày cập nhật:** 2026-12-07
 
 ---
 
@@ -28,15 +28,15 @@ Mô hình **Monorepo 2 ứng dụng độc lập**: **Next.js App Router (Fronte
 | **Build** | Maven Wrapper (`mvnw` / `mvnw.cmd`) | Quản lý dependency theo Spring Boot BOM & build JAR |
 | **Database** | PostgreSQL 16+ | Dữ liệu quan hệ, transaction, composite FK `ON DELETE SET NULL (col)`, index |
 | **Persistence** | Spring Data JPA / Hibernate (`ddl-auto: validate`, `open-in-view: false`) + JdbcTemplate | ORM chuẩn + SQL tham số hóa (nhớ `flush/clear` khi phối hợp JPA & JDBC) |
-| **Migration** | Flyway (`flyway-database-postgresql`, `clean-disabled: true`) | Nguồn schema duy nhất bằng SQL versioned (`V1__`, `V2__`, `V3__`) |
+| **Migration** | Flyway (`flyway-database-postgresql`, `clean-disabled: true`) | Schema từ các tệp SQL có phiên bản. Mã nguồn `e973260` có `V1–V4`. `V5` đang phát triển. |
 | **Auth & Session** | Spring Security + Spring Session JDBC (`initialize-schema: never`) | Server-side session lưu PostgreSQL, cookie `HttpOnly`, thu hồi phiên tức thì |
 | **Password Hash** | Argon2id (`Bouncy Castle`) | Băm mật khẩu an toàn |
 | **Validation** | Jakarta Bean Validation (BE) + Zod (FE) | Validate DTO đầu vào hai lớp |
 | **Image Decoder** | Java ImageIO + TwelveMonkeys (`imageio-jpeg`, `imageio-webp`) | Decode JPEG/PNG/WebP + re-encode sạch sang **JPEG/PNG** |
-| **API Contract** | OpenAPI 3.1 ([openapi.yaml](./openapi.yaml)) + **`springdoc-openapi 3.2.1`** | Hợp đồng API chính & Swagger UI (chỉ bật Local/Staging) |
-| **UI Styling** | CSS Modules + [design-tokens.css](./design/design-tokens.css) + Lucide Icons | Be Vietnam Pro + Lora (WOFF2 tự host, `font-display: swap`) |
+| **API Contract** | OpenAPI 3.1 ([openapi.yaml](./openapi.yaml)) + **`springdoc-openapi 3.2.1`** | Hợp đồng API chính. Swagger UI được bật sẵn với profile `local`. |
+| **UI Styling** | CSS Modules + [design-tokens.css](./design/design-tokens.css) + Lucide Icons | Be Vietnam Pro và Lora qua `next/font/google`, tải khi biên dịch và phục vụ cùng frontend với `font-display: swap`. |
 | **Storage ảnh** | Storage Adapter: `local` (Dev) / `Cloudinary` (Staging & Prod) | Lưu ảnh bìa tách khỏi filesystem ephemeral |
-| **Testing** | JUnit 5, Mockito, MockMvc, Testcontainers (PostgreSQL thật), Vitest, Playwright, axe-core | Unit, Integration, E2E, Security & A11Y |
+| **Testing** | JUnit 5, Mockito, MockMvc, Testcontainers (PostgreSQL thật) và Node test runner | Suite tự động hiện chạy trong CI. Xem [báo cáo QA](./08-qa-uat-verification-report.md) cho E2E, Accessibility và các bước nghiệm thu thủ công. |
 | **Deploy (Free tier)** | Vercel (FE) + Render Docker (BE) + Neon (PostgreSQL) + Cloudinary (Ảnh) | Phương án học tập có điều kiện *(kiểm chứng RAM/quota tại Slice 01.8)* |
 
 ---
@@ -69,12 +69,13 @@ flowchart TB
 - **HTTP 404 thật:** Với trang `/books/[bookSlug]` và `/books/[bookSlug]/chapters/[chapterSlug]`, bắt buộc kiểm tra sách/chương `Published` và gọi `notFound()` **trước khi bắt đầu streaming** để Next.js trả mã HTTP `404` thật (không trả `200` kèm UI 404).
 - **Không ghi lịch sử từ `GET`:** Trang đọc chương SSR thuần túy; sau khi hiển thị, Reader gọi `PUT /api/v1/account/history/{bookId}` phía client.
 - **Tự động đồng bộ tài nguyên (`frontend/scripts/sync-assets.mjs`):** Nguồn gốc duy nhất nằm tại `docs/design/design-tokens.css` và `content/system/pages-and-copy.json`; script chạy tự động trong `predev` / `prebuild` của `frontend/package.json` để sao chép sạch vào `frontend/src/styles/` & `frontend/src/content/` (tránh sửa tay hai nơi).
+- **Danh mục và hồ sơ tác giả** tại `/authors` và `/authors/:authorSlug` ghép sách công khai với hồ sơ biên tập trong `frontend/src/content/authors.json`. SSR lấy tối đa 40 trang × 24 sách. Khi kho vượt giới hạn này, hồ sơ tác giả có thể thiếu sách nằm sau trang 40. [Mã tải danh mục](../frontend/src/lib/authors-server.ts).
 
 ---
 
 ## 3. Cơ sở dữ liệu — ERD, Ràng buộc, Chỉ mục & Transaction (`PB-00.09`)
 
-Sơ đồ ERD chi tiết tại [database-erd.mmd](./database-erd.mmd): tổng **10 bảng** (`users`, `categories`, `books`, `book_categories`, `chapters`, `bookmarks`, `reading_histories`, `spring_session`, `spring_session_attributes`, `rate_limits`).
+Sơ đồ [database-erd.mmd](./database-erd.mmd) có 10 bảng từ `V1–V4` và đánh dấu riêng `book_daily_views` của migration `V5` đang phát triển. `V5` có khóa chính `(book_id, view_date)`, chỉ mục `(view_date, book_id)` và xóa bản đếm khi sách bị xóa. Mỗi hàng lưu tổng lượt mở chi tiết của một sách trong một ngày theo múi giờ Việt Nam. Cập nhật schema và backend trước khi phát hành frontend dùng API xếp hạng mới. [Quy trình triển khai](./production-runbook.md#triển-khai).
 
 ### 3.1. Ràng buộc & Chỉ mục bắt buộc (Flyway `V1`–`V3`)
 - **Flyway & JPA Config bắt buộc:**
@@ -127,7 +128,7 @@ Sơ đồ ERD chi tiết tại [database-erd.mmd](./database-erd.mmd): tổng **
 
 ## 4. REST API Contract (`PB-00.10`)
 
-Đặc tả hợp đồng chính tại [openapi.yaml](./openapi.yaml) (`/api/v1`, JSON `camelCase`, `UUID`, ISO 8601 UTC). Swagger UI sinh bởi `springdoc-openapi 3.2.1` chỉ bật ở Local/Staging và được đối chiếu với `openapi.yaml`.
+Đặc tả hợp đồng chính tại [openapi.yaml](./openapi.yaml) (`/api/v1`, JSON `camelCase`, `UUID`, ISO 8601 UTC). Profile `local` bật Swagger UI tại `/swagger-ui.html`. Dùng `GET /api/v1/system/ping` để kiểm tra kết nối qua proxy. Hợp đồng đếm lượt xem đi cùng thay đổi `V5` đang phát triển.
 
 ---
 
@@ -166,7 +167,7 @@ Sơ đồ ERD chi tiết tại [database-erd.mmd](./database-erd.mmd): tổng **
 
 ## 6. Hạ tầng, Migration, Seed & Backup (`PB-00.11 → PB-00.12`)
 
-- **Hạ tầng Free tier có điều kiện:** Vercel (Next.js) + Render Docker (Java 21, thử nghiệm với `ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=50.0"` và benchmark RAM 512 MB tại Slice 01.8) + Neon PostgreSQL (`sslmode=require`, Hikari pool `3–5`) + Cloudinary (tách folder Staging/Prod). Lưu ý Render Free có cold start 15 phút và giới hạn giờ/tháng — luôn đo riêng cold/warm và có UI thử lại khi BE khởi động.
+- **Hạ tầng** gồm Vercel (Next.js), Render Docker (Java 21), Neon PostgreSQL và Cloudinary. Ghi riêng số đo lần truy cập đầu sau khi backend ngủ và các lần truy cập tiếp theo. Xem [hướng dẫn vận hành production](./production-runbook.md) cho cấu hình, quy trình phát hành và khôi phục.
 - **4 lệnh CLI Java** (profile `cli`, `web-application-type=none`, tách khỏi web startup): `validate-content` (`DV-01..14`), `seed-demo` (idempotent, không ghi đè chỉnh sửa Admin), `seed-stress` (`ALLOW_STRESS_SEED=true` + allowlist DB test, cấm Prod), `create-admin` (không hard-code mật khẩu).
 - **Backup & Restore:** `pg_dump --format=custom` / `pg_restore --exit-on-error` vào DB mới kiểm chứng trước Go-live (giữ mục tiêu thực hành phục hồi dữ liệu mẫu < 15 phút như SRS v1.2); sao lưu ảnh tự quản lý trên Cloudinary riêng; thu hồi toàn bộ session sau restore.
 

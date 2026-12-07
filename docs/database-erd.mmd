@@ -1,4 +1,5 @@
 erDiagram
+    %% V1–V4 là schema trong mã nguồn bản e973260. book_daily_views là bổ sung V5 đang phát triển.
     users {
         uuid id PK
         varchar email UK "NOT NULL, lowercase, trim"
@@ -43,6 +44,12 @@ erDiagram
     book_categories {
         uuid book_id PK,FK "ON DELETE CASCADE"
         uuid category_id PK,FK "ON DELETE RESTRICT"
+    }
+
+    book_daily_views {
+        uuid book_id PK,FK "V5 đang phát triển, ON DELETE CASCADE"
+        date view_date PK "Ngày theo múi giờ Việt Nam"
+        bigint view_count "NOT NULL, CHECK > 0"
     }
 
     chapters {
@@ -100,6 +107,7 @@ erDiagram
     books ||--o{ chapters : "contains"
     chapters ||--o{ reading_histories : "last_read_chapter"
     books ||--o{ book_categories : "tagged_with"
+    books ||--o{ book_daily_views : "counts_daily_views_V5"
     categories ||--o{ book_categories : "groups"
     spring_session ||--o{ spring_session_attributes : "has_attributes"
     users ||--o{ spring_session : "principal_name"

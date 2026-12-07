@@ -134,6 +134,28 @@ paths:
                     type: array
                     items: { $ref: "#/components/schemas/PublicCategoryDto" }
 
+  /system/ping:
+    get:
+      tags: [Public]
+      summary: Kiểm tra kết nối tới Library Backend
+      security: []
+      responses:
+        "200":
+          description: Backend phản hồi qua API
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [service, status, timestamp]
+                    properties:
+                      service: { type: string, const: library-backend }
+                      status: { type: string, const: ok }
+                      timestamp: { type: string, format: date-time }
+
   /auth/csrf:
     get:
       tags: [Auth]

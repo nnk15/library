@@ -1,12 +1,20 @@
 # BÁO CÁO KIỂM THỬ, NGHIỆM THU & SẴN SÀNG TRIỂN KHAI (SLICE 10)
 **Dự án:** Website Thư viện & Đọc sách trực tuyến (`library` — MVP 1.0)  
 **Giai đoạn:** 08–10 / 12 — QA, UAT, Backup/Restore & Deploy Readiness  
-**Ngày kiểm chứng:** 2026-12-02  
+**Ngày kiểm chứng ban đầu:** 2026-12-02\
 **Căn cứ:** [01-research-and-discovery-srs.md](./01-research-and-discovery-srs.md) (v1.2), [02-project-plan-pmp.md](./02-project-plan-pmp.md) (v1.2), [06-technical-architecture.md](./06-technical-architecture.md) (v1.3), [openapi.yaml](./openapi.yaml)
 
 ---
 
-## 1. Tổng hợp kết quả kiểm chứng tự động & thực chạy (Observed Results)
+## Trạng thái theo bản phát hành
+
+| Ngày | Commit và môi trường | Kết quả | Việc còn chờ |
+|---|---|---|---|
+| 2026-12-07 | `e973260` · GitHub Actions | Frontend đạt lint, typecheck, 45/45 bài test và production build. Backend đạt 35/36. `ContentSeedIntegrationTest.shouldValidateAndSeedDemoIdempotentlyAndCreateAdminSafely` thấy 13 thể loại trong DB, kỳ vọng 12. Commit `e68af42` gặp cùng lỗi. [CI bản phát hành](https://github.com/nnk15/library/actions/runs/47744784059) · [CI commit trước](https://github.com/nnk15/library/actions/runs/47729274396) | Kiểm tra dữ liệu DB của suite seed và chạy lại toàn bộ backend suite. |
+| 2026-12-07 | Bản sửa thông báo · Chrome local, dữ liệu API mẫu | Bảng mở dưới chuông và nằm gọn ở các chiều rộng đã thử từ 320 đến 1440 px. Đã thử danh sách cuộn ở cửa sổ thấp, thao tác đánh dấu đã đọc và đóng bằng `Escape`. | Xác minh lại bằng tài khoản thử trên môi trường triển khai. |
+| 2026-12-07 | `e973260` · Vercel Production | Vercel báo triển khai thành công. URL yêu cầu Vercel Authentication khi kiểm tra từ môi trường làm việc. [Deployment](https://vercel.com/nnk15/library/22UBqU6eB6BFTASzbwriLYZkLS94) | Kiểm tra giao diện trực tiếp với tài khoản Vercel được cấp quyền. Các hạng mục trình duyệt và hiệu năng nằm ở mục 3. |
+
+## 1. Kết quả kiểm chứng tại mốc 2026-12-02
 
 | Hạng mục | Lệnh thực thi thực tế | Kết quả | Chi tiết |
 |---|---|---|---|
@@ -66,9 +74,9 @@
 
 ## 3. Hạng mục Go-Live thủ công trước khi mở Staging / Production
 Các đầu mục sau phụ thuộc hạ tầng Cloud & trình duyệt người dùng thật nên **không được giả lập là đã chạy**:
-1. **Triển khai hạ tầng:** Cấu hình biến môi trường riêng trên **Vercel** (`BACKEND_URL`, `APP_ORIGIN`, `PROXY_SHARED_SECRET`) và **Render Docker** (`SPRING_PROFILES_ACTIVE=prod`, `SPRING_DATASOURCE_*`, `RATE_LIMIT_SECRET`, `PROXY_SHARED_SECRET`, `STORAGE_DRIVER=cloudinary`, `CLOUDINARY_*`) kết nối **Neon PostgreSQL** (`sslmode=require`).
-2. **Migration & Bootstrap Production:** Chạy Flyway migration qua `MIGRATION_JDBC_URL` (direct connection, không pooler), chạy `--app.command=create-admin` với mật khẩu mạnh rồi xóa biến `ADMIN_EMAIL`/`ADMIN_PASSWORD`, chạy `--app.command=seed-demo`.
-3. **Kiểm thử trình duyệt & Hiệu năng trên URL Staging thật:**
+1. **Kiểm tra theo từng release.** Dùng [hướng dẫn vận hành production](./production-runbook.md) để đối chiếu cấu hình, xác nhận migration nếu bản phát hành có thay đổi schema và chạy các bước kiểm tra sau deploy.
+2. **Kiểm thử trình duyệt và hiệu năng trên URL Staging thật.**
    - Chạy **Lighthouse** (Mobile & Desktop) xác nhận `LCP ≤ 2,5s`, `CLS ≤ 0,1`, theo dõi `TBT` và đo tương tác thực tế `INP ≤ 200ms` (`T12`).
    - Kiểm tra **axe-core** / bàn phím / tương phản Light & Dark mode trên `360px` và Desktop ở Chrome, Edge, Firefox/Safari (`T11`).
+   - Với bảng thông báo, đăng nhập và kiểm tra ở màn hình hẹp, màn hình thấp và desktop. Bấm chuông, cuộn tới mục cuối, thử liên kết cuối bảng rồi kiểm tra `Escape` đưa focus về nút chuông. Thử lại khi tiêu đề sách dài và khi gọi API lỗi.
    - Thực hiện 1 lượt kiểm thử giao diện end-to-end (Đăng ký → Đọc chương → Bookmark → Đọc tiếp → Admin upload ảnh bìa Cloudinary → Công bố/Ẩn → Khóa Reader) để xác nhận cookie `__Host-library_session` (`Secure=true`) qua HTTPS thật.

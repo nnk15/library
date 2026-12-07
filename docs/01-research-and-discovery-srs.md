@@ -204,7 +204,8 @@ Backend bắt buộc xác thực danh tính, kiểm tra vai trò (RBAC), kiểm 
 | Giai đoạn | Phạm vi | Trạng thái |
 |---|---|---|
 | **Giai đoạn 1 — MVP** | Đầy đủ `FR-01` → `FR-13` (Guest khám phá & đọc 100% chương công bố; Reader hồ sơ/đổi mật khẩu/tủ sách/lịch sử/đọc tiếp; Admin Dashboard + CRUD Thể loại/Sách/Chương + ảnh bìa + xuất bản + khóa/mở khóa độc giả; trang lỗi & thông tin dự án). | **Cam kết triển khai** |
-| **Giai đoạn 2 — Enhancement** | Khôi phục mật khẩu qua email, quản lý Tác giả riêng (Author CRUD), bình luận, đánh giá sao, bảng xếp hạng, lọc nâng cao trạng thái & ngôn ngữ, Tags, thông báo chương mới, báo cáo lỗi chương, đa ngôn ngữ UI (VI/EN i18n), đồng bộ cỡ chữ/theme, thống kê lượt xem. | Sau MVP (tùy chọn học mở rộng) |
+| **Giai đoạn 2 — Enhancement** | Danh mục và hồ sơ tác giả, Top sách trên trang chủ, bảng sách mới cập nhật cho người đã đăng nhập, và gợi ý ảnh bìa từ Open Library. | Đã bổ sung giao diện sau MVP. Xem [sitemap và luồng người dùng](./03-ia-and-user-flow.md). |
+| **Giai đoạn 2 — Hạng mục tiếp theo** | Đếm lượt xem và xếp hạng theo số lượt xem, khôi phục mật khẩu qua email, quản trị tác giả, bình luận, đánh giá sao, lọc nâng cao trạng thái/ngôn ngữ, Tags, thông báo theo sách theo dõi, báo cáo lỗi chương, đa ngôn ngữ UI và đồng bộ cài đặt đọc. | Đếm lượt xem đang phát triển cùng migration `V5`. Các hạng mục khác thuộc lộ trình sau MVP. |
 | **Giai đoạn 3 — Advanced** | Gợi ý cá nhân hóa, vai trò Tác giả/Biên tập viên, đọc offline (PWA), sách nói (Audiobook). | Định hướng nâng cao |
 
 *Lưu ý: Loại bỏ hoàn toàn các hạng mục thương mại (thanh toán, thành viên trả phí, quảng cáo) khỏi phạm vi dự án.*
