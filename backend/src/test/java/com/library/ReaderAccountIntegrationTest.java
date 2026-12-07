@@ -139,6 +139,15 @@ class ReaderAccountIntegrationTest {
         HttpResponse<String> bmDup = sendJson("POST", "/api/v1/account/bookmarks",
             Map.of("bookId", pubBook.getId().toString()), readerSession1.cookieHeader(), readerSession1.csrfToken());
         assertThat(bmDup.statusCode()).isEqualTo(200);
+        assertThat(json(bmDup).path("data").path("shelf").asString()).isEqualTo("want_to_read");
+        assertThat(sendJson("PATCH", "/api/v1/account/bookmarks/" + pubBook.getId() + "/shelf",
+            Map.of("shelf", "completed"), readerSession1.cookieHeader(), readerSession1.csrfToken()).statusCode())
+            .isEqualTo(204);
+        assertThat(json(sendJson("GET", "/api/v1/account/bookmarks?shelf=completed", null,
+            readerSession1.cookieHeader(), null)).path("data").get(0).path("bookId").asString())
+            .isEqualTo(pubBook.getId().toString());
+        assertThat(json(sendJson("GET", "/api/v1/account/bookmarks?shelf=want_to_read", null,
+            readerSession1.cookieHeader(), null)).path("data").size()).isZero();
 
         // 4. Reading History BR-12: open ch2 then jump BACK to ch1 -> history stores ch1!
         HttpResponse<String> histCh2 = sendJson("PUT", "/api/v1/account/history/" + pubBook.getId(),
@@ -150,6 +159,15 @@ class ReaderAccountIntegrationTest {
             Map.of("chapterId", ch1.getId().toString()), readerSession1.cookieHeader(), readerSession1.csrfToken());
         assertThat(histCh1.statusCode()).isEqualTo(200);
         assertThat(json(histCh1).path("data").path("lastChapterSlug").asString()).isEqualTo("chuong-1");
+        assertThat(sendJson("PUT", "/api/v1/account/history/" + pubBook.getId(),
+            Map.of("chapterId", ch1.getId().toString()), readerSession1.cookieHeader(), readerSession1.csrfToken()).statusCode())
+            .isEqualTo(200);
+        JsonNode insights = json(sendJson("PUT", "/api/v1/account/insights/goal", Map.of("target", 24),
+            readerSession1.cookieHeader(), readerSession1.csrfToken())).path("data");
+        assertThat(insights.path("streak").asInt()).isEqualTo(1);
+        assertThat(insights.path("chaptersThisWeek").asInt()).isEqualTo(2);
+        assertThat(insights.path("completedBooks").asInt()).isEqualTo(1);
+        assertThat(insights.path("target").asInt()).isEqualTo(24);
 
         // 5. Resume BR-22: READY -> hide ch1 -> CHAPTER_UNAVAILABLE -> hide book -> BOOK_UNAVAILABLE
         HttpResponse<String> resumeReady = sendJson("GET", "/api/v1/account/history/" + pubBook.getId() + "/resume",
@@ -199,6 +217,61 @@ class ReaderAccountIntegrationTest {
         AuthSession relogin = login(readerEmail, "NewStrong#2026!", false);
         assertThat(sendJson("GET", "/api/v1/account/profile", null, relogin.cookieHeader(), null).statusCode())
             .isEqualTo(200);
+    }
+
+    @Test
+    void readerProgressAndHighlightsAreValidatedAndScopedToTheirOwner() throws Exception {
+        String password = "StrongPass#2026!";
+        String ownerEmail = "progress-" + UUID.randomUUID() + "@library.test";
+        String otherEmail = "notes-" + UUID.randomUUID() + "@library.test";
+        userRepository.save(new User(null, ownerEmail, passwordEncoder.encode(password), "Độc giả A", UserRole.READER));
+        userRepository.save(new User(null, otherEmail, passwordEncoder.encode(password), "Độc giả B", UserRole.READER));
+        AuthSession owner = login(ownerEmail, password, false);
+        AuthSession secondDevice = login(ownerEmail, password, false);
+        AuthSession other = login(otherEmail, password, false);
+
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        Category category = categoryRepository.save(new Category(null, "Reader Pro " + suffix, "reader-pro-" + suffix, null));
+        Book book = new Book(null, "Reader Pro " + suffix, "reader-pro-" + suffix, "An Nhiên", BookLanguage.VI, "Mô tả");
+        book.setCategories(Set.of(category));
+        book.setPublishStatus(PublishStatus.PUBLISHED);
+        book = bookRepository.saveAndFlush(book);
+        Chapter chapter = new Chapter(null, book, 1, "chuong-1", "Chương 1", "A🌻B\n\nNội dung");
+        chapter.setPublishStatus(PublishStatus.PUBLISHED);
+        chapter.setFirstPublishedAt(Instant.now());
+        chapter = chapterRepository.saveAndFlush(chapter);
+
+        String reading = "/api/v1/account/reading";
+        String progress = reading + "/progress/" + chapter.getId();
+        assertThat(sendJson("GET", progress, null, null, null).statusCode()).isEqualTo(401);
+        assertThat(sendJson("PUT", progress, Map.of("percentage", 101), owner.cookieHeader(), owner.csrfToken()).statusCode()).isEqualTo(422);
+        assertThat(sendJson("PUT", progress, Map.of("percentage", 72), owner.cookieHeader(), owner.csrfToken()).statusCode()).isEqualTo(200);
+        assertThat(sendJson("PUT", progress, Map.of("percentage", 36), owner.cookieHeader(), owner.csrfToken()).statusCode()).isEqualTo(200);
+        assertThat(json(sendJson("GET", progress, null, secondDevice.cookieHeader(), null)).path("data").path("percentage").asInt()).isEqualTo(36);
+        assertThat(json(sendJson("GET", progress, null, other.cookieHeader(), null)).path("data").path("percentage").asInt()).isZero();
+
+        String notes = reading + "/notes";
+        Map<String, Object> note = Map.of("chapterId", chapter.getId(), "startOffset", 1, "endOffset", 3, "quote", "🌻", "note", "Ghi chú riêng", "color", "green");
+        Map<String, Object> mismatched = new HashMap<>(note);
+        mismatched.put("quote", "AB");
+        assertThat(sendJson("POST", notes, mismatched, owner.cookieHeader(), owner.csrfToken()).statusCode()).isEqualTo(422);
+        HttpResponse<String> created = sendJson("POST", notes, note, owner.cookieHeader(), owner.csrfToken());
+        assertThat(created.statusCode()).isEqualTo(201);
+        String noteId = json(created).path("data").path("id").asString();
+        HttpResponse<String> ownerList = sendJson("GET", notes + "?chapterId=" + chapter.getId(), null, owner.cookieHeader(), null);
+        assertThat(ownerList.headers().allValues("cache-control")).anyMatch(value -> value.contains("no-store"));
+        assertThat(json(ownerList).path("data").get(0).path("note").asString()).isEqualTo("Ghi chú riêng");
+        assertThat(json(sendJson("GET", notes, null, other.cookieHeader(), null)).path("data").size()).isZero();
+        assertThat(sendJson("PATCH", notes + "/" + noteId, Map.of("note", "Khác", "color", "pink"), other.cookieHeader(), other.csrfToken()).statusCode()).isEqualTo(404);
+        assertThat(sendJson("DELETE", notes + "/" + noteId, null, other.cookieHeader(), other.csrfToken()).statusCode()).isEqualTo(404);
+        assertThat(sendJson("PATCH", notes + "/" + noteId, Map.of("note", "Sửa ghi chú", "color", "pink"), owner.cookieHeader(), owner.csrfToken()).statusCode()).isEqualTo(200);
+
+        chapter.setPublishStatus(PublishStatus.HIDDEN);
+        chapterRepository.saveAndFlush(chapter);
+        assertThat(sendJson("POST", notes, note, owner.cookieHeader(), owner.csrfToken()).statusCode()).isEqualTo(404);
+        assertThat(sendJson("PUT", progress, Map.of("percentage", 40), owner.cookieHeader(), owner.csrfToken()).statusCode()).isEqualTo(404);
+        assertThat(json(sendJson("GET", notes, null, owner.cookieHeader(), null)).path("data").get(0).path("chapterAvailable").asBoolean()).isFalse();
+        assertThat(sendJson("DELETE", notes + "/" + noteId, null, owner.cookieHeader(), owner.csrfToken()).statusCode()).isEqualTo(204);
     }
 
     @Test

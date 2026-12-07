@@ -7,6 +7,7 @@ import com.library.account.AccountDtos.CreateBookmarkRequest;
 import com.library.account.AccountDtos.HistoryItemDto;
 import com.library.account.AccountDtos.ResumeReadingDto;
 import com.library.account.AccountDtos.UpdateProfileRequest;
+import com.library.account.AccountDtos.UpdateShelfRequest;
 import com.library.account.AccountDtos.UpsertHistoryRequest;
 import com.library.auth.AuthDtos.UserDto;
 import com.library.common.api.ApiResponse;
@@ -77,13 +78,23 @@ public class AccountController {
     public ResponseEntity<ApiResponse<List<BookmarkItemDto>>> listBookmarks(
         @AuthenticationPrincipal LibraryUserPrincipal principal,
         @RequestParam(name = "page", defaultValue = "1") int page,
-        @RequestParam(name = "pageSize", defaultValue = "12") int pageSize
+        @RequestParam(name = "pageSize", defaultValue = "12") int pageSize,
+        @RequestParam(name = "shelf", required = false) String shelf
     ) {
         return ResponseEntity.ok()
             .cacheControl(CacheControl.noStore())
-            .body(accountService.listBookmarks(principal.getId(), page, pageSize));
+            .body(accountService.listBookmarks(principal.getId(), page, pageSize, shelf));
     }
 
+    @PatchMapping("/bookmarks/{bookId}/shelf")
+    public ResponseEntity<Void> updateShelf(
+        @AuthenticationPrincipal LibraryUserPrincipal principal,
+        @PathVariable UUID bookId,
+        @Valid @RequestBody UpdateShelfRequest request
+    ) {
+        accountService.updateBookmarkShelf(principal.getId(), bookId, request.shelf());
+        return ResponseEntity.noContent().cacheControl(CacheControl.noStore()).build();
+    }
     @GetMapping("/bookmarks/{bookId}")
     public ResponseEntity<ApiResponse<BookmarkStatusDto>> getBookmarkStatus(
         @AuthenticationPrincipal LibraryUserPrincipal principal,

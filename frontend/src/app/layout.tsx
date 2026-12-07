@@ -1,5 +1,6 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Be_Vietnam_Pro, Lora } from 'next/font/google';
+import { PwaRegistration } from '@/components/PwaRegistration';
 import copy from '@/content/pages-and-copy.json';
 import '@/styles/globals.css';
 
@@ -36,6 +37,8 @@ export const metadata: Metadata = {
   description: copy.seo_templates.home.description,
 };
 
+export const viewport: Viewport = { themeColor: '#315c4c' };
+
 const themeInitScript = `
 (function() {
   try {
@@ -56,7 +59,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <PwaRegistration />
+      </body>
     </html>
   );
 }

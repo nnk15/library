@@ -223,10 +223,13 @@ export function AdminBooksList() {
                 Quản trị kho sách, thể loại liên kết, ảnh bìa và trạng thái xuất bản (BR-05, BR-06, BR-16, BR-23).
               </p>
             </div>
-            <Link href="/admin/books/create" className={styles.btnPrimary}>
-              <Plus size={16} aria-hidden="true" />
-              <span>Thêm sách mới</span>
-            </Link>
+            <div className={styles.rowActions}>
+              <Link href="/admin/books/import" className={styles.btnSecondary}>Nhập sách từ tệp</Link>
+              <Link href="/admin/books/create" className={styles.btnPrimary}>
+                <Plus size={16} aria-hidden="true" />
+                <span>Thêm sách mới</span>
+              </Link>
+            </div>
           </div>
 
           {notice && (

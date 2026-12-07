@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import copy from '@/content/pages-and-copy.json';
+import { BookFeedback } from '@/components/BookFeedback';
 import { ChapterReaderClient } from '@/components/ChapterReaderClient';
 import { PublicShell } from '@/components/PublicShell';
 import type { PublicChapterReadDto } from '@/lib/public-types';
@@ -59,6 +60,7 @@ export default async function ChapterReadPage({
     return (
       <PublicShell>
         <div
+          data-library-chapter-unavailable="true"
           role="alert"
           style={{
             padding: 'var(--space-5)',
@@ -89,7 +91,8 @@ export default async function ChapterReadPage({
         <span>Chương {chapter.chapterNumber}</span>
       </nav>
 
-      <ChapterReaderClient chapter={chapter} />
+      <ChapterReaderClient key={chapter.id} chapter={chapter} />
+      <BookFeedback key={`feedback-${chapter.id}`} bookId={chapter.bookId} chapterId={chapter.id} />
     </PublicShell>
   );
 }

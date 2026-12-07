@@ -25,10 +25,13 @@ import java.sql.Timestamp;
 import java.text.Normalizer;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -50,6 +53,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class AccountService {
 
+    static final ZoneId READER_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final Set<String> SHELVES = Set.of("reading", "want_to_read", "completed", "favorite");
     private static final int MAX_DISPLAY_NAME = 100;
     private static final int MAX_PAGE = 10_000;
     private static final int MAX_PAGE_SIZE = 50;
@@ -181,11 +186,13 @@ public class AccountService {
     }
 
     @Transactional(readOnly = true)
-    public ApiResponse<List<BookmarkItemDto>> listBookmarks(UUID userId, int page, int pageSize) {
+    public ApiResponse<List<BookmarkItemDto>> listBookmarks(UUID userId, int page, int pageSize, String shelf) {
         validatePagination(page, pageSize);
-        MapSqlParameterSource params = new MapSqlParameterSource("userId", userId);
+        if (shelf != null && !shelf.isEmpty()) validateShelf(shelf);
+        String filter = shelf == null || shelf.isEmpty() ? "" : " AND bm.shelf = :shelf\n";
+        MapSqlParameterSource params = new MapSqlParameterSource("userId", userId).addValue("shelf", shelf);
         Long totalBoxed = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM bookmarks WHERE user_id = :userId",
+            "SELECT COUNT(*) FROM bookmarks bm WHERE bm.user_id = :userId" + filter,
             params,
             Long.class
         );
@@ -201,10 +208,11 @@ public class AccountService {
         List<BookmarkItemDto> items = jdbcTemplate.query(
             """
             SELECT b.id, b.title, b.slug, b.author_name, b.language, b.cover_image_url,
-                   b.reading_status, b.publish_status, bm.created_at
+                   b.reading_status, b.publish_status, bm.shelf, bm.created_at
             FROM bookmarks bm
             JOIN books b ON b.id = bm.book_id
             WHERE bm.user_id = :userId
+            """ + filter + """
             ORDER BY bm.created_at DESC, bm.book_id ASC
             LIMIT :limit OFFSET :offset
             """,
@@ -220,6 +228,7 @@ public class AccountService {
                     rs.getString("cover_image_url"),
                     rs.getString("reading_status"),
                     "published".equals(rs.getString("publish_status")),
+                    rs.getString("shelf"),
                     ts == null ? Instant.now() : ts.toInstant()
                 );
             }
@@ -267,23 +276,40 @@ public class AccountService {
             params
         );
 
-        Timestamp ts = jdbcTemplate.queryForObject(
-            "SELECT created_at FROM bookmarks WHERE user_id = :userId AND book_id = :bookId",
+        BookmarkItemDto dto = jdbcTemplate.queryForObject(
+            "SELECT shelf, created_at FROM bookmarks WHERE user_id = :userId AND book_id = :bookId",
             params,
-            Timestamp.class
-        );
-        BookmarkItemDto dto = new BookmarkItemDto(
-            book.getId(),
-            book.getTitle(),
-            book.getSlug(),
-            book.getAuthorName(),
-            book.getLanguage().getDbValue(),
-            book.getCoverImageUrl(),
-            book.getReadingStatus().getDbValue(),
-            true,
-            ts == null ? Instant.now() : ts.toInstant()
+            (rs, row) -> new BookmarkItemDto(
+                book.getId(), book.getTitle(), book.getSlug(), book.getAuthorName(), book.getLanguage().getDbValue(),
+                book.getCoverImageUrl(), book.getReadingStatus().getDbValue(), true, rs.getString("shelf"),
+                rs.getTimestamp("created_at").toInstant()
+            )
         );
         return new BookmarkAddResult(inserted > 0, dto);
+    }
+
+    @Transactional
+    public void updateBookmarkShelf(UUID userId, UUID bookId, String shelf) {
+        validateShelf(shelf);
+        MapSqlParameterSource params = new MapSqlParameterSource("userId", userId)
+            .addValue("bookId", bookId).addValue("shelf", shelf);
+        int changed = jdbcTemplate.update("""
+            UPDATE bookmarks SET shelf = :shelf WHERE user_id = :userId AND book_id = :bookId
+            """, params);
+        if (changed == 0) throw new ApiException(HttpStatus.NOT_FOUND, "BOOKMARK_NOT_FOUND", "Sách chưa có trong tủ.");
+        if (shelf.equals("completed")) {
+            params.addValue("year", LocalDate.now(READER_ZONE).getYear());
+            jdbcTemplate.update("""
+                INSERT INTO reader_completed_books (user_id, goal_year, book_id)
+                VALUES (:userId, :year, :bookId) ON CONFLICT DO NOTHING
+                """, params);
+        }
+    }
+
+    private static void validateShelf(String shelf) {
+        if (shelf == null || !SHELVES.contains(shelf)) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "INVALID_SHELF", "Kệ sách không hợp lệ.");
+        }
     }
 
     @Transactional
@@ -399,6 +425,10 @@ public class AccountService {
                 """,
                 params
             );
+            jdbcTemplate.update("""
+                INSERT INTO reader_chapter_days (user_id, read_date, chapter_id)
+                VALUES (:userId, :today, :chapterId) ON CONFLICT DO NOTHING
+                """, params.addValue("today", LocalDate.now(READER_ZONE)));
 
             Timestamp ts = jdbcTemplate.queryForObject(
                 "SELECT last_read_at FROM reading_histories WHERE user_id = :userId AND book_id = :bookId",

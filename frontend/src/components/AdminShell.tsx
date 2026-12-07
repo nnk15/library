@@ -7,6 +7,7 @@ import {
   KeyRound,
   LayoutDashboard,
   LogOut,
+  MessageSquare,
   RotateCcw,
   ShieldCheck,
   User,
@@ -35,6 +36,7 @@ const ADMIN_NAV_ITEMS = [
   { href: '/admin/books', label: 'Sách', icon: BookOpen, exact: false },
   { href: '/admin/categories', label: 'Thể loại', icon: FolderTree, exact: false },
   { href: '/admin/users', label: 'Độc giả', icon: Users, exact: false },
+  { href: '/admin/feedback', label: 'Bình luận', icon: MessageSquare, exact: false },
   { href: '/admin/profile', label: 'Hồ sơ', icon: User, exact: false },
   { href: '/admin/password', label: 'Đổi mật khẩu', icon: KeyRound, exact: false },
 ] as const;

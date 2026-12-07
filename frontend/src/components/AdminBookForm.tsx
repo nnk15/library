@@ -791,7 +791,7 @@ export function AdminBookForm({ mode, bookId }: AdminBookFormProps) {
                         onChange={(e) => setFeatured(e.target.checked)}
                       />
                       <span>
-                        <strong>Đánh dấu sách nổi bật</strong> (hiển thị ở mục Sách nổi bật trên Trang chủ khi đã công bố)
+                        <strong>Đánh dấu sách nổi bật nội bộ</strong> (dùng cho bộ lọc quản trị)
                       </span>
                     </label>
                   </div>

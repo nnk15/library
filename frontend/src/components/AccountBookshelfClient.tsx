@@ -3,13 +3,16 @@
 import { AlertCircle, Bookmark, ChevronLeft, ChevronRight, PlayCircle, RotateCcw, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import copy from '@/content/pages-and-copy.json';
 import {
   listBookmarks,
   removeBookmark,
   resolveResumeReading,
+  setBookmarkShelf,
+  SHELF_LABELS,
   type BookmarkItemDto,
+  type Shelf,
 } from '@/lib/account-client';
 import { ApiClientError, type PaginationMeta } from '@/lib/api-client';
 import { planResumeNavigation, saveResumeNotice } from '@/lib/resume-notice';
@@ -23,24 +26,30 @@ export function AccountBookshelfClient() {
   const [items, setItems] = useState<BookmarkItemDto[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [page, setPage] = useState(1);
+  const [shelf, setShelf] = useState<Shelf | ''>('');
+  const loadSequence = useRef(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
+    const request = ++loadSequence.current;
     setLoading(true);
     setError(null);
     try {
-      const res = await listBookmarks(page, 12);
+      const res = await listBookmarks(page, 12, shelf);
+      if (request !== loadSequence.current) return;
       setItems(res.data);
       setPagination(res.pagination ?? null);
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Không thể tải tủ sách lúc này.');
+      if (request === loadSequence.current) {
+        setError(err instanceof ApiClientError ? err.message : 'Không thể tải tủ sách lúc này.');
+      }
     } finally {
-      setLoading(false);
+      if (request === loadSequence.current) setLoading(false);
     }
-  }, [page]);
+  }, [page, shelf]);
 
   useEffect(() => {
     loadData();
@@ -89,14 +98,44 @@ export function AccountBookshelfClient() {
     }
   }
 
+  async function handleShelfChange(item: BookmarkItemDto, nextShelf: Shelf) {
+    setBusyId(item.bookId);
+    setError(null);
+    setNotice(null);
+    try {
+      await setBookmarkShelf(item.bookId, nextShelf);
+      if (shelf && items.length === 1 && page > 1) setPage(page - 1);
+      else await loadData();
+      setNotice(`Đã chuyển vào kệ ${SHELF_LABELS[nextShelf]}.`);
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Không thể đổi kệ sách.');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   return (
     <AccountShell>
       {() => (
         <section className={styles.card}>
           <h1>Tủ sách cá nhân</h1>
           <p className={styles.pageSubtitle} style={{ marginBottom: 'var(--space-5)' }}>
-            Các tác phẩm bạn đã lưu để đọc sau (BR-04).
+            Sắp xếp các tác phẩm đã lưu theo kệ đọc của bạn.
           </p>
+          <label htmlFor="bookshelf-filter">Kệ sách</label>
+          <select
+            id="bookshelf-filter"
+            className={styles.btnSecondary}
+            value={shelf}
+            disabled={busyId !== null}
+            onChange={event => {
+              setPage(1);
+              setShelf(event.target.value as Shelf | '');
+            }}
+          >
+            <option value="">Tất cả sách đã lưu</option>
+            {Object.entries(SHELF_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
 
           {notice && (
             <div role="status" aria-live="polite" className={`${styles.alert} ${styles.alertSuccess}`}>
@@ -138,6 +177,7 @@ export function AccountBookshelfClient() {
                   <thead>
                     <tr>
                       <th>Tác phẩm</th>
+                      <th>Kệ sách</th>
                       <th>Trạng thái</th>
                       <th>Thao tác</th>
                     </tr>
@@ -165,6 +205,19 @@ export function AccountBookshelfClient() {
                               <span className={styles.pageSubtitle}>{item.authorName}</span>
                             </div>
                           </div>
+                        </td>
+                        <td>
+                          <select
+                            className={styles.btnSecondary}
+                            aria-label={`Kệ của ${item.bookTitle}`}
+                            value={item.shelf}
+                            disabled={busyId !== null}
+                            onChange={event => void handleShelfChange(item, event.target.value as Shelf)}
+                          >
+                            {Object.entries(SHELF_LABELS).map(([value, label]) => (
+                              <option key={value} value={value}>{label}</option>
+                            ))}
+                          </select>
                         </td>
                         <td>
                           {item.bookAvailable ? (

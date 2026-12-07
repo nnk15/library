@@ -35,6 +35,15 @@ public class User {
     @Column(name = "auth_revision", nullable = false)
     private long authRevision = 0L;
 
+    @Column(name = "email_verified_at")
+    private Instant emailVerifiedAt;
+
+    @Column(name = "email_verification_required", nullable = false)
+    private boolean emailVerificationRequired;
+
+    @Column(name = "google_subject", unique = true, length = 255)
+    private String googleSubject;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -84,6 +93,12 @@ public class User {
     public void setStatus(UserStatus status) { this.status = status; }
     public long getAuthRevision() { return authRevision; }
     public void incrementAuthRevision() { this.authRevision++; }
+    public boolean isEmailVerified() { return emailVerifiedAt != null; }
+    public boolean needsEmailVerification() { return emailVerificationRequired && !isEmailVerified(); }
+    public void requireEmailVerification() { this.emailVerificationRequired = true; }
+    public void verifyEmail() { this.emailVerifiedAt = Instant.now(); }
+    public String getGoogleSubject() { return googleSubject; }
+    public void linkGoogle(String subject) { this.googleSubject = subject; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
 }

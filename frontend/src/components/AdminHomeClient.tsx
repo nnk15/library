@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { getAdminDashboard, type AdminDashboardDto } from '@/lib/admin-client';
 import { ApiClientError } from '@/lib/api-client';
+import { AdminAnalytics } from './AdminAnalytics';
 import { AdminShell } from './AdminShell';
 import styles from './AdminShell.module.css';
 
@@ -132,6 +133,8 @@ export function AdminHomeClient() {
                   </span>
                 </div>
               </div>
+
+              <AdminAnalytics />
 
               <div className={styles.card}>
                 <h2 style={{ fontSize: 'var(--text-h3)', marginBottom: 'var(--space-4)' }}>Thao tác nhanh</h2>

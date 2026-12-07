@@ -5,7 +5,9 @@ import { notFound } from 'next/navigation';
 import copy from '@/content/pages-and-copy.json';
 import { BookCover } from '@/components/BookCover';
 import { BookDetailActions } from '@/components/BookDetailActions';
+import { BookFeedback } from '@/components/BookFeedback';
 import { PublicShell } from '@/components/PublicShell';
+import { RelatedBooks } from '@/components/RelatedBooks';
 import { slugifyAuthorName } from '@/lib/authors';
 import { LANGUAGE_LABELS, READING_STATUS_LABELS } from '@/lib/book-schemas';
 import type { PublicBookDetailDto, PublicChapterItemDto } from '@/lib/public-types';
@@ -323,6 +325,8 @@ export default async function BookDetailPage({
           </nav>
         )}
       </section>
+      <RelatedBooks slug={book.slug} title="Cùng tác giả hoặc cùng thể loại" />
+      <BookFeedback bookId={book.id} />
     </PublicShell>
   );
 }

@@ -14,6 +14,29 @@ export interface AdminDashboardDto {
   lockedReaders: number;
 }
 
+export type AnalyticsPeriod = 'day' | 'week';
+
+export interface AnalyticsPoint {
+  startDate: string;
+  views: number;
+  newReaders: number;
+  reports: number;
+}
+
+export interface AdminAnalyticsDto {
+  startDate: string;
+  endDate: string;
+  series: AnalyticsPoint[];
+  topBooks: { id: string; title: string; author: string; views: number }[];
+  topAuthors: { author: string; views: number }[];
+  openReports: number;
+}
+
+export async function getAdminAnalytics(period: AnalyticsPeriod, signal: AbortSignal) {
+  const res = await apiFetch<AdminAnalyticsDto>(`/api/v1/admin/dashboard/analytics?period=${period}`, { signal });
+  return res.data;
+}
+
 export interface AdminReaderDto {
   id: string;
   email: string;

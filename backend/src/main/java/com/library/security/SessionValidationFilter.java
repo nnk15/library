@@ -149,8 +149,7 @@ public class SessionValidationFilter extends OncePerRequestFilter {
         String message
     ) throws IOException {
         SecurityContextHolder.clearContext();
-        // On POST auth entry endpoints (/login, /admin/login, /register), keep session alive
-        // for the controller to rotate cleanly; on all other requests invalidate immediately.
+        // Keep the CSRF session alive for public auth POST requests.
         if (session != null && !isAuthMutationEntry(request)) {
             try {
                 session.invalidate();
@@ -170,6 +169,8 @@ public class SessionValidationFilter extends OncePerRequestFilter {
             return uri.equals("/actuator/health")
                 || uri.equals("/api/v1/system/ping")
                 || uri.equals("/api/v1/auth/csrf")
+                || uri.equals("/api/v1/auth/options")
+                || uri.equals("/api/v1/auth/google/callback")
                 || uri.equals("/api/v1/books")
                 || uri.startsWith("/api/v1/books/")
                 || uri.equals("/api/v1/categories")
@@ -185,6 +186,10 @@ public class SessionValidationFilter extends OncePerRequestFilter {
             uri.equals("/api/v1/auth/login")
                 || uri.equals("/api/v1/auth/admin/login")
                 || uri.equals("/api/v1/auth/register")
+                || uri.equals("/api/v1/auth/forgot-password")
+                || uri.equals("/api/v1/auth/reset-password")
+                || uri.equals("/api/v1/auth/resend-verification")
+                || uri.equals("/api/v1/auth/verify-email")
         );
     }
 }

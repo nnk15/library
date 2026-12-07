@@ -13,6 +13,7 @@ export interface PublicBookSummaryDto {
   categories: BookCategoryRefDto[];
   publishedChapterCount: number;
   latestChapterAt: string | null;
+  viewCount?: number | null;
 }
 
 export interface PublicBookDetailDto extends PublicBookSummaryDto {
@@ -42,6 +43,7 @@ export interface PublicChapterReadDto {
   bookTitle: string;
   bookSlug: string;
   authorName: string;
+  language: BookLanguage;
   chapterNumber: number;
   chapterSlug: string;
   title: string;

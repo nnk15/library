@@ -29,6 +29,7 @@ public class LibraryUserPrincipal implements UserDetails, CredentialsContainer, 
     private final UserRole role;
     private final UserStatus status;
     private final long authRevision;
+    private final boolean emailVerificationRequired;
     private String passwordHash;
 
     public LibraryUserPrincipal(
@@ -38,7 +39,8 @@ public class LibraryUserPrincipal implements UserDetails, CredentialsContainer, 
         UserRole role,
         UserStatus status,
         long authRevision,
-        String passwordHash
+        String passwordHash,
+        boolean emailVerificationRequired
     ) {
         this.id = id;
         this.email = email;
@@ -47,6 +49,7 @@ public class LibraryUserPrincipal implements UserDetails, CredentialsContainer, 
         this.status = status;
         this.authRevision = authRevision;
         this.passwordHash = passwordHash;
+        this.emailVerificationRequired = emailVerificationRequired;
     }
 
     public static LibraryUserPrincipal from(User user) {
@@ -57,7 +60,8 @@ public class LibraryUserPrincipal implements UserDetails, CredentialsContainer, 
             user.getRole(),
             user.getStatus(),
             user.getAuthRevision(),
-            user.getPasswordHash()
+            user.getPasswordHash(),
+            user.needsEmailVerification()
         );
     }
 
@@ -67,6 +71,7 @@ public class LibraryUserPrincipal implements UserDetails, CredentialsContainer, 
     public UserRole getRole() { return role; }
     public UserStatus getStatus() { return status; }
     public long getAuthRevision() { return authRevision; }
+    public boolean needsEmailVerification() { return emailVerificationRequired; }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertCircle, Bookmark, Clock, KeyRound, User } from 'lucide-react';
+import { AlertCircle, BarChart3, Bookmark, Clock, KeyRound, Notebook, User } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -23,6 +23,8 @@ const ACCOUNT_NAV = [
   { href: '/account/profile', label: 'Hồ sơ cá nhân', icon: User },
   { href: '/account/bookshelf', label: 'Tủ sách', icon: Bookmark },
   { href: '/account/history', label: 'Lịch sử đọc', icon: Clock },
+  { href: '/account/notes', label: 'Ghi chú', icon: Notebook },
+  { href: '/account/insights', label: 'Thống kê đọc', icon: BarChart3 },
   { href: '/account/password', label: 'Đổi mật khẩu', icon: KeyRound },
 ] as const;
 

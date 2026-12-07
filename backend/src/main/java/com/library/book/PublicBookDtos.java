@@ -21,9 +21,10 @@ public final class PublicBookDtos {
         boolean featured,
         List<BookCategoryRefDto> categories,
         long publishedChapterCount,
-        Instant latestChapterAt
+        Instant latestChapterAt,
+        Long viewCount
     ) {
-        public static PublicBookSummaryDto from(Book book, long publishedChapterCount) {
+        public static PublicBookSummaryDto from(Book book, long publishedChapterCount, Long viewCount) {
             return new PublicBookSummaryDto(
                 book.getId(),
                 book.getTitle(),
@@ -35,7 +36,8 @@ public final class PublicBookDtos {
                 book.isFeatured(),
                 BookCategoryRefDto.sortedFrom(book),
                 publishedChapterCount,
-                book.getLatestChapterAt()
+                book.getLatestChapterAt(),
+                viewCount
             );
         }
     }
@@ -104,6 +106,7 @@ public final class PublicBookDtos {
         String bookTitle,
         String bookSlug,
         String authorName,
+        String language,
         int chapterNumber,
         String chapterSlug,
         String title,

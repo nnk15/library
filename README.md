@@ -149,3 +149,9 @@ Với PostgreSQL từ xa như Neon, dùng [quy trình sao lưu và khôi phục 
 ## Triển khai Cloud (Vercel + Render Docker + Neon + Cloudinary)
 
 [Website Library](https://library-nnk15.vercel.app) chạy frontend trên Vercel. Xem [hướng dẫn vận hành production](docs/production-runbook.md) để cấu hình các dịch vụ, chọn commit phát hành, chạy migration, kiểm tra sau deploy và khôi phục khi cần.
+
+### Xác minh email, khôi phục mật khẩu và Google
+
+- Để bật email, cấu hình `AUTH_EMAIL_ENABLED=true`, `AUTH_EMAIL_FROM` và nhóm `SMTP_*` trong [.env.example](.env.example) trên backend. Dùng địa chỉ gửi đã được nhà cung cấp chấp nhận và mật khẩu SMTP của Brevo hoặc Resend. Kiểm tra link xác minh và đặt lại mật khẩu trên môi trường thử nghiệm trước khi bật cho độc giả. [Brevo](https://developers.brevo.com/docs/send-a-transactional-email) · [Resend](https://resend.com/docs/dashboard/domains/introduction)
+- Tạo Google OAuth Client loại Web, đăng ký URI callback `<APP_ORIGIN>/api/v1/auth/google/callback` và cấu hình `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET` trên backend. Khi một email đã có tài khoản Library, độc giả mở Hồ sơ để chủ động liên kết Google. [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect)
+- Các thay đổi schema nằm trong migration V5–V9. Chạy theo thứ tự trong runbook trước khi phát hành ứng dụng. Tài khoản cũ vẫn có cửa sổ chuyển tiếp để xác minh, còn đăng ký mới cần xác minh khi email đã bật.

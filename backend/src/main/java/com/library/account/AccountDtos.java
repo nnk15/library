@@ -38,6 +38,8 @@ public final class AccountDtos {
     public record BookmarkStatusDto(boolean bookmarked) {
     }
 
+    public record UpdateShelfRequest(@NotBlank String shelf) {}
+
     public record BookmarkItemDto(
         UUID bookId,
         String bookTitle,
@@ -47,6 +49,7 @@ public final class AccountDtos {
         String coverImageUrl,
         String readingStatus,
         boolean bookAvailable,
+        String shelf,
         Instant bookmarkedAt
     ) {
     }

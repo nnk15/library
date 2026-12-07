@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -44,19 +45,25 @@ public class AuthService {
     private final PasswordPolicyValidator passwordPolicyValidator;
     private final DatabaseRateLimiter rateLimiter;
     private final AuthenticationManager authenticationManager;
+    private final AccountEmailService accountEmails;
+    private final boolean requireEmailForRegistration;
 
     public AuthService(
         UserRepository userRepository,
         PasswordEncoder passwordEncoder,
         PasswordPolicyValidator passwordPolicyValidator,
         DatabaseRateLimiter rateLimiter,
-        AuthenticationManager authenticationManager
+        AuthenticationManager authenticationManager,
+        AccountEmailService accountEmails,
+        @Value("${app.auth.email.required-for-registration:false}") boolean requireEmailForRegistration
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.passwordPolicyValidator = passwordPolicyValidator;
         this.rateLimiter = rateLimiter;
         this.authenticationManager = authenticationManager;
+        this.accountEmails = accountEmails;
+        this.requireEmailForRegistration = requireEmailForRegistration;
     }
 
     /**
@@ -66,6 +73,10 @@ public class AuthService {
      * 3. User persistence executes in repository transaction with UNIQUE constraint protection.
      */
     public UserDto register(RegisterRequest request, String clientIp) {
+        if (requireEmailForRegistration && !accountEmails.isEnabled()) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "EMAIL_UNAVAILABLE",
+                "Đăng ký bằng email đang tạm ngừng. Vui lòng thử lại sau.");
+        }
         rateLimiter.consumeOrThrow("register_ip", clientIp, REGISTER_IP_MAX_ATTEMPTS, REGISTER_WINDOW);
 
         String trimmedName = request.displayName() == null ? "" : request.displayName().trim();
@@ -88,7 +99,8 @@ public class AuthService {
             );
         }
 
-        if (userRepository.existsByEmail(normalizedEmail)) {
+        boolean verifyEmail = accountEmails.isEnabled();
+        if (!verifyEmail && userRepository.existsByEmail(normalizedEmail)) {
             throw new ApiException(
                 HttpStatus.CONFLICT,
                 "REGISTRATION_CONFLICT",
@@ -97,11 +109,15 @@ public class AuthService {
         }
 
         String hash = passwordEncoder.encode(request.password());
+        if (verifyEmail && userRepository.existsByEmail(normalizedEmail)) return null;
         User user = new User(null, normalizedEmail, hash, trimmedName, UserRole.READER);
+        if (verifyEmail) user.requireEmailVerification();
         try {
             User saved = userRepository.saveAndFlush(user);
+            if (verifyEmail) accountEmails.sendRegistrationVerification(saved.getEmail());
             return UserDto.from(saved);
         } catch (DataIntegrityViolationException ex) {
+            if (verifyEmail && userRepository.existsByEmail(normalizedEmail)) return null;
             throw new ApiException(
                 HttpStatus.CONFLICT,
                 "REGISTRATION_CONFLICT",
@@ -157,6 +173,10 @@ public class AuthService {
 
         rateLimiter.reset("login_acct", normalizedEmail);
         rateLimiter.decrement("login_ip", clientIp);
+        if (principal.needsEmailVerification()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "EMAIL_VERIFICATION_REQUIRED",
+                "Vui lòng mở email xác minh trước khi đăng nhập.");
+        }
         return authentication;
     }
 

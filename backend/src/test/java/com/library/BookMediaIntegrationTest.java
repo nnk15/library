@@ -510,6 +510,47 @@ class BookMediaIntegrationTest {
         ));
     }
 
+    @Test
+    void previewsAndPublishesImportedChaptersAsOneBook() throws Exception {
+        AuthSession admin = createAndLogin("import-" + UUID.randomUUID() + "@example.com", UserRole.ADMIN);
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        Category category = categoryRepository.save(new Category(null, "Nhập sách " + suffix, "nhap-sach-" + suffix, null));
+        String content = "Chương 1\nMở đầu.\n\nChương 2\nKết thúc.";
+        HttpResponse<String> preview = postImport("/preview", content, null, admin);
+        assertThat(preview.statusCode()).isEqualTo(200);
+        assertThat(json(preview).path("data").size()).isEqualTo(2);
+
+        Map<String, Object> metadata = Map.of(
+            "title", "Sách nhập " + suffix, "language", "vi", "description", "Mô tả",
+            "categoryIds", List.of(category.getId())
+        );
+        HttpResponse<String> published = postImport("?publish=true", content, metadata, admin);
+        assertThat(published.statusCode()).isEqualTo(201);
+        JsonNode book = json(published).path("data");
+        assertThat(book.path("publishStatus").asString()).isEqualTo("published");
+        assertThat(chapterRepository.countByBookIdAndPublishStatus(
+            UUID.fromString(book.path("id").asString()), PublishStatus.PUBLISHED)).isEqualTo(2);
+    }
+
+    private HttpResponse<String> postImport(String suffix, String content, Map<String, Object> metadata, AuthSession admin)
+        throws Exception {
+        String boundary = "LibraryImport" + UUID.randomUUID();
+        String body = "--" + boundary + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"book.txt\""
+            + "\r\nContent-Type: text/plain\r\n\r\n" + content + "\r\n";
+        if (metadata != null) {
+            body += "--" + boundary + "\r\nContent-Disposition: form-data; name=\"book\""
+                + "\r\nContent-Type: application/json\r\n\r\n" + objectMapper.writeValueAsString(metadata) + "\r\n";
+        }
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/admin/books/import" + suffix))
+            .header("Origin", "http://localhost:3000")
+            .header("Cookie", admin.cookieHeader())
+            .header("X-CSRF-TOKEN", admin.csrfToken())
+            .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+            .POST(HttpRequest.BodyPublishers.ofString(body + "--" + boundary + "--\r\n", StandardCharsets.UTF_8))
+            .build();
+        return http.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
     private AuthSession createAndLogin(String email, UserRole role) throws Exception {
         createUser(email, role);
         Map<String, String> cookies = new HashMap<>();

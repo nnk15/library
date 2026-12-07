@@ -177,6 +177,15 @@ export async function forwardApiRequest(
       resHeaders.set('cache-control', 'no-store');
     }
 
+    if (request.method === 'GET' && encodedPath === 'auth/google/callback' && upstream.status === 303) {
+      const location = upstream.headers.get('location');
+      if (!location || !location.startsWith('/') || location.startsWith('//') || /[\\\u0000-\u001f\u007f]/.test(location)) {
+        return buildErrorJson(502, 'INVALID_REDIRECT', 'Đường dẫn sau khi đăng nhập Google không hợp lệ.');
+      }
+      resHeaders.set('location', location);
+      resHeaders.set('referrer-policy', 'no-referrer');
+    }
+
     const setCookies =
       typeof upstream.headers.getSetCookie === 'function' ? upstream.headers.getSetCookie() : [];
     for (const cookie of setCookies) {

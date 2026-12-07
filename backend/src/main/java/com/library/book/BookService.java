@@ -32,6 +32,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -223,6 +224,10 @@ public class BookService {
      * New books always start as DRAFT (BR-07).
      */
     public AdminBookDetailDto createBook(CreateBookRequest request) {
+        return createBook(request, null);
+    }
+
+    AdminBookDetailDto createBook(CreateBookRequest request, Consumer<UUID> afterCreate) {
         Map<String, List<String>> errors = new LinkedHashMap<>();
 
         String title = normalizeNfcTrim(request.title());
@@ -269,7 +274,7 @@ public class BookService {
         if (!autoSlug) {
             return createSingleAttempt(
                 title, baseOrExplicitSlug, authorName, language, description,
-                requestedCategoryIds, readingStatus, featured, sourceNote, licenseInfo, coverImageUrl, false
+                requestedCategoryIds, readingStatus, featured, sourceNote, licenseInfo, coverImageUrl, false, afterCreate
             );
         }
 
@@ -277,7 +282,7 @@ public class BookService {
             try {
                 return createSingleAttempt(
                     title, baseOrExplicitSlug, authorName, language, description,
-                    requestedCategoryIds, readingStatus, featured, sourceNote, licenseInfo, coverImageUrl, true
+                    requestedCategoryIds, readingStatus, featured, sourceNote, licenseInfo, coverImageUrl, true, afterCreate
                 );
             } catch (AutoSlugCollisionException ignored) {
                 // Another concurrent request claimed this slug suffix; retry in a fresh transaction
@@ -590,7 +595,8 @@ public class BookService {
         String sourceNote,
         String licenseInfo,
         String coverImageUrl,
-        boolean autoSlug
+        boolean autoSlug,
+        Consumer<UUID> afterCreate
     ) {
         try {
             AdminBookDetailDto created = requiresNewTx.execute(status -> {
@@ -620,6 +626,10 @@ public class BookService {
                 }
 
                 Book saved = bookRepository.saveAndFlush(book);
+                if (afterCreate != null) {
+                    afterCreate.accept(saved.getId());
+                    return toDetailDto(saved);
+                }
                 return AdminBookDetailDto.from(saved, 0L, 0L);
             });
             if (created == null) {

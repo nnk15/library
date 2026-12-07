@@ -1,0 +1,40 @@
+.form {
+  position: relative;
+}
+
+.suggestions {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  inset-inline: 0;
+  z-index: 2;
+  min-width: min(15rem, calc(100vw - 2rem));
+  max-height: min(22rem, 60vh);
+  overflow: auto;
+  list-style: none;
+  margin: 0;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.suggestions a {
+  display: grid;
+  min-height: var(--touch-target);
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.suggestions a:hover,
+.suggestions a:focus-visible {
+  background: var(--color-surface-alt);
+}
+
+.suggestions span {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}

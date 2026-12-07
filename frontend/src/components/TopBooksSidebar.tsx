@@ -2,7 +2,7 @@
 
 import { ArrowRight, BookOpen } from 'lucide-react';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { PublicBookSummaryDto } from '@/lib/public-types';
 import { BookCover } from './BookCover';
 import styles from './TopBooksSidebar.module.css';
@@ -10,83 +10,18 @@ import styles from './TopBooksSidebar.module.css';
 export type TopPeriod = 'day' | 'week' | 'all';
 
 interface TopBooksSidebarProps {
-  featuredBooks: PublicBookSummaryDto[];
-  latestBooks: PublicBookSummaryDto[];
+  rankings: Record<TopPeriod, PublicBookSummaryDto[]>;
 }
 
 const PERIOD_TABS: Array<{ id: TopPeriod; label: string }> = [
   { id: 'day', label: 'Ngày' },
   { id: 'week', label: 'Tuần' },
-  { id: 'all', label: 'All' },
+  { id: 'all', label: 'Tất cả' },
 ];
 
-const MAX_ITEMS = 6;
-
-function parseTimestamp(iso: string | null): number {
-  if (!iso) return 0;
-  const ts = Date.parse(iso);
-  return Number.isFinite(ts) ? ts : 0;
-}
-
-function deduplicateBooks(lists: PublicBookSummaryDto[][]): PublicBookSummaryDto[] {
-  const seen = new Set<string>();
-  const result: PublicBookSummaryDto[] = [];
-  for (const list of lists) {
-    for (const book of list) {
-      if (!seen.has(book.id)) {
-        seen.add(book.id);
-        result.push(book);
-      }
-    }
-  }
-  return result;
-}
-
-export function TopBooksSidebar({ featuredBooks, latestBooks }: TopBooksSidebarProps) {
+export function TopBooksSidebar({ rankings }: TopBooksSidebarProps) {
   const [period, setPeriod] = useState<TopPeriod>('day');
-
-  const rankings = useMemo(() => {
-    const pool = deduplicateBooks([featuredBooks, latestBooks]);
-
-    // Ngày: ưu tiên tác phẩm vừa cập nhật gần nhất
-    const dayList = [...pool]
-      .sort((a, b) => {
-        const diffTime = parseTimestamp(b.latestChapterAt) - parseTimestamp(a.latestChapterAt);
-        if (diffTime !== 0) return diffTime;
-        if (a.featured !== b.featured) return a.featured ? -1 : 1;
-        return b.publishedChapterCount - a.publishedChapterCount;
-      })
-      .slice(0, MAX_ITEMS);
-
-    // Tuần: ưu tiên tác phẩm nổi bật kết hợp cập nhật gần đây & số chương
-    const weekList = [...pool]
-      .sort((a, b) => {
-        if (a.featured !== b.featured) return a.featured ? -1 : 1;
-        const diffTime = parseTimestamp(b.latestChapterAt) - parseTimestamp(a.latestChapterAt);
-        if (diffTime !== 0) return diffTime;
-        return b.publishedChapterCount - a.publishedChapterCount;
-      })
-      .slice(0, MAX_ITEMS);
-
-    // All: ưu tiên tác phẩm đồ sộ nhiều chương nhất kết hợp nổi bật
-    const allList = [...pool]
-      .sort((a, b) => {
-        if (b.publishedChapterCount !== a.publishedChapterCount) {
-          return b.publishedChapterCount - a.publishedChapterCount;
-        }
-        if (a.featured !== b.featured) return a.featured ? -1 : 1;
-        return a.title.localeCompare(b.title, 'vi');
-      })
-      .slice(0, MAX_ITEMS);
-
-    return {
-      day: dayList,
-      week: weekList,
-      all: allList,
-    };
-  }, [featuredBooks, latestBooks]);
-
-  const activeItems = rankings[period];
+  const activeItems = rankings[period].filter((book) => (book.viewCount ?? 0) > 0);
 
   return (
     <section className={styles.widget} aria-labelledby="top-books-heading">
@@ -96,7 +31,7 @@ export function TopBooksSidebar({ featuredBooks, latestBooks }: TopBooksSidebarP
           <h2 id="top-books-heading" className={styles.title}>
             Top sách
           </h2>
-          <p className={styles.subtitle}>Top theo lượt đọc</p>
+          <p className={styles.subtitle}>Top theo lượt xem</p>
         </div>
       </div>
 
@@ -162,7 +97,7 @@ export function TopBooksSidebar({ featuredBooks, latestBooks }: TopBooksSidebarP
                       <span className={styles.bookTitle}>{book.title}</span>
                       <span className={styles.bookAuthor}>{book.authorName}</span>
                       <span className={styles.bookMeta}>
-                        {book.publishedChapterCount} chương · {book.language.toUpperCase()}
+                        {(book.viewCount ?? 0).toLocaleString('vi-VN')} lượt xem
                       </span>
                     </div>
                   </Link>

@@ -8,11 +8,14 @@ import com.library.chapter.Chapter;
 import com.library.chapter.ChapterRepository;
 import com.library.common.enums.BookLanguage;
 import com.library.common.enums.PublishStatus;
+import java.net.CookieManager;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -50,11 +54,14 @@ class PublicLibraryIntegrationTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     private HttpClient http;
 
     @BeforeEach
     void setUp() {
-        http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build();
+        http = HttpClient.newBuilder().cookieHandler(new CookieManager()).followRedirects(HttpClient.Redirect.NEVER).build();
     }
 
     @Test
@@ -161,6 +168,69 @@ class PublicLibraryIntegrationTest {
         assertThat(get("/api/v1/books/" + pubBook.getSlug() + "/chapters/chuong-2-draft").statusCode()).isEqualTo(404);
         assertThat(get("/api/v1/books/" + pubBook.getSlug() + "/chapters/chuong-3-hidden").statusCode()).isEqualTo(404);
         assertThat(get("/api/v1/books/" + hiddenBook.getSlug() + "/chapters/chuong-1-an").statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void ranksBooksByViewsForEachPeriodAndFeatured() throws Exception {
+        String suffix = UUID.randomUUID().toString().substring(0, 6);
+        Category category = categoryRepository.save(
+            new Category(null, "Xếp hạng " + suffix, "xep-hang-" + suffix, null)
+        );
+        Book todayBook = rankingBook(category, "hom-nay", PublishStatus.PUBLISHED, true);
+        Book recentBook = rankingBook(category, "tuan-nay", PublishStatus.PUBLISHED, false);
+        Book olderBook = rankingBook(category, "truoc-day", PublishStatus.PUBLISHED, false);
+        Book hiddenBook = rankingBook(category, "an", PublishStatus.HIDDEN, true);
+
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+        jdbcTemplate.update("INSERT INTO book_daily_views (book_id, view_date, view_count) VALUES (?, ?, ?)",
+            recentBook.getId(), today.minusDays(6), 10L);
+        jdbcTemplate.update("INSERT INTO book_daily_views (book_id, view_date, view_count) VALUES (?, ?, ?)",
+            olderBook.getId(), today.minusDays(7), 25L);
+        jdbcTemplate.update("INSERT INTO book_daily_views (book_id, view_date, view_count) VALUES (?, ?, ?)",
+            hiddenBook.getId(), today, 100L);
+
+        assertThat(get("/api/v1/books/" + todayBook.getSlug()).statusCode()).isEqualTo(200);
+        assertThat(recordBookView(todayBook.getSlug()).statusCode()).isEqualTo(204);
+        assertThat(recordBookView(todayBook.getSlug()).statusCode()).isEqualTo(204);
+        assertThat(recordBookView(hiddenBook.getSlug()).statusCode()).isEqualTo(404);
+
+        String booksPath = "/api/v1/books?category=" + category.getSlug();
+        JsonNode day = json(get(booksPath + "&sort=views&period=day")).path("data");
+        assertThat(day.size()).isEqualTo(3);
+        assertThat(day.get(0).path("slug").asString()).isEqualTo(todayBook.getSlug());
+        assertThat(day.get(0).path("viewCount").asLong()).isEqualTo(2L);
+        assertThat(day.get(1).path("viewCount").asLong()).isZero();
+        assertThat(day.get(2).path("viewCount").asLong()).isZero();
+
+        JsonNode week = json(get(booksPath + "&sort=views&period=week")).path("data");
+        assertThat(week.get(0).path("slug").asString()).isEqualTo(recentBook.getSlug());
+        assertThat(week.get(0).path("viewCount").asLong()).isEqualTo(10L);
+        assertThat(week.get(1).path("slug").asString()).isEqualTo(todayBook.getSlug());
+        assertThat(week.get(2).path("viewCount").asLong()).isZero();
+
+        JsonNode all = json(get(booksPath + "&sort=views&period=all")).path("data");
+        assertThat(all.get(0).path("slug").asString()).isEqualTo(olderBook.getSlug());
+        assertThat(all.get(0).path("viewCount").asLong()).isEqualTo(25L);
+        assertThat(json(get(booksPath + "&sort=featured")).path("data")).isEqualTo(all);
+        assertThat(get(booksPath + "&sort=views&period=month").statusCode()).isEqualTo(422);
+    }
+
+    private Book rankingBook(Category category, String suffix, PublishStatus status, boolean featured) {
+        Book book = new Book(null, suffix, category.getSlug() + "-" + suffix, "Tác giả", BookLanguage.VI, "Mô tả");
+        book.setCategories(Set.of(category));
+        book.setPublishStatus(status);
+        book.setFeatured(featured);
+        return bookRepository.saveAndFlush(book);
+    }
+
+    private HttpResponse<String> recordBookView(String slug) throws Exception {
+        JsonNode csrf = json(get("/api/v1/auth/csrf")).path("data");
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create("http://localhost:" + port + "/api/v1/books/" + slug + "/views"))
+            .header(csrf.path("headerName").asString(), csrf.path("token").asString())
+            .POST(HttpRequest.BodyPublishers.noBody())
+            .build();
+        return http.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
     private HttpResponse<String> get(String path) throws Exception {

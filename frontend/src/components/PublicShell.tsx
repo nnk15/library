@@ -1,5 +1,5 @@
-import { Search } from 'lucide-react';
 import Link from 'next/link';
+import { CatalogSearch } from './CatalogSearch';
 import { HeaderAuthBar } from './HeaderAuthBar';
 import { HeaderCenterNav } from './HeaderCenterNav';
 import { MobilePersonalBar, PublicSidebar } from './PublicSidebar';
@@ -11,33 +11,6 @@ interface PublicShellProps {
   children: React.ReactNode;
   showSidebar?: boolean;
   rightSidebar?: React.ReactNode;
-}
-
-function HeaderSearch({ mobile = false }: { mobile?: boolean }) {
-  const inputId = mobile ? 'mobile-book-search' : 'header-book-search';
-
-  return (
-    <form
-      action="/books"
-      method="GET"
-      role="search"
-      className={`${styles.searchForm} ${mobile ? styles.mobileSearch : styles.desktopSearch}`}
-    >
-      <label htmlFor={inputId} className="sr-only">
-        Tìm kiếm sách hoặc tác giả
-      </label>
-      <input
-        id={inputId}
-        name="q"
-        type="search"
-        placeholder={mobile ? 'Tìm tên sách, tác giả…' : 'Tìm kiếm…'}
-        className={styles.searchInput}
-      />
-      <button type="submit" aria-label="Tìm kiếm" className={styles.searchSubmit}>
-        <Search size={14} aria-hidden="true" />
-      </button>
-    </form>
-  );
 }
 
 export function PublicShell({
@@ -57,7 +30,7 @@ export function PublicShell({
               <span className={styles.brandMark} aria-hidden="true" />
               <span>LIBRARY</span>
             </Link>
-            <HeaderSearch />
+            <CatalogSearch />
           </div>
 
           {/* Giữa: Trang chủ + Nổi bật + Tác giả + Thể loại */}
@@ -72,7 +45,7 @@ export function PublicShell({
           </div>
 
           {/* Responsive search & nav for mobile / small tablet */}
-          <HeaderSearch mobile />
+          <CatalogSearch mobile />
           <HeaderCenterNav mobile />
         </div>
       </header>

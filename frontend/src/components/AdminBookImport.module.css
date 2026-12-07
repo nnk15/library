@@ -1,0 +1,43 @@
+.form,
+.form > label:has(input:not([type='checkbox'])),
+.form > label:has(textarea),
+.form > label:has(select) {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.form {
+  gap: var(--space-4);
+  max-width: 48rem;
+}
+
+.form > button {
+  justify-self: start;
+}
+
+.form :is(input:not([type='checkbox']), select, textarea) {
+  box-sizing: border-box;
+  min-height: var(--touch-target);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background: var(--color-surface);
+  font: inherit;
+}
+
+.preview {
+  max-height: 20rem;
+  overflow: auto;
+}
+
+.preview p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

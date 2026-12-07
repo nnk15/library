@@ -6,6 +6,7 @@ import { BookCard } from '@/components/BookCard';
 import cardStyles from '@/components/BookCard.module.css';
 import { BookCover } from '@/components/BookCover';
 import { PublicShell } from '@/components/PublicShell';
+import { RelatedBooks } from '@/components/RelatedBooks';
 import { TopBooksSidebar } from '@/components/TopBooksSidebar';
 import { buildAuthorDirectory, slugifyAuthorName } from '@/lib/authors';
 import { READING_STATUS_LABELS } from '@/lib/book-schemas';
@@ -17,10 +18,12 @@ import styles from './HomePage.module.css';
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [featuredRes, latestRes, categoriesRes] = await Promise.all([
+  const [featuredRes, latestRes, categoriesRes, todayRes, weekRes] = await Promise.all([
     fetchBackendServer<PublicBookSummaryDto[]>('/api/v1/books?sort=featured&page=1&pageSize=12'),
     fetchBackendServer<PublicBookSummaryDto[]>('/api/v1/books?sort=latest&page=1&pageSize=12'),
     fetchBackendServer<PublicCategoryDto[]>('/api/v1/categories'),
+    fetchBackendServer<PublicBookSummaryDto[]>('/api/v1/books?sort=views&period=day&pageSize=6'),
+    fetchBackendServer<PublicBookSummaryDto[]>('/api/v1/books?sort=views&period=week&pageSize=6'),
   ]);
 
   const allFeaturedBooks = featuredRes.ok ? featuredRes.data : [];
@@ -50,8 +53,11 @@ export default async function HomePage() {
     <PublicShell
       rightSidebar={
         <TopBooksSidebar
-          featuredBooks={allFeaturedBooks}
-          latestBooks={allLatestBooks}
+          rankings={{
+            day: todayRes.ok ? todayRes.data : [],
+            week: weekRes.ok ? weekRes.data : [],
+            all: allFeaturedBooks.slice(0, 6),
+          }}
         />
       }
     >
@@ -227,6 +233,8 @@ export default async function HomePage() {
         </section>
 
         {/* Spotlight Authors */}
+        {spotlightBook && <RelatedBooks slug={spotlightBook.slug} title="Có thể bạn cũng thích" />}
+
         {spotlightAuthors.length > 0 && (
           <section className={styles.section} aria-labelledby="section-authors">
             <div className={styles.sectionHeader}>

@@ -14,6 +14,8 @@ import com.library.common.api.ApiResponse;
 import com.library.common.enums.PublishStatus;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -41,6 +43,7 @@ public class PublicBookService {
     private static final int MAX_PAGE = 10_000;
     private static final int MAX_BOOKS_PAGE_SIZE = 24;
     private static final int MAX_CHAPTERS_PAGE_SIZE = 100;
+    private static final ZoneId VIEW_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
     private final BookRepository bookRepository;
     private final CategoryRepository categoryRepository;
@@ -63,6 +66,7 @@ public class PublicBookService {
         String q,
         String categorySlug,
         String sortRaw,
+        String period,
         int page,
         int pageSize
     ) {
@@ -71,8 +75,11 @@ public class PublicBookService {
             errors.put("q", List.of("Từ khóa tìm kiếm không được vượt quá " + MAX_Q_LENGTH + " ký tự."));
         }
         String sort = (sortRaw == null || sortRaw.isBlank()) ? "latest" : sortRaw.trim().toLowerCase(Locale.ROOT);
-        if (!sort.equals("latest") && !sort.equals("featured")) {
-            errors.put("sort", List.of("Kiểu sắp xếp không hợp lệ (latest hoặc featured)."));
+        if (!List.of("latest", "featured", "views", "rating", "chapters").contains(sort)) {
+            errors.put("sort", List.of("Kiểu sắp xếp không hợp lệ."));
+        }
+        if (!List.of("day", "week", "all").contains(period)) {
+            errors.put("period", List.of("Khoảng thời gian không hợp lệ (day, week hoặc all)."));
         }
         if (page < 1 || page > MAX_PAGE) {
             errors.put("page", List.of("Số trang phải nằm trong khoảng 1 đến " + MAX_PAGE + "."));
@@ -110,9 +117,6 @@ public class PublicBookService {
                 )""");
             params.addValue("categorySlug", normalizedCategory);
         }
-        if (sort.equals("featured")) {
-            where.append(" AND b.is_featured = TRUE");
-        }
 
         Long totalBoxed = jdbcTemplate.queryForObject(
             "SELECT COUNT(*) FROM books b" + where,
@@ -133,15 +137,76 @@ public class PublicBookService {
         params.addValue("limit", pageSize);
         params.addValue("offset", offset);
 
-        List<UUID> bookIds = jdbcTemplate.query(
-            "SELECT b.id FROM books b" + where
-                + " ORDER BY b.latest_chapter_at DESC NULLS LAST, b.id ASC LIMIT :limit OFFSET :offset",
-            params,
-            (rs, rowNum) -> rs.getObject(1, UUID.class)
-        );
-        if (bookIds.isEmpty()) {
-            return ApiResponse.of(List.of(), pagination);
+        String source = " FROM books b";
+        String selectedViews = "CAST(NULL AS bigint) AS view_count";
+        String order = "b.latest_chapter_at DESC NULLS LAST, b.id ASC";
+        if (sort.equals("featured") || sort.equals("views")) {
+            String viewDates = "";
+            if (sort.equals("views") && !period.equals("all")) {
+                LocalDate today = LocalDate.now(VIEW_ZONE);
+                LocalDate firstDate = period.equals("day") ? today : today.minusDays(6);
+                viewDates = " WHERE view_date BETWEEN :firstDate AND :today ";
+                params.addValue("firstDate", firstDate).addValue("today", today);
+            }
+            source += " LEFT JOIN (SELECT book_id, CAST(SUM(view_count) AS bigint) AS view_count"
+                + " FROM book_daily_views" + viewDates
+                + " GROUP BY book_id) views ON views.book_id = b.id";
+            selectedViews = "COALESCE(views.view_count, 0) AS view_count";
+            order = "view_count DESC, " + order;
+        } else if (sort.equals("rating")) {
+            source += """
+                 LEFT JOIN (
+                    SELECT book_id, AVG(score) AS average, COUNT(*) AS rating_count
+                    FROM feedback_ratings WHERE chapter_id IS NULL GROUP BY book_id
+                 ) ratings ON ratings.book_id = b.id
+                """;
+            order = "ratings.average DESC NULLS LAST, ratings.rating_count DESC NULLS LAST, " + order;
+        } else if (sort.equals("chapters")) {
+            source += """
+                 LEFT JOIN (
+                    SELECT book_id, COUNT(*) AS chapter_count
+                    FROM chapters WHERE publish_status = 'published' GROUP BY book_id
+                 ) counts ON counts.book_id = b.id
+                """;
+            order = "COALESCE(counts.chapter_count, 0) DESC, " + order;
         }
+
+        List<CatalogRow> pageRows = jdbcTemplate.query(
+            "SELECT b.id, " + selectedViews + source + where
+                + " ORDER BY " + order + " LIMIT :limit OFFSET :offset",
+            params,
+            (rs, rowNum) -> new CatalogRow(rs.getObject("id", UUID.class), rs.getObject("view_count", Long.class))
+        );
+        return ApiResponse.of(catalogSummaries(pageRows), pagination);
+    }
+
+    public List<PublicBookSummaryDto> recommendations(String slug) {
+        Book source = findPublishedBookOrThrow(slug);
+        MapSqlParameterSource params = new MapSqlParameterSource("bookId", source.getId())
+            .addValue("author", source.getAuthorName());
+        List<CatalogRow> matches = jdbcTemplate.query("""
+            SELECT b.id
+            FROM books b
+            LEFT JOIN (
+                SELECT other.book_id, COUNT(*) AS shared_categories
+                FROM book_categories original
+                JOIN book_categories other ON other.category_id = original.category_id
+                WHERE original.book_id = :bookId
+                GROUP BY other.book_id
+            ) matches ON matches.book_id = b.id
+            WHERE b.publish_status = 'published' AND b.id <> :bookId
+              AND (matches.shared_categories IS NOT NULL OR (LOWER(b.author_name) = LOWER(:author)
+                   AND LOWER(b.author_name) <> 'khuyết danh'))
+            ORDER BY (LOWER(b.author_name) = LOWER(:author) AND LOWER(b.author_name) <> 'khuyết danh') DESC,
+                matches.shared_categories DESC NULLS LAST, b.latest_chapter_at DESC NULLS LAST, b.id
+            LIMIT 6
+            """, params, (rs, row) -> new CatalogRow(rs.getObject("id", UUID.class), null));
+        return catalogSummaries(matches);
+    }
+
+    private List<PublicBookSummaryDto> catalogSummaries(List<CatalogRow> pageRows) {
+        if (pageRows.isEmpty()) return List.of();
+        List<UUID> bookIds = pageRows.stream().map(CatalogRow::id).toList();
 
         Map<UUID, Book> booksById = new HashMap<>();
         for (Book b : bookRepository.findAllWithCategoriesByIdIn(bookIds)) {
@@ -154,14 +219,36 @@ public class PublicBookService {
         }
 
         List<PublicBookSummaryDto> items = new ArrayList<>(bookIds.size());
-        for (UUID id : bookIds) {
-            Book b = booksById.get(id);
-            if (b != null) {
-                items.add(PublicBookSummaryDto.from(b, pubCounts.getOrDefault(id, 0L)));
+        for (CatalogRow row : pageRows) {
+            Book book = booksById.get(row.id());
+            if (book != null) {
+                items.add(PublicBookSummaryDto.from(book, pubCounts.getOrDefault(row.id(), 0L), row.viewCount()));
             }
         }
-        return ApiResponse.of(items, pagination);
+        return List.copyOf(items);
     }
+
+    @Transactional
+    public void recordBookView(String bookSlug) {
+        int changed = jdbcTemplate.update(
+            """
+            INSERT INTO book_daily_views (book_id, view_date, view_count)
+            SELECT id, :viewDate, 1
+            FROM books
+            WHERE slug = :slug AND publish_status = 'published'
+            ON CONFLICT (book_id, view_date)
+            DO UPDATE SET view_count = book_daily_views.view_count + 1
+            """,
+            new MapSqlParameterSource()
+                .addValue("slug", bookSlug.trim().toLowerCase(Locale.ROOT))
+                .addValue("viewDate", LocalDate.now(VIEW_ZONE))
+        );
+        if (changed == 0) {
+            throw bookNotFound();
+        }
+    }
+
+    private record CatalogRow(UUID id, Long viewCount) {}
 
     public PublicBookDetailDto getPublicBookBySlug(String bookSlug) {
         Book book = findPublishedBookOrThrow(bookSlug);
@@ -284,6 +371,7 @@ public class PublicBookService {
             book.getTitle(),
             book.getSlug(),
             book.getAuthorName(),
+            book.getLanguage().getDbValue(),
             chapter.getChapterNumber(),
             chapter.getChapterSlug(),
             chapter.getTitle(),

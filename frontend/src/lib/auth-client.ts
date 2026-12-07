@@ -8,6 +8,13 @@ export interface UserDto {
   role: UserRole;
   status: 'active' | 'locked';
   createdAt: string;
+  emailVerified: boolean;
+  googleLinked: boolean;
+}
+
+export interface AuthOptions {
+  emailEnabled: boolean;
+  googleEnabled: boolean;
 }
 
 export interface CsrfTokenDto {
@@ -114,11 +121,38 @@ export async function registerUser(payload: {
   displayName: string;
   email: string;
   password: string;
-}): Promise<UserDto> {
-  return apiMutate<UserDto>('/api/v1/auth/register', {
+}): Promise<UserDto | { emailVerificationRequired: true }> {
+  return apiMutate<UserDto | { emailVerificationRequired: true }>('/api/v1/auth/register', {
     method: 'POST',
     body: payload,
   });
+}
+
+export async function getAuthOptions(): Promise<AuthOptions> {
+  const result = await apiFetch<AuthOptions>('/api/v1/auth/options');
+  return result.data;
+}
+
+export async function sendAccountEmail(action: 'resend-verification' | 'forgot-password', email: string): Promise<void> {
+  await apiMutate(`/api/v1/auth/${action}`, { body: { email } });
+}
+
+export async function verifyEmail(token: string): Promise<void> {
+  await apiMutate('/api/v1/auth/verify-email', { body: { token } });
+}
+
+export async function resetPassword(token: string, password: string): Promise<void> {
+  await apiMutate('/api/v1/auth/reset-password', { body: { token, password } });
+  clearCsrfCache();
+}
+
+export async function startGoogle(mode: 'login' | 'link', next?: string): Promise<void> {
+  const data = await apiMutate<{ authorizationUrl: string }>('/api/v1/auth/google/start', { body: { mode, next } });
+  const authorization = new URL(data.authorizationUrl);
+  if (authorization.origin !== 'https://accounts.google.com' || authorization.pathname !== '/o/oauth2/v2/auth') {
+    throw new Error('Đường dẫn xác thực Google không hợp lệ.');
+  }
+  window.location.assign(authorization.href);
 }
 
 export async function loginUser(

@@ -3,6 +3,7 @@ package com.library.auth;
 import com.library.user.User;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.UUID;
@@ -47,13 +48,52 @@ public final class AuthDtos {
     ) {
     }
 
+    public record EmailRequest(
+        @NotBlank(message = "Email không được để trống.")
+        @Email(message = "Email không đúng định dạng.")
+        @Size(max = 254, message = "Email tối đa 254 ký tự.")
+        String email
+    ) {}
+
+    public record EmailTokenRequest(
+        @NotBlank(message = "Thiếu mã xác minh.")
+        @Pattern(regexp = "[A-Za-z0-9_-]{43}", message = "Mã xác minh không hợp lệ.")
+        String token,
+        @Size(max = 128, message = "Mật khẩu tối đa 128 ký tự.")
+        String password
+    ) {}
+
+    public record ResetPasswordRequest(
+        @NotBlank(message = "Thiếu mã đặt lại mật khẩu.")
+        @Pattern(regexp = "[A-Za-z0-9_-]{43}", message = "Mã đặt lại mật khẩu không hợp lệ.")
+        String token,
+        @NotBlank(message = "Mật khẩu không được để trống.")
+        @Size(min = 8, max = 128, message = "Mật khẩu phải từ 8 đến 128 ký tự.")
+        String password
+    ) {}
+
+    public record GoogleStartRequest(
+        @NotBlank @Pattern(regexp = "login|link") String mode,
+        @Size(max = 2048) String next
+    ) {}
+
+    public record GoogleStartDto(String authorizationUrl) {}
+
+    public record AuthOptions(boolean emailEnabled, boolean googleEnabled) {}
+
+    public record RegistrationAccepted(boolean emailVerificationRequired) {}
+
+    public record EmailRequestAccepted(boolean accepted) {}
+
     public record UserDto(
         UUID id,
         String email,
         String displayName,
         String role,
         String status,
-        Instant createdAt
+        Instant createdAt,
+        boolean emailVerified,
+        boolean googleLinked
     ) {
         public static UserDto from(User user) {
             return new UserDto(
@@ -62,7 +102,9 @@ public final class AuthDtos {
                 user.getDisplayName(),
                 user.getRole().getDbValue(),
                 user.getStatus().getDbValue(),
-                user.getCreatedAt()
+                user.getCreatedAt(),
+                user.isEmailVerified(),
+                user.getGoogleSubject() != null
             );
         }
     }

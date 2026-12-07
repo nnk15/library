@@ -7,6 +7,7 @@ import { BookCard } from '@/components/BookCard';
 import cardStyles from '@/components/BookCard.module.css';
 import { PublicShell } from '@/components/PublicShell';
 import type { PublicCategoryDto } from '@/lib/category-client';
+import { CATALOG_SORTS, catalogSort } from '@/lib/catalog-search';
 import type { PublicBookSummaryDto } from '@/lib/public-types';
 import { fetchBackendServer } from '@/lib/server-api';
 
@@ -76,8 +77,7 @@ export default async function BooksCatalogPage({
   const sp = await searchParams;
   const q = pickFirst(sp.q);
   const category = pickFirst(sp.category).toLowerCase();
-  const sortRaw = pickFirst(sp.sort).toLowerCase();
-  const sort = sortRaw === 'featured' ? 'featured' : 'latest';
+  const sort = catalogSort(pickFirst(sp.sort).toLowerCase());
   const pageRaw = pickFirst(sp.page);
   const page = pageRaw ? Number(pageRaw) : 1;
 
@@ -108,7 +108,7 @@ export default async function BooksCatalogPage({
   const books = booksRes.ok ? booksRes.data : [];
   const pagination = booksRes.ok ? booksRes.pagination : undefined;
   const activeCategory = categories.find((c) => c.slug === category);
-  const hasFilters = Boolean(q || category || sort === 'featured');
+  const hasFilters = Boolean(q || category || sort !== 'latest');
 
   return (
     <PublicShell>
@@ -207,8 +207,9 @@ export default async function BooksCatalogPage({
               fontFamily: 'inherit',
             }}
           >
-            <option value="latest">Mới cập nhật</option>
-            <option value="featured">Sách nổi bật</option>
+            {Object.entries(CATALOG_SORTS).map(([value, label]) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
           </select>
         </div>
 

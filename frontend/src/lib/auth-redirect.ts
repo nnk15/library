@@ -6,6 +6,8 @@ const READER_ALLOWED_PREFIXES = [
   '/account/password',
   '/account/bookshelf',
   '/account/history',
+  '/account/notes',
+  '/account/insights',
   '/about',
   '/terms',
   '/privacy',

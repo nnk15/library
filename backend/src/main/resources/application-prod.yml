@@ -15,6 +15,9 @@ spring:
     enabled: false
 
 app:
+  auth:
+    email:
+      required-for-registration: true
   security:
     # Bắt buộc cấp secret riêng trên môi trường Prod (không fallback key local)
     rate-limit-secret: ${RATE_LIMIT_SECRET}

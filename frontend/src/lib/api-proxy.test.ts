@@ -42,6 +42,32 @@ describe('forwardApiRequest (thin API proxy)', () => {
     assert.equal(body.error.code, 'BAD_REQUEST');
   });
 
+  it('forwards only safe relative browser redirects from the Google callback', async () => {
+    process.env.BACKEND_URL = 'http://localhost:8080';
+    const callback = new Request('http://localhost:3000/api/v1/auth/google/callback?state=one&code=two');
+    let location = '/books/de-men?page=2';
+    globalThis.fetch = (async () => new Response(null, {
+      status: 303,
+      headers: { location, 'set-cookie': 'library_session=rotated; HttpOnly; Path=/' },
+    })) as typeof fetch;
+
+    const valid = await forwardApiRequest(callback, ['auth', 'google', 'callback']);
+    assert.equal(valid.status, 303);
+    assert.equal(valid.headers.get('location'), location);
+    assert.match(valid.headers.get('set-cookie') ?? '', /library_session=rotated/);
+    assert.equal(valid.headers.get('referrer-policy'), 'no-referrer');
+
+    const otherRoute = await forwardApiRequest(callback, ['auth', 'other']);
+    assert.equal(otherRoute.headers.get('location'), null);
+
+    for (const unsafe of ['//evil.example', '/\\evil.example', 'https://evil.example']) {
+      location = unsafe;
+      const blocked = await forwardApiRequest(callback, ['auth', 'google', 'callback']);
+      assert.equal(blocked.status, 502);
+      assert.equal(blocked.headers.get('location'), null);
+    }
+  });
+
   it('forwards Referer and Origin, signs real client IP with HMAC, and strips spoofed proxy headers', async () => {
     process.env.BACKEND_URL = 'http://localhost:8080';
     process.env.PROXY_SHARED_SECRET = 'test-proxy-shared-secret-32-chars-minimum';

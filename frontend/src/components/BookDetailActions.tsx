@@ -3,7 +3,7 @@
 import { Bookmark, BookmarkCheck, BookOpen, PlayCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import copy from '@/content/pages-and-copy.json';
 import {
   addBookmark,
@@ -13,7 +13,7 @@ import {
   type ResumeReadingDto,
 } from '@/lib/account-client';
 import { ApiClientError } from '@/lib/api-client';
-import { getSessionState } from '@/lib/auth-client';
+import { apiMutate, getSessionState } from '@/lib/auth-client';
 import { planResumeNavigation, saveResumeNotice } from '@/lib/resume-notice';
 import styles from './AdminShell.module.css';
 
@@ -35,6 +35,13 @@ export function BookDetailActions({
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const countedBook = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (countedBook.current === bookSlug) return;
+    countedBook.current = bookSlug;
+    void apiMutate<void>('/api/v1/books/' + encodeURIComponent(bookSlug) + '/views').catch(() => {});
+  }, [bookSlug]);
 
   useEffect(() => {
     let active = true;

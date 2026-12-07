@@ -5,6 +5,7 @@ info:
   description: >
     REST API contract cho website thư viện & đọc sách trực tuyến Library (MVP 1.0).
     Backend: Spring Boot Modular Monolith; Auth: Spring Security + Spring Session JDBC + CSRF.
+    Tham số và endpoint đếm lượt xem đi cùng migration V5 đang phát triển.
 servers:
   - url: /api/v1
     description: Same-origin proxy via Next.js Frontend
@@ -28,7 +29,12 @@ paths:
           schema: { type: string }
         - name: sort
           in: query
-          schema: { type: string, enum: [latest, featured], default: latest }
+          description: featured xếp theo tổng lượt xem. views xếp theo lượt xem trong period.
+          schema: { type: string, enum: [latest, featured, views], default: latest }
+        - name: period
+          in: query
+          description: Áp dụng cho sort=views. day là hôm nay và week là 7 ngày gồm hôm nay, tính theo giờ Việt Nam.
+          schema: { type: string, enum: [day, week, all], default: all }
         - name: page
           in: query
           schema: { type: integer, minimum: 1, maximum: 10000, default: 1 }
@@ -63,6 +69,26 @@ paths:
                 properties:
                   data: { $ref: "#/components/schemas/PublicBookDetailDto" }
         "404": { $ref: "#/components/responses/NotFound" }
+
+  /books/{bookSlug}/views:
+    post:
+      tags: [Public]
+      summary: Ghi nhận một lượt mở trang chi tiết sách công khai
+      parameters:
+        - name: bookSlug
+          in: path
+          required: true
+          schema: { type: string }
+        - name: X-CSRF-TOKEN
+          in: header
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: Đã ghi nhận lượt xem
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/Error" }
 
   /books/{bookSlug}/chapters:
     get:
@@ -1473,6 +1499,10 @@ components:
           items: { $ref: "#/components/schemas/BookCategoryRefDto" }
         publishedChapterCount: { type: integer, minimum: 0 }
         latestChapterAt: { type: [string, "null"], format: date-time }
+        viewCount:
+          type: [integer, "null"]
+          minimum: 0
+          description: Lượt xem trong khoảng đã chọn, hoặc null với sort=latest.
     PublicBookDetailDto:
       allOf:
         - $ref: "#/components/schemas/PublicBookSummaryDto"

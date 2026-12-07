@@ -1,11 +1,11 @@
 'use client';
 
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Info, Lock, LogIn, ShieldCheck, UserPlus } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock, LogIn, ShieldCheck, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ApiClientError } from '@/lib/api-client';
-import { getSessionState, loginUser, logoutUser, registerUser, type UserDto } from '@/lib/auth-client';
+import { getAuthOptions, getSessionState, loginUser, logoutUser, registerUser, startGoogle, type AuthOptions, type UserDto } from '@/lib/auth-client';
 import { safeNextPath } from '@/lib/auth-redirect';
 import { loginSchema, registerSchema } from '@/lib/auth-schemas';
 import { ThemeToggle } from './ThemeToggle';
@@ -22,6 +22,8 @@ export function AuthForm({ mode }: AuthFormProps) {
   const searchParams = useSearchParams();
   const rawNext = searchParams.get('next');
   const justRegistered = searchParams.get('registered') === '1';
+  const pendingVerification = searchParams.get('verification') === '1';
+  const googleFailed = searchParams.get('google') === 'error';
 
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -34,9 +36,15 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [submitting, setSubmitting] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
   const [wrongPortalUser, setWrongPortalUser] = useState<UserDto | null>(null);
+  const [options, setOptions] = useState<AuthOptions | null>(null);
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const [openingGoogle, setOpeningGoogle] = useState(false);
 
   useEffect(() => {
     let active = true;
+    getAuthOptions().then((result) => {
+      if (active) setOptions(result);
+    }).catch(() => {});
     getSessionState()
       .then((state) => {
         if (!active) return;
@@ -82,6 +90,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     event.preventDefault();
     setFormError(null);
     setFieldErrors({});
+    setNeedsVerification(false);
 
     if (mode === 'register') {
       const parsed = registerSchema.safeParse({
@@ -104,12 +113,13 @@ export function AuthForm({ mode }: AuthFormProps) {
 
       setSubmitting(true);
       try {
-        await registerUser({
+        const result = await registerUser({
           displayName: parsed.data.displayName,
           email: parsed.data.email,
           password: parsed.data.password,
         });
-        router.push('/login?registered=1');
+        const feedback = 'emailVerificationRequired' in result ? 'verification=1' : 'registered=1';
+        router.push(`/login?${feedback}`);
       } catch (err) {
         handleApiError(err);
       } finally {
@@ -146,6 +156,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 
   function handleApiError(err: unknown) {
     if (err instanceof ApiClientError) {
+      setNeedsVerification(err.code === 'EMAIL_VERIFICATION_REQUIRED');
       if (err.fields) {
         const mapped: Record<string, string> = {};
         for (const [key, messages] of Object.entries(err.fields)) {
@@ -159,6 +170,17 @@ export function AuthForm({ mode }: AuthFormProps) {
       return;
     }
     setFormError('Không thể kết nối tới máy chủ. Vui lòng thử lại.');
+  }
+
+  async function handleGoogleLogin() {
+    setOpeningGoogle(true);
+    setFormError(null);
+    try {
+      await startGoogle('login', safeNextPath(rawNext, 'reader'));
+    } catch (err) {
+      handleApiError(err);
+      setOpeningGoogle(false);
+    }
   }
 
   const isRegister = mode === 'register';
@@ -232,6 +254,20 @@ export function AuthForm({ mode }: AuthFormProps) {
                 <div className={`${styles.alert} ${styles.alertSuccess}`} role="status">
                   <CheckCircle2 size={18} className={styles.alertIcon} aria-hidden="true" />
                   <span>Tạo tài khoản thành công! Vui lòng đăng nhập để bắt đầu.</span>
+                </div>
+              )}
+
+              {pendingVerification && mode === 'login' && (
+                <div className={`${styles.alert} ${styles.alertSuccess}`} role="status">
+                  <CheckCircle2 size={18} className={styles.alertIcon} aria-hidden="true" />
+                  <span>Hãy kiểm tra hộp thư để xác minh tài khoản mới. Nếu chưa nhận được thư, bạn có thể yêu cầu liên kết mới bên dưới.</span>
+                </div>
+              )}
+
+              {googleFailed && !formError && (
+                <div className={`${styles.alert} ${styles.alertError}`} role="alert">
+                  <AlertCircle size={18} className={styles.alertIcon} aria-hidden="true" />
+                  <span>Không thể đăng nhập bằng Google. Nếu đã có tài khoản Library, hãy đăng nhập rồi liên kết Google trong Hồ sơ cá nhân.</span>
                 </div>
               )}
 
@@ -368,7 +404,7 @@ export function AuthForm({ mode }: AuthFormProps) {
                   </div>
                 )}
 
-                <button type="submit" disabled={submitting} className={styles.submitBtn}>
+                <button type="submit" disabled={submitting || openingGoogle} className={styles.submitBtn}>
                   {isRegister ? (
                     <UserPlus size={18} aria-hidden="true" />
                   ) : isAdminLogin ? (
@@ -388,16 +424,18 @@ export function AuthForm({ mode }: AuthFormProps) {
                 </button>
               </form>
 
-              <div className={styles.mvpNote} role="note">
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-                  <Info size={16} style={{ flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
-                  <span>
-                    <strong>Lưu ý MVP:</strong> Hệ thống hiện chưa hỗ trợ khôi phục mật khẩu qua email (Quên mật khẩu). Vui lòng ghi nhớ thông tin đăng nhập hoặc dùng tài khoản thử nghiệm trong giai đoạn học tập.
-                  </span>
-                </div>
-              </div>
+              {!isAdminLogin && options?.googleEnabled && (
+                <button type="button" className={`${styles.secondaryBtn} ${styles.providerButton}`} onClick={handleGoogleLogin}
+                  disabled={submitting || openingGoogle}>
+                  {openingGoogle ? 'Đang mở Google…' : 'Tiếp tục với Google'}
+                </button>
+              )}
 
               <div className={styles.footerLinks}>
+                {!isRegister && options?.emailEnabled && <Link href="/forgot-password">Quên mật khẩu?</Link>}
+                {!isRegister && (options?.emailEnabled || needsVerification || pendingVerification) && (
+                  <Link href="/verify-email">Gửi lại email xác minh</Link>
+                )}
                 {mode === 'login' && (
                   <div>
                     Chưa có tài khoản? <Link href="/register">Đăng ký ngay</Link>
