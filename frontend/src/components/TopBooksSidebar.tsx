@@ -21,7 +21,7 @@ const PERIOD_TABS: Array<{ id: TopPeriod; label: string }> = [
 
 export function TopBooksSidebar({ rankings }: TopBooksSidebarProps) {
   const [period, setPeriod] = useState<TopPeriod>('day');
-  const activeItems = rankings[period].filter((book) => (book.viewCount ?? 0) > 0);
+  const activeItems = rankings[period].slice(0, 6);
 
   return (
     <section className={styles.widget} aria-labelledby="top-books-heading">
@@ -71,6 +71,7 @@ export function TopBooksSidebar({ rankings }: TopBooksSidebarProps) {
                     : rank === 3
                       ? styles.rank3
                       : styles.rankOther;
+              const views = book.viewCount ?? 0;
 
               return (
                 <li key={book.id}>
@@ -97,7 +98,9 @@ export function TopBooksSidebar({ rankings }: TopBooksSidebarProps) {
                       <span className={styles.bookTitle}>{book.title}</span>
                       <span className={styles.bookAuthor}>{book.authorName}</span>
                       <span className={styles.bookMeta}>
-                        {(book.viewCount ?? 0).toLocaleString('vi-VN')} lượt xem
+                        {views > 0
+                          ? `${views.toLocaleString('vi-VN')} lượt xem`
+                          : `${book.publishedChapterCount} chương${book.featured ? ' · Nổi bật' : ''}`}
                       </span>
                     </div>
                   </Link>

@@ -6,6 +6,7 @@ import {
   getAllCuratedAuthors,
   getAuthorInitials,
   resolveAuthorPageData,
+  selectSpotlightAuthors,
   slugifyAuthorName,
 } from './authors.ts';
 import type { PublicBookSummaryDto } from './public-types.ts';
@@ -116,4 +117,17 @@ test('resolveAuthorPageData matches exact author slug, supports dynamic unknown 
   assert.equal(dynamicAuthor.profile.portraitUrl, null);
 
   assert.equal(resolveAuthorPageData('non-existent-author-xyz', books), null);
+});
+
+test('selectSpotlightAuthors backfills up to 6 diverse curated authors even when sample books share one author', () => {
+  const singleAuthorSample = [
+    makeBook({ id: '1', title: 'Sống mòn', slug: 'song-mon', authorName: 'Nam Cao', language: 'vi', publishedChapterCount: 19 }),
+    makeBook({ id: '2', title: 'Đôi mắt', slug: 'doi-mat', authorName: 'Nam Cao', language: 'vi', publishedChapterCount: 1 }),
+  ];
+
+  const spotlight = selectSpotlightAuthors(singleAuthorSample, 6);
+  assert.equal(spotlight.length, 6);
+  assert.equal(spotlight[0]?.slug, 'nam-cao');
+  assert.equal(new Set(spotlight.map((a) => a.slug)).size, 6);
+  assert.equal(selectSpotlightAuthors([], 6).length, 0);
 });

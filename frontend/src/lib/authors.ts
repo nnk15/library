@@ -152,6 +152,46 @@ export function buildAuthorDirectory(books: PublicBookSummaryDto[]): AuthorDirec
 }
 
 /**
+ * Selects up to `limit` diverse spotlight authors for the homepage.
+ * Starts from authors present in `sampleBooks` (excluding anonymous entries when named authors exist)
+ * and backfills from curated authors with portraits so bulk additions by one author never collapse
+ * the homepage showcase to a single person.
+ */
+export function selectSpotlightAuthors(
+  sampleBooks: PublicBookSummaryDto[],
+  limit = 6,
+): CuratedAuthorProfile[] {
+  if (sampleBooks.length === 0 || limit <= 0) return [];
+
+  const fromSample = buildAuthorDirectory(sampleBooks).filter((a) => a.slug !== 'khuyet-danh');
+  const selected: CuratedAuthorProfile[] = [];
+  const seen = new Set<string>();
+
+  for (const author of fromSample) {
+    if (selected.length >= limit) break;
+    seen.add(author.slug);
+    selected.push(author);
+  }
+
+  if (selected.length < limit) {
+    const curatedPool = [
+      ...CURATED_AUTHORS.filter((a) => a.language === 'vi' && a.slug !== 'khuyet-danh' && a.portraitUrl),
+      ...CURATED_AUTHORS.filter((a) => a.language === 'en' && a.portraitUrl),
+      ...CURATED_AUTHORS.filter((a) => a.slug !== 'khuyet-danh' && !a.portraitUrl),
+    ];
+    for (const author of curatedPool) {
+      if (selected.length >= limit) break;
+      if (!seen.has(author.slug)) {
+        seen.add(author.slug);
+        selected.push(author);
+      }
+    }
+  }
+
+  return selected;
+}
+
+/**
  * Resolves full profile + exact book list for `/authors/[authorSlug]`.
  * Returns `null` when neither curated data nor any published book matches the slug.
  */

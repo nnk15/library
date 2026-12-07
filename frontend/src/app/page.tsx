@@ -8,7 +8,7 @@ import { BookCover } from '@/components/BookCover';
 import { PublicShell } from '@/components/PublicShell';
 import { RelatedBooks } from '@/components/RelatedBooks';
 import { TopBooksSidebar } from '@/components/TopBooksSidebar';
-import { buildAuthorDirectory, slugifyAuthorName } from '@/lib/authors';
+import { selectSpotlightAuthors, slugifyAuthorName } from '@/lib/authors';
 import { READING_STATUS_LABELS } from '@/lib/book-schemas';
 import type { PublicCategoryDto } from '@/lib/category-client';
 import type { PublicBookSummaryDto } from '@/lib/public-types';
@@ -47,16 +47,39 @@ export default async function HomePage() {
       uniqueSampleBooks.push(book);
     }
   }
-  const spotlightAuthors = buildAuthorDirectory(uniqueSampleBooks).slice(0, 6);
+  const spotlightAuthors = selectSpotlightAuthors(uniqueSampleBooks, 6);
+
+  const dayBooks = todayRes.ok && todayRes.data.length > 0 ? todayRes.data : allLatestBooks.slice(0, 6);
+  const weekHasViews = weekRes.ok && weekRes.data.some((book) => (book.viewCount ?? 0) > 0);
+  const weekBooks = weekHasViews
+    ? weekRes.data
+    : [...uniqueSampleBooks]
+        .sort((a, b) => {
+          if (a.featured !== b.featured) return a.featured ? -1 : 1;
+          return b.publishedChapterCount - a.publishedChapterCount;
+        })
+        .slice(0, 6);
+  const allHasViews = allFeaturedBooks.some((book) => (book.viewCount ?? 0) > 0);
+  const allTimeBooks = allHasViews
+    ? allFeaturedBooks.slice(0, 6)
+    : [...uniqueSampleBooks]
+        .sort((a, b) => {
+          if (b.publishedChapterCount !== a.publishedChapterCount) {
+            return b.publishedChapterCount - a.publishedChapterCount;
+          }
+          if (a.featured !== b.featured) return a.featured ? -1 : 1;
+          return a.title.localeCompare(b.title, 'vi');
+        })
+        .slice(0, 6);
 
   return (
     <PublicShell
       rightSidebar={
         <TopBooksSidebar
           rankings={{
-            day: todayRes.ok ? todayRes.data : [],
-            week: weekRes.ok ? weekRes.data : [],
-            all: allFeaturedBooks.slice(0, 6),
+            day: dayBooks,
+            week: weekBooks,
+            all: allTimeBooks,
           }}
         />
       }
