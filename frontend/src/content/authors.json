@@ -111,6 +111,313 @@
     ]
   },
   {
+    "slug": "ho-bieu-chanh",
+    "name": "Hồ Biểu Chánh",
+    "lifespan": "1885 – 1958",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Tiểu thuyết xã hội Nam Bộ đầu thế kỷ XX",
+    "bio": "Hồ Biểu Chánh (tên thật Hồ Văn Trung) là nhà văn tiên phong đặt nền móng cho nền tiểu thuyết hiện đại Nam Bộ với hơn sáu mươi bộ tiểu thuyết giàu sức hấp dẫn. Bằng lời văn mộc mạc, sinh động đậm sắc thái phương Nam, ông phản ánh chân thực đời sống điền chủ, tá điền, thị dân Sài Gòn xưa và luôn đề cao đạo lý nhân nghĩa, hiếu thảo cùng lòng vị tha.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Portrait_of_H%E1%BB%93_Bi%E1%BB%83u_Ch%C3%A1nh.jpg/500px-Portrait_of_H%E1%BB%93_Bi%E1%BB%83u_Ch%C3%A1nh.jpg",
+    "notableWorks": [
+      "Con nhà nghèo",
+      "Cha con nghĩa nặng",
+      "Ngọn cỏ gió đùa",
+      "Nhơn tình ấm lạnh"
+    ]
+  },
+  {
+    "slug": "khai-hung",
+    "name": "Khái Hưng",
+    "lifespan": "1896 – 1947",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Tự Lực văn đoàn · Tiểu thuyết lãng mạn",
+    "bio": "Khái Hưng (tên thật Trần Khánh Giư) là cây bút chủ lực và đồng sáng lập Tự Lực văn đoàn, nổi tiếng với hàng loạt tiểu thuyết lãng mạn và truyện ngắn giàu chất thơ. Văn phong của ông trong sáng, tinh tế, giàu cảm xúc nhân văn, luôn cất lên tiếng nói đòi quyền sống, quyền yêu tự do cho lớp thanh niên và phụ nữ thoát khỏi lễ giáo phong kiến hà khắc.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Khaihung.jpg/500px-Khaihung.jpg",
+    "notableWorks": [
+      "Nửa chừng xuân",
+      "Hồn bướm mơ tiên",
+      "Anh phải sống",
+      "Thừa tự"
+    ]
+  },
+  {
+    "slug": "hoang-ngoc-phach",
+    "name": "Hoàng Ngọc Phách",
+    "lifespan": "1896 – 1973",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Tiểu thuyết lãng mạn hiện đại sơ kỳ",
+    "bio": "Hoàng Ngọc Phách (bút danh Song An) là nhà giáo, nhà nghiên cứu văn học và nhà văn đã khai mở dòng tiểu thuyết tâm lý lãng mạn hiện đại bằng chữ Quốc ngữ tại Việt Nam. Tác phẩm Tố Tâm (1925) của ông với lối phân tích nội tâm tinh vi và cốt truyện tình yêu bi thương đã tạo tiếng vang lớn và ảnh hưởng sâu rộng đến thế hệ độc giả đầu thế kỷ XX.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Portrait_of_Ho%C3%A0ng_Ng%E1%BB%8Dc_Ph%C3%A1ch.jpg/500px-Portrait_of_Ho%C3%A0ng_Ng%E1%BB%8Dc_Ph%C3%A1ch.jpg",
+    "notableWorks": [
+      "Tố Tâm",
+      "Thời thế với văn chương"
+    ]
+  },
+  {
+    "slug": "nguyen-huy-tuong",
+    "name": "Nguyễn Huy Tưởng",
+    "lifespan": "1912 – 1960",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Tiểu thuyết lịch sử · Kịch nói hiện đại",
+    "bio": "Nguyễn Huy Tưởng là nhà văn, nhà viết kịch xuất sắc nổi bật với mảng đề tài lịch sử dân tộc và kháng chiến bảo vệ Thủ đô Hà Nội. Ngòi bút của ông vừa trang nghiêm, giàu chất sử thi vừa chan chứa tâm tư sâu lắng về vận mệnh đất nước và phẩm cách con người Việt Nam, để lại nhiều kiệt tác trường tồn cho cả bạn đọc người lớn lẫn thiếu nhi.",
+    "portraitUrl": null,
+    "notableWorks": [
+      "Sống mãi với Thủ Đô",
+      "Lá cờ thêu sáu chữ vàng",
+      "Vũ Như Tô",
+      "Đêm hội Long Trì"
+    ]
+  },
+  {
+    "slug": "han-mac-tu",
+    "name": "Hàn Mặc Tử",
+    "lifespan": "1912 – 1940",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Phong trào Thơ Mới · Tượng trưng & Siêu thực",
+    "bio": "Hàn Mặc Tử (tên khai sinh Nguyễn Trọng Trí) là một trong những thi sĩ độc đáo và mãnh liệt nhất của phong trào Thơ Mới Việt Nam. Dù cuộc đời ngắn ngủi và phải chống chọi với căn bệnh hiểm nghèo, ông vẫn bùng cháy khát vọng sống, tình yêu tha thiết và trí tưởng tượng siêu thực kỳ ảo, sáng tạo nên một thế giới trăng, hoa và nhạc điệu có một không hai.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Hanmactu.jpg/500px-Hanmactu.jpg",
+    "notableWorks": [
+      "Đây thôn Vĩ Dạ",
+      "Mùa xuân chín",
+      "Chơi giữa mùa trăng",
+      "Đau thương"
+    ]
+  },
+  {
+    "slug": "nguyen-binh",
+    "name": "Nguyễn Bính",
+    "lifespan": "1918 – 1966",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Phong trào Thơ Mới · Thi sĩ của đồng quê",
+    "bio": "Nguyễn Bính (tên khai sinh Nguyễn Trọng Bính) được mệnh danh là \"thi sĩ của đồng quê\" với giọng thơ lục bát mượt mà, thấm đượm hồn ca dao và cảnh sắc làng quê Bắc Bộ. Thơ ông mộc mạc mà tinh tế, dạt dào nỗi nhớ quê hương, tình yêu lứa đôi chân chất và nỗi khắc khoải trước những đổi thay của đời sống nông thôn Việt Nam.",
+    "portraitUrl": null,
+    "notableWorks": [
+      "Lỡ bước sang ngang",
+      "Chân quê",
+      "Tỳ bà truyện",
+      "Gửi người vợ miền Nam"
+    ]
+  },
+  {
+    "slug": "dong-ho",
+    "name": "Đông Hồ",
+    "lifespan": "1906 – 1969",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Thơ văn Nam Bộ · Giáo dục Quốc ngữ",
+    "bio": "Đông Hồ (tên thật Lâm Tấn Phác) là nhà thơ, nhà giáo và nhà văn hóa tiêu biểu của đất Hà Tiên, người sáng lập Trí Đức học xá nhằm truyền bá chữ Quốc ngữ và văn học Việt Nam ở miền Tây Nam Bộ. Thơ văn ông kết hợp vẻ đẹp điêu luyện của cổ điển với tâm hồn trữ tình trong sáng, giàu tình yêu quê hương và nghĩa tình thủy chung.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Portrait_of_poet_%C4%90%C3%B4ng_H%E1%BB%93.png/500px-Portrait_of_poet_%C4%90%C3%B4ng_H%E1%BB%93.png",
+    "notableWorks": [
+      "Bài phú Đông Hồ",
+      "Linh Phượng",
+      "Cô gái xuân"
+    ]
+  },
+  {
+    "slug": "nguyen-ba-hoc",
+    "name": "Nguyễn Bá Học",
+    "lifespan": "1857 – 1921",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Truyện ngắn Quốc ngữ sơ kỳ · Giáo huấn",
+    "bio": "Nguyễn Bá Học là nhà giáo và nhà văn tiên phong của nền văn xuôi chữ Quốc ngữ miền Bắc đầu thế kỷ XX, nổi tiếng qua các truyện ngắn và bài nghị luận đăng trên Nam Phong tạp chí. Với văn phong gãy gọn, rõ ràng và giàu tính khuyên răn đạo đức, ông đã đặt những viên gạch đầu tiên cho nghệ thuật kể chuyện ngắn hiện đại Việt Nam.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Portrait_of_writer_Nguy%E1%BB%85n_B%C3%A1_H%E1%BB%8Dc_%28cropped%29.jpg/500px-Portrait_of_writer_Nguy%E1%BB%85n_B%C3%A1_H%E1%BB%8Dc_%28cropped%29.jpg",
+    "notableWorks": [
+      "Câu chuyện một tối của người tân hôn",
+      "Chuyện cô Chiêu Nhì",
+      "Chuyện ông Lý Chắm"
+    ]
+  },
+  {
+    "slug": "tran-trong-kim",
+    "name": "Trần Trọng Kim",
+    "lifespan": "1883 – 1953",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Sử học · Biên khảo & Hồi ký",
+    "bio": "Trần Trọng Kim (hiệu Lệ Thần) là nhà giáo, nhà sử học và học giả uyên bác đã để lại nhiều công trình nền tảng viết bằng chữ Quốc ngữ về lịch sử, ngữ pháp và triết học phương Đông. Bên cạnh bộ Việt Nam sử lược nổi tiếng, tập hồi ký Một cơn gió bụi của ông là nguồn tư liệu trực tiếp quý giá ghi lại giai đoạn lịch sử nhiều biến động giữa thế kỷ XX.",
+    "portraitUrl": "https://upload.wikimedia.org/wikipedia/commons/5/59/Mr._Tran_Trong_Kim.jpg",
+    "notableWorks": [
+      "Việt Nam sử lược",
+      "Nho giáo",
+      "Một cơn gió bụi"
+    ]
+  },
+  {
+    "slug": "huynh-tinh-cua",
+    "name": "Huỳnh Tịnh Của",
+    "lifespan": "1834 – 1907",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Văn xuôi Quốc ngữ sơ kỳ · Ngôn ngữ học",
+    "bio": "Huỳnh Tịnh Của (Paulus Của) là nhà ngôn ngữ học và nhà văn tiên phong bậc nhất trong công cuộc xây dựng văn xuôi chữ Quốc ngữ tại Nam Bộ cuối thế kỷ XIX. Ông là tác giả bộ từ điển tiếng Việt đầu tiên Đại Nam quấc âm tự vị cùng tập Chuyện giải buồn giản dị, dí dỏm, góp phần lớn chuẩn hóa và làm giàu tiếng Việt hiện đại.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/PP0021909_Paulus_Cua%2C_doc_phu_su_%28cropped%29.jpg/500px-PP0021909_Paulus_Cua%2C_doc_phu_su_%28cropped%29.jpg",
+    "notableWorks": [
+      "Chuyện giải buồn",
+      "Đại Nam quấc âm tự vị",
+      "Gia lễ"
+    ]
+  },
+  {
+    "slug": "phan-chau-trinh",
+    "name": "Phan Châu Trinh",
+    "lifespan": "1872 – 1926",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Văn học yêu nước · Chính luận Duy Tân",
+    "bio": "Phan Châu Trinh (hiệu Tây Hồ) là nhà cách mạng, nhà tư tưởng khai sáng và cây bút chính luận kiệt xuất đầu thế kỷ XX với chủ trương \"khai dân trí, chấn dân khí, hậu dân sinh\". Những bức thư, bài diễn thuyết và vần thơ của cụ mang lập luận sắc bén, tinh thần dân chủ tiến bộ và tấm lòng thiết tha vì tiền đồ độc lập, văn minh của dân tộc.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Phan_Chau_Trinh.jpg/500px-Phan_Chau_Trinh.jpg",
+    "notableWorks": [
+      "Đầu Pháp Chính phủ thư",
+      "Đạo đức, luân lý Đông Tây",
+      "Tỉnh quốc hồn ca"
+    ]
+  },
+  {
+    "slug": "pham-quynh",
+    "name": "Phạm Quỳnh",
+    "lifespan": "1892 – 1945",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Nghị luận văn hóa · Tạp chí Nam Phong",
+    "bio": "Phạm Quỳnh (hiệu Thượng Chi) là học giả, nhà báo và chủ bút Nam Phong tạp chí — diễn đàn học thuật có ảnh hưởng sâu rộng đối với việc phát triển văn xuôi nghị luận và khảo cứu bằng chữ Quốc ngữ đầu thế kỷ XX. Các tiểu luận và du ký của ông nổi bật bởi lối hành văn khúc chiết, uyên bác, góp phần định hình từ vựng học thuật tiếng Việt hiện đại.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Ph%E1%BA%A1m_Qu%E1%BB%B3nh%2C_Souverains_et_notabilites_d%27Indochine_%28cropped%29.jpg/500px-Ph%E1%BA%A1m_Qu%E1%BB%B3nh%2C_Souverains_et_notabilites_d%27Indochine_%28cropped%29.jpg",
+    "notableWorks": [
+      "Văn minh luận",
+      "Thượng Chi văn tập",
+      "Pháp du hành trình nhật ký"
+    ]
+  },
+  {
+    "slug": "nguyen-van-vinh",
+    "name": "Nguyễn Văn Vĩnh",
+    "lifespan": "1882 – 1936",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Báo chí · Dịch thuật & Cổ xúy Quốc ngữ",
+    "bio": "Nguyễn Văn Vĩnh là nhà báo, dịch giả kiệt xuất và chủ bút Đông Dương tạp chí — người có công lớn trong phong trào truyền bá chữ Quốc ngữ và giới thiệu nhiều kiệt tác văn học thế giới tới độc giả Việt Nam. Giọng văn của ông tự nhiên, sáng sủa, giàu sức thuyết phục và đặt nền móng quan trọng cho nền báo chí Việt Nam hiện đại.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Portrait_of_Nguy%E1%BB%85n_V%C4%83n_V%C4%A9nh.jpg/500px-Portrait_of_Nguy%E1%BB%85n_V%C4%83n_V%C4%A9nh.jpg",
+    "notableWorks": [
+      "Chữ Quốc ngữ",
+      "Chuyện trẻ con",
+      "Đông Dương tạp chí"
+    ]
+  },
+  {
+    "slug": "nguyen-du",
+    "name": "Nguyễn Du",
+    "lifespan": "1765 – 1820",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Văn học trung đại · Đại thi hào dân tộc",
+    "bio": "Nguyễn Du (tự Tố Như, hiệu Thanh Hiên) là Đại thi hào dân tộc và Danh nhân văn hóa thế giới, tác giả của Truyện Kiều — đỉnh cao nghệ thuật ngôn từ của văn học cổ điển Việt Nam. Với trái tim nhân đạo bao la và tài năng kiệt xuất ở cả chữ Nôm lẫn chữ Hán, thơ ông cất lên tiếng nói thương cảm sâu sắc cho thân phận con người trong xã hội phong kiến.",
+    "portraitUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e3/T%C6%B0%E1%BB%A3ng_%C4%91%C3%A0i_c%E1%BB%A5_Nguy%E1%BB%85n_Du.jpg",
+    "notableWorks": [
+      "Truyện Kiều",
+      "Văn tế thập loại chúng sinh",
+      "Thanh Hiên thi tập",
+      "Bắc hành tạp lục"
+    ]
+  },
+  {
+    "slug": "nguyen-dinh-chieu",
+    "name": "Nguyễn Đình Chiểu",
+    "lifespan": "1822 – 1888",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Văn học yêu nước Nam Bộ thế kỷ XIX",
+    "bio": "Nguyễn Đình Chiểu (tục gọi cụ Đồ Chiểu) là nhà thơ lớn, thầy thuốc và nhà giáo tiêu biểu của vùng đất Nam Bộ thế kỷ XIX, đồng thời là ngọn cờ đầu của dòng văn thơ yêu nước chống thực dân Pháp. Dù bị mù đôi mắt từ thuở thanh niên, cụ vẫn dùng ngòi bút \"chở đạo\" và \"đâm mấy thằng gian\" để tôn vinh khí tiết trung nghĩa và người nông dân nghĩa sĩ.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Ch%C3%A2n_dung_Nguy%E1%BB%85n_%C4%90%C3%ACnh_Chi%E1%BB%83u.jpg/500px-Ch%C3%A2n_dung_Nguy%E1%BB%85n_%C4%90%C3%ACnh_Chi%E1%BB%83u.jpg",
+    "notableWorks": [
+      "Lục Vân Tiên",
+      "Văn tế nghĩa sĩ Cần Giuộc",
+      "Ngư Tiều y thuật vấn đáp",
+      "Văn tế Trương Định"
+    ]
+  },
+  {
+    "slug": "nguyen-trai",
+    "name": "Nguyễn Trãi",
+    "lifespan": "1380 – 1442",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Văn học trung đại · Anh hùng dân tộc",
+    "bio": "Nguyễn Trãi (hiệu Ức Trai) là Anh hùng dân tộc, nhà chính trị, nhà quân sự, nhà văn hóa kiệt xuất và Danh nhân văn hóa thế giới của Việt Nam thế kỷ XV. Di sản văn chương đồ sộ của ông từ Bình Ngô đại cáo, Quốc âm thi tập đến Gia huấn ca đều thấm nhuần tư tưởng nhân nghĩa, lòng yêu nước thương dân sâu sắc và vẻ đẹp trong sáng của tiếng Việt cổ.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Nguyen_Trai.jpg/500px-Nguyen_Trai.jpg",
+    "notableWorks": [
+      "Bình Ngô đại cáo",
+      "Quốc âm thi tập",
+      "Gia huấn ca",
+      "Ức Trai thi tập"
+    ]
+  },
+  {
+    "slug": "nguyen-gia-thieu",
+    "name": "Nguyễn Gia Thiều",
+    "lifespan": "1741 – 1798",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Văn học trung đại · Ngâm khúc Nôm",
+    "bio": "Nguyễn Gia Thiều (tước Ôn Như Hầu) là danh sĩ tài hoa thế kỷ XVIII, tác giả kiệt tác Cung oán ngâm khúc viết bằng thể song thất lục bát điêu luyện. Bằng ngôn ngữ hoa lệ, giàu triết lý và cảm xúc sâu sắc, ông đã thể hiện chân thực bi kịch tuổi xuân bị giam hãm chốn cung đình cùng khát vọng hạnh phúc trần thế của con người.",
+    "portraitUrl": null,
+    "notableWorks": [
+      "Cung oán ngâm khúc",
+      "Ôn Như thi tập"
+    ]
+  },
+  {
+    "slug": "nguyen-cong-tru",
+    "name": "Nguyễn Công Trứ",
+    "lifespan": "1778 – 1858",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Văn học trung đại · Hát nói & Phú Nôm",
+    "bio": "Nguyễn Công Trứ (hiệu Uy Viễn Tướng công) là nhà quân sự, nhà kinh tế khai hoang lỗi lạc và là nhà thơ tài hoa có công hoàn thiện thể loại hát nói trong văn học Việt Nam. Sáng tác của ông nổi bật với cảm hứng \"chí làm trai\", tinh thần nhập thế hào sảng và bản lĩnh lạc quan, ngạo nghễ vượt lên mọi thăng trầm quan trường.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Nguyen_Cong_Tru_bronze_statue.jpg/500px-Nguyen_Cong_Tru_bronze_statue.jpg",
+    "notableWorks": [
+      "Hàn nho phong vị phú",
+      "Bài ca ngất ngưởng",
+      "Chí khí anh hùng"
+    ]
+  },
+  {
+    "slug": "cao-ba-quat",
+    "name": "Cao Bá Quát",
+    "lifespan": "1809 – 1855",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Văn học trung đại · Thơ văn khí phách",
+    "bio": "Cao Bá Quát (hiệu Chu Thần) được người đương thời xưng tụng là \"Thánh Quát\" nhờ tài thơ văn xuất chúng, chữ viết tuyệt đẹp và tư tưởng phóng khoáng vượt thoát khuôn sáo bảo thủ. Thơ phú của ông mang khí phách hiên ngang, giọng điệu sắc sảo và nỗi trăn trở sâu sắc trước cảnh đời bất công dưới thời phong kiến.",
+    "portraitUrl": null,
+    "notableWorks": [
+      "Tài tử đa cùng",
+      "Bài ca ngắn đi trên bãi cát",
+      "Chu Thần thi tập"
+    ]
+  },
+  {
+    "slug": "tran-te-xuong",
+    "name": "Trần Tế Xương",
+    "lifespan": "1870 – 1907",
+    "nationality": "Việt Nam",
+    "language": "vi",
+    "eraOrStyle": "Văn học cuối thế kỷ XIX · Trào phúng & Trữ tình",
+    "bio": "Trần Tế Xương (thường gọi Tú Xương) là bậc thầy của dòng thơ văn trào phúng và trữ tình Việt Nam cuối thế kỷ XIX tại thành Nam. Tiếng cười sắc bén xen lẫn nỗi xót xa chân thành của ông đã phơi bày trọn vẹn xã hội thực dân nửa phong kiến nhốn nháo, cảnh lều chõng trường thi suy tàn cùng tấm lòng gắn bó sâu nặng với gia đình và quê hương.",
+    "portraitUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Ng%C3%B4i_nh%C3%A0_c%E1%BB%A7a_Tr%E1%BA%A7n_T%E1%BA%BF_X%C6%B0%C6%A1ng_2.JPG/500px-Ng%C3%B4i_nh%C3%A0_c%E1%BB%A7a_Tr%E1%BA%A7n_T%E1%BA%BF_X%C6%B0%C6%A1ng_2.JPG",
+    "notableWorks": [
+      "Phú hỏng thi khoa Canh Tý",
+      "Thương vợ",
+      "Sông lấp",
+      "Vịnh khoa thi Hương"
+    ]
+  },
+  {
     "slug": "khuyet-danh",
     "name": "Khuyết danh",
     "lifespan": "Truyền thống dân gian",

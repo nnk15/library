@@ -43,9 +43,9 @@ test('getAuthorInitials extracts readable 1-2 character monograms', () => {
   assert.equal(getAuthorInitials(''), '?');
 });
 
-test('all 60 curated author profiles have unique slugs, non-empty Vietnamese bios, and valid HTTPS portraits', () => {
+test('all 80 curated author profiles have unique slugs, non-empty Vietnamese bios, and valid HTTPS portraits', () => {
   const curated = getAllCuratedAuthors();
-  assert.equal(curated.length, 60);
+  assert.equal(curated.length, 80);
 
   const slugs = new Set<string>();
   let withPortrait = 0;
@@ -70,9 +70,11 @@ test('all 60 curated author profiles have unique slugs, non-empty Vietnamese bio
     }
   }
 
-  assert.ok(withPortrait >= 59, `Expected >= 59 portraits, got ${withPortrait}`);
+  assert.ok(withPortrait >= 75, `Expected >= 75 portraits, got ${withPortrait}`);
   assert.ok(findCuratedAuthorBySlug('nam-cao')?.portraitUrl?.startsWith('https://'));
   assert.ok(findCuratedAuthorBySlug('thach-lam')?.portraitUrl?.startsWith('https://'));
+  assert.ok(findCuratedAuthorBySlug('ho-bieu-chanh')?.portraitUrl?.startsWith('https://'));
+  assert.ok(findCuratedAuthorBySlug('nguyen-du')?.portraitUrl?.startsWith('https://'));
 });
 
 test('buildAuthorDirectory groups books accurately and places Vietnamese authors first', () => {
